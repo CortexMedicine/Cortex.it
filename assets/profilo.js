@@ -1334,7 +1334,27 @@ html.cx-fun-arriva .cx-fun-faccia{animation:cx-fun-salta .7s var(--molla,cubic-b
   window.addEventListener('cortex:esercizio', esercizioFinito);
   Object.assign(window.CortexProfilo, { inCorso, chipHtml, avviso, PAGINA_PROFILO, RADICE, tutorial: apriVideo, novita: apriNovita, guidaVista, novitaViste, guide: statoGuide,
     modo: { nuovo: () => NUOVO, sbloccato: () => SBLOCCATO, esercizi: contaEsercizi, soglia: ESERCIZI_SBLOCCO, cambia: cambiaModo } });
+  /* Le onde in cima alla home e in fondo a ogni pagina sono SVG animati (SMIL): da sole il browser le ricalcola 60 volte al secondo,
+     anche quando non si vedono, e su un telefono questo da solo tiene occupato il processore fino a due terzi del tempo.
+     Qui si fermano e si fanno avanzare a mano 10 volte al secondo (sono lentissime: la differenza non si vede), solo mentre sono
+     sullo schermo e la scheda e' in primo piano. Con «riduci animazioni» restano ferme. */
+  function onde() {
+    const svg = [...document.querySelectorAll('svg')].filter(x => typeof x.pauseAnimations === 'function' && x.querySelector('animate'));
+    if (!svg.length) return;
+    svg.forEach(x => { try { x.pauseAnimations(); } catch (e) {} });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const visti = new Set(), t0 = performance.now(); let timer = 0;
+    const passo = () => { const t = (performance.now() - t0) / 1000; visti.forEach(x => { try { x.setCurrentTime(t); } catch (e) {} }); };
+    const aggiorna = () => {
+      const serve = visti.size > 0 && !document.hidden;
+      if (serve && !timer) { passo(); timer = setInterval(passo, 100); } else if (!serve && timer) { clearInterval(timer); timer = 0; }
+    };
+    const io = new IntersectionObserver(v => { v.forEach(e => { if (e.isIntersecting) visti.add(e.target); else visti.delete(e.target); }); aggiorna(); });
+    svg.forEach(x => io.observe(x));
+    document.addEventListener('visibilitychange', aggiorna);
+  }
   function avvia() {
+    try { onde(); } catch (e) {}
     mettiStile(); disegnaModo();
     if (suTutorial()) tutorial();
     if (apriGuida()) return;

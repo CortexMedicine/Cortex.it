@@ -586,7 +586,7 @@ function preparaSprite(){
 function Campo(cv, opz){ this.cv = cv; this.g = cv.getContext('2d'); this.opz = opz; this.celle = []; this.fili = []; this.granuli = []; this.p = null; this.visibile = true; this.w = 0; this.h = 0; }
 Campo.prototype.misura = function(){
   const r = this.cv.getBoundingClientRect(); if(!r.width || !r.height) return false;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);   // e' tutto morbido e luminoso: oltre 1,5 non si vede la differenza, ma costa il doppio
   const prima = this.w;
   this.w = r.width; this.h = r.height;
   this.cv.width = Math.round(r.width*dpr); this.cv.height = Math.round(r.height*dpr);
@@ -604,7 +604,8 @@ Campo.prototype.nuova = function(){
   return {x:Math.random()*this.w, y:Math.random()*this.h, r, vx:(Math.random()-.5)*o.vel, vy:(Math.random()-.5)*o.vel, rot:Math.random()*6.28, vr:(Math.random()-.5)*.002,
           fase:Math.random()*6.28, col:Math.random()<.55?'fitc':'tritc', nx:(Math.random()-.5)*.24, ny:(Math.random()-.5)*.24, ex:0};
 };
-Campo.prototype.disegna = function(t, fermo){
+Campo.prototype.disegna = function(t, fermo, k){
+  k = k || 1;   // quanti fotogrammi da 60 al secondo sono passati (si disegna 30 volte al secondo: il moto resta uguale)
   const g = this.g, o = this.opz, w = this.w, h = this.h; if(!w) return;
   g.globalCompositeOperation = 'source-over'; g.clearRect(0,0,w,h);
   g.globalCompositeOperation = 'lighter';
@@ -617,11 +618,11 @@ Campo.prototype.disegna = function(t, fermo){
   const R = o.raggio, p = this.p;
   this.celle.forEach(c=>{
     if(!fermo){
-      if(!RIDOTTO){ c.x += c.vx; c.y += c.vy; c.rot += c.vr; }   // con "riduci animazioni" niente deriva, solo la reazione al mouse
+      if(!RIDOTTO){ c.x += c.vx*k; c.y += c.vy*k; c.rot += c.vr*k; }   // con "riduci animazioni" niente deriva, solo la reazione al mouse
       // il puntatore spinge via le cellule vicine e le fa brillare; poi rallentano piano
       if(p){ const dx=c.x-p.x, dy=c.y-p.y, d=Math.hypot(dx,dy)||1; if(d<R){ const k=1-d/R; c.sx=(c.sx||0)+dx/d*k*o.spinta; c.sy=(c.sy||0)+dy/d*k*o.spinta; c.ex=Math.min(1,c.ex+k*.14); } }
-      c.x += c.sx||0; c.y += c.sy||0; c.sx = (c.sx||0)*.9; c.sy = (c.sy||0)*.9;
-      c.ex *= .965;
+      c.x += (c.sx||0)*k; c.y += (c.sy||0)*k; const fr = Math.pow(.9, k); c.sx = (c.sx||0)*fr; c.sy = (c.sy||0)*fr;
+      c.ex *= Math.pow(.965, k);
       const m = c.r*1.2;
       if(c.x<-m) c.x=w+m; else if(c.x>w+m) c.x=-m;
       if(c.y<-m) c.y=h+m; else if(c.y>h+m) c.y=-m;
@@ -647,7 +648,16 @@ Campo.prototype.disegna = function(t, fermo){
 };
 const CAMPI = [];
 let cicloAttivo = 0;
-function ciclo(t){ CAMPI.forEach(c=>{ if(c.visibile && c.w) c.disegna(t,false); }); cicloAttivo = requestAnimationFrame(ciclo); }
+let ultimoDisegno = 0, ultimoScorrimento = -1e9, tPrima = 0, passoMedio = 16.7, lento = false;
+// mentre si scorre la pagina le cellule si fermano un attimo: lo scorrimento resta fluido anche sui telefoni piu' lenti
+window.addEventListener('scroll', ()=>{ ultimoScorrimento = performance.now(); }, {passive:true});
+function ciclo(t){
+  // 30 disegni al secondo invece di 60 (o 120): le cellule vanno piano, l'occhio non se ne accorge e il telefono lavora la meta'.
+  // Se il dispositivo fatica (fotogrammi che arrivano in media oltre i 45 ms), da li' in poi si disegna 15 volte al secondo.
+  if(tPrima){ passoMedio = passoMedio*.95 + Math.min(250, t - tPrima)*.05; if(passoMedio > 45) lento = true; } tPrima = t;
+  if(t - ultimoDisegno >= (lento ? 66 : 30) && performance.now() - ultimoScorrimento > 180){ const k = ultimoDisegno ? Math.min(4, (t - ultimoDisegno) / 16.667) : 1; ultimoDisegno = t; CAMPI.forEach(c=>{ if(c.visibile && c.w) c.disegna(t,false,k); }); }
+  cicloAttivo = requestAnimationFrame(ciclo);
+}
 function ridisegnaFermi(){ CAMPI.forEach(c=>{ if(c.w) c.disegna(0,true); }); }
 function avviaFluorescenza(){
   const defs = [
