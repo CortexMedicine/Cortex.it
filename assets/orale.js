@@ -1610,6 +1610,1608 @@
   // le tre raffiche di ognuno, nell'ordine in cui sono scritte
   PROFESSORI.forEach(p => { p.raffiche = Object.keys(NEMICI[p.slug].raffiche); });
 
+  /* ================= altre tre raffiche per ogni professore (7 dicembre) =================
+     Adesso ogni professore ne ha sei. All'esame: la prima apre, la quarta, la quinta e la sesta vengono alla seconda, terza e quarta domanda,
+     la seconda e la terza arrivano insieme all'ultima (raffica() in 40-gioco.js); «prendi tempo» porta la seconda o la terza da sola.
+     Ognuna mette in scena una cosa precisa della materia, con i suoi nemici. Qui (37a-37d) le nuove e le loro figure; sotto, gli attrezzi in comune. */
+  const nuove = (slug, fig, raffiche) => { Object.assign(NEMICI[slug].fig, fig); Object.assign(NEMICI[slug].raffiche, raffiche); };
+  Object.assign(NOMI_RAFFICHE, {
+    difetto_di_schottky: 'Difetto di Schottky', pompa_sodio_potassio: 'Pompa sodio-potassio', ciclo_di_krebs: 'Ciclo di Krebs', circolo_di_willis: 'Circolo di Willis',
+    quadrato_di_punnett: 'Quadrato di Punnett', pcr: 'PCR', starling: 'Forze di Starling', fascio_di_his: 'Fascio di His', renina_angiotensina: 'Renina-angiotensina',
+    laplace: 'Legge di Laplace', pneumotorace: 'Pneumotorace iperteso', helicobacter: 'Helicobacter pylori', koebner: 'Fenomeno di Koebner', raynaud: 'Fenomeno di Raynaud',
+    riflesso_di_moro: 'Riflesso di Moro', barrett: 'Esofago di Barrett', piramide_dell_eta: "Piramide dell'età", immunita_di_gregge: 'Immunità di gregge'
+  });
+  // un punto a caso ad almeno d pixel dal viso (mx, my: quanto stare lontani dai bordi)
+  const lontano = (S, d, mx, my) => {
+    mx = mx || 10; my = my || 8;
+    for (let k = 0; k < 14; k++) { const x = caso(S, mx, AW - mx), y = caso(S, my, AH - my); if (Math.hypot(x - S.px, y - S.py) > d) return [x, y]; }
+    return [S.px < AW / 2 ? AW - mx - 4 : mx + 4, S.py < AH / 2 ? AH - my - 2 : my + 2];
+  };
+  // una strada a spezzata: il colpo la percorre a velocita' v; finita la strada chiama arriva(), poi sparisce (ferma) o tira dritto
+  function percorre(S, pts, v, opz) {
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const tot = L[L.length - 1], punto = s => { let i = 1; while (i < L.length - 1 && L[i] < s) i++; const u = limita((s - L[i - 1]) / ((L[i] - L[i - 1]) || 1), 0, 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u, Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])]; };
+    return S.spara(Object.assign({ x: pts[0][0], y: pts[0][1], strada: 0,
+      fa(o, dt, S) {
+        o.strada += v * dt;
+        if (o.strada >= tot) { const p = punto(tot); o.x = p[0]; o.y = p[1]; if (o.arriva) o.arriva(o, S); if (o.ferma) return true; o.vx = Math.cos(p[2]) * v; o.vy = Math.sin(p[2]) * v; o.fa = null; return; }
+        const p = punto(o.strada); o.x = p[0]; o.y = p[1]; o.vx = 0; o.vy = 0;
+      } }, opz));
+  }
+  const vivo = (S, o) => S.colpi.indexOf(o) >= 0;
+  // porta il colpo in (x, y) in questo passo dandogli la velocita' giusta, cosi' la sua rotta si vede (e si prevede); in attesa, o per un salto lungo, lo sposta e basta
+  const porta = (o, x, y, dt) => { if (o.attesa > 0 || !(dt > 0) || Math.abs(x - o.x) > 30 || Math.abs(y - o.y) > 30) { o.x = x; o.y = y; o.vx = 0; o.vy = 0; } else { o.vx = (x - o.x) / dt; o.vy = (y - o.y) / dt; } };
+
+  /* ---------- Fisica ---------- */
+  nuove('fisica', {
+    cassa: ['ttttttt', 'tWtttWt', 'ttWtWtT', 'tttWttT', 'ttWtWtT', 'TTTTTTT'],
+    sughero: ['.www.', 'wwWww', 'wWwWw', '.WWW.'],
+    ferro: ['.eee.', 'eoeeE', 'eeeeE', 'eeeEE', '.EEE.'],
+    pesce: ['..bb...', '.bbbb.b', 'bobbbbb', '.bbbb.b', '..bb...']
+  }, {
+    piano_inclinato(S, dt, m) {
+      // il piano inclinato passa dal viso: le casse partono dall'alto, scivolano sempre piu' svelte (a = g sen θ) e in fondo volano via a parabola
+      if (!ogni(m, dt, 'p', .2, tra(S, 2.8, 2.2))) return;
+      const due = S.f > .45, d0 = segno(S);
+      for (let pi = 0; pi < (due ? 2 : 1); pi++) {
+      const d = pi ? -d0 : d0, th = caso(S, .38, .6), ux = Math.cos(th) * d, uy = Math.sin(th), cx = limita(S.px + caso(S, -8, 8), 20, AW - 20), cy = S.py;
+      const capo = k => { let x = cx, y = cy; for (let i = 0; i < 90; i++) { const nx = x + ux * 2 * k, ny = y + uy * 2 * k; if (nx < 2 || nx > AW - 2 || ny < 3 || ny > AH - 3) break; x = nx; y = ny; } return [x, y]; };
+      const a = capo(-1), b = capo(1), L = Math.hypot(b[0] - a[0], b[1] - a[1]), att = tra(S, .75, .55), vive = tra(S, 2.3, 2.0);
+      S.linea(a[0], a[1], b[0], b[1], att, 0, {});
+      S.linea(a[0], a[1], b[0], b[1], att, vive, { tenue: 1, innocuo: 1 });
+      const n = S.f > .5 ? 5 : 4, passo = tra(S, .45, .34), g = tra(S, 165, 200) * Math.sin(th), nx = d > 0 ? uy : -uy, ny = d > 0 ? -ux : ux;
+      for (let i = 0; i < n; i++) S.spara({ s: 'cassa', x: a[0] + nx * 3.5, y: a[1] + ny * 3.5, r: 3.2, attesa: att + i * passo, corsa: 0, v0: 8,
+        fa(o, dt) {
+          if (o.libera) return;
+          o.v0 += g * dt; o.corsa += o.v0 * dt;
+          if (o.corsa >= L) { o.libera = 1; o.vx = ux * o.v0; o.vy = uy * o.v0; o.ay = 120; return; }
+          o.x = a[0] + ux * o.corsa + nx * 3.5; o.y = a[1] + uy * o.corsa + ny * 3.5; o.vx = 0; o.vy = 0;
+        } });
+      }
+    },
+    archimede(S, dt, m) {
+      // il principio di Archimede: sotto la linea c'e' l'acqua. Il sughero torna a galla e ci dondola, il ferro va a fondo,
+      // il pesce (che pesa quanto l'acqua che sposta) si ferma alla sua quota e nuota di lato verso il viso
+      const pelo = m.pelo || (m.pelo = Math.round(AH * .42));
+      if (!m.su) { m.su = 1; S.linea(0, pelo, AW, pelo, 0, 99, { tenue: 1, innocuo: 1 }); }
+      if (!ogni(m, dt, 't', .3, tra(S, .6, .4))) return;
+      const k = S.rnd(), x = S.rnd() < .5 ? limita(S.px + caso(S, -10, 10), 6, AW - 6) : caso(S, 6, AW - 6);
+      if (k < .36) S.spara({ s: 'sughero', x, y: -5, vy: 30, r: 3,
+        fa(o, dt) { const sotto = o.y > pelo; o.vy += (60 - (sotto ? 60 + (o.y - pelo) * 45 + o.vy * 3 : 0)) * dt; if (sotto && !o.galla) { o.galla = 1; o.vx = caso(S, -14, 14); o.vita = caso(S, 1.6, 2.3); } } });
+      else if (k < .7) S.spara({ s: 'ferro', x, y: -5, vy: 34, r: 3.2, danno: 3,
+        fa(o, dt) { o.vy += (o.y > pelo ? 34 - o.vy * 1.1 : 70) * dt; if (o.y > AH - 4) { o.y = AH - 4; o.vy = 0; if (!o.vita) o.vita = .5; } } });
+      else S.spara({ s: 'pesce', x, y: -5, vy: 36, r: 2.8, quota: caso(S, pelo + 8, AH - 8),
+        fa(o, dt) { if (o.nuota) return; if (o.y > pelo) { o.vy -= o.vy * 3.2 * dt; if (o.y > o.quota || o.vy < 7) { o.nuota = 1; o.vy = 0; o.vx = (S.px > o.x ? 1 : -1) * tra(S, 28, 38); } } else o.vy += 60 * dt; } });
+    },
+    rifrazione(S, dt, m) {
+      // la legge di Snell: sotto la linea c'e' il vetro (n = 1,5). I raggi ci entrano piegando verso la normale e rallentano;
+      // quelli che risalgono troppo inclinati non escono: riflessione totale (oltre i 42 gradi). La crocetta dice dove piegano
+      const yi = m.yi || (m.yi = Math.round(AH / 2 + caso(S, -5, 5)));
+      if (!m.su) { m.su = 1; S.linea(0, yi, AW, yi, 0, 99, { tenue: 1, innocuo: 1 }); }
+      if (!ogni(m, dt, 't', .35, tra(S, .62, .4))) return;
+      const n2 = 1.5, v1 = tra(S, 70, 92), att = tra(S, .55, .42);
+      const raggio = (x0, y0, vx, vy, xc) => {
+        S.linea(x0, y0, xc, yi, att, 0, {});
+        S.spara({ forma: 'freccia', x: x0, y: y0, vx, vy, r: 2.4, attesa: att, dentro: y0 > yi, segna: [xc, yi],
+          fa(o) {
+            const d = o.y > yi; if (d === o.dentro) return; o.segna = null;
+            const v = Math.hypot(o.vx, o.vy), s = o.vx / v, na = o.dentro ? n2 : 1, nb = d ? n2 : 1, sb = s * na / nb;
+            if (Math.abs(sb) > 1) { o.vy = -o.vy; o.y = yi + (o.dentro ? 1 : -1); S.sprizza(o.x, yi, 3, null, 30); return; }
+            const vb = v * na / nb; o.vx = sb * vb; o.vy = Math.sign(o.vy) * Math.sqrt(1 - sb * sb) * vb; o.dentro = d;
+          } });
+      };
+      if (S.f > .4 && S.rnd() < .35) {
+        // dal fondo, dentro il vetro: meta' passano, meta' tornano indietro (riflessione totale)
+        const tot = S.rnd() < .5, th = (tot ? caso(S, .88, 1.08) : caso(S, .15, .5)) * segno(S), v = v1 / n2, xc = limita(S.px + caso(S, -6, 6), 8, AW - 8), x0 = xc - (AH + 4 - yi) * Math.tan(th);
+        if (x0 > -10 && x0 < AW + 10) { raggio(x0, AH + 4, Math.sin(th) * v, -Math.cos(th) * v, xc); return; }
+      }
+      for (let k = 0; k < 6; k++) {
+        const th1 = caso(S, -.85, .85);
+        let xc;
+        if (S.py > yi) { const th2 = Math.asin(Math.sin(th1) / n2); xc = S.px - (S.py - yi) * Math.tan(th2); } else xc = S.px + (yi - S.py) * Math.tan(th1);
+        const x0 = xc - (yi + 4) * Math.tan(th1);
+        if (x0 > -10 && x0 < AW + 10 && xc > 0 && xc < AW) { raggio(x0, -4, Math.sin(th1) * v1, Math.cos(th1) * v1, xc); return; }
+      }
+    }
+  });
+
+  /* ---------- Chimica ---------- */
+  nuove('chimica', {
+    nucleo: ['.rbr.', 'brrbr', 'rbbrb', '.brb.'],
+    elettrone: ['.c.', 'coc', '.c.'],
+    fotone: ['..g..', '.ggg.', 'ggogg', '.ggg.', '..g..'],
+    na: ['.mm.', 'momm', 'mmmM', '.MM.'],
+    cl: ['.vvv.', 'vovvv', 'vvvvV', 'vvvVV', '.VVV.'],
+    macchiaA: { f: [['.p.', 'ppp', '.P.'], ['.ppp.', 'popPp', 'pPpPp', 'ppPPp', '.PPP.']] },
+    macchiaB: { f: [['.v.', 'vvv', '.V.'], ['.vvv.', 'vovVv', 'vVvVv', 'vvVVv', '.VVV.']] },
+    macchiaC: { f: [['.a.', 'aaa', '.A.'], ['.aaa.', 'aoaAa', 'aAaAa', 'aaAAa', '.AAA.']] },
+    stilla: ['.c.', 'ccc', '.C.']
+  }, {
+    orbitali(S, dt, m) {
+      // l'atomo: gli elettroni corrono sugli orbitali — 1s, un cerchio stretto attorno al nucleo; 2p, due «otto», lungo x e lungo y.
+      // Ogni tanto uno salta giu' di livello: lampeggia e il salto libera un fotone verso il viso
+      if (!m.su) {
+        m.su = 1; const cx = AW / 2, cy = AH / 2;
+        S.spara({ s: 'nucleo', x: cx, y: cy, r: 3.2, resta: 1, attesa: .7 });
+        const el = (tipo, fase, v) => S.spara({ s: 'elettrone', r: 2.1, resta: 1, attesa: .7, sempre: 1, tipo, fase, v, x: cx, y: cy,
+          fa(o, dt) {
+            o.fase += o.v * dt; const t = o.fase, k = 1 / (1 + Math.sin(t) * Math.sin(t));
+            if (o.tipo === 's') porta(o, cx + Math.cos(t) * 9, cy + Math.sin(t) * 9, dt);
+            else if (o.tipo === 'px') porta(o, cx + 46 * Math.cos(t) * k, cy + 46 * Math.sin(t) * Math.cos(t) * k, dt);
+            else porta(o, cx + 30 * Math.sin(t) * Math.cos(t) * k, cy + 27 * Math.cos(t) * k, dt);
+          } });
+        const w = tra(S, 1.45, 2.05);
+        el('s', 0, 3.2); el('s', Math.PI, 3.2);
+        m.el = [el('px', 0, w), el('px', Math.PI, w), el('py', Math.PI / 2, w * .9)];
+        if (S.f > .45) m.el.push(el('py', Math.PI * 1.5, w * .9));
+      }
+      if (!ogni(m, dt, 'f', 1.0, tra(S, 1.2, .78))) return;
+      const e = m.el[Math.floor(S.rnd() * m.el.length)]; if (!e || !vivo(S, e)) return;
+      e.lamp = 1;
+      S.dopo(.35, () => { e.lamp = 0; const d = mira(S, e.x, e.y, tra(S, 62, 80)); S.sprizza(e.x, e.y, 5, '#FFD23F', 40); S.spara({ s: 'fotone', x: e.x, y: e.y, vx: d.vx, vy: d.vy, r: 2 }); });
+    },
+    difetto_di_schottky(S, dt, m) {
+      // il reticolo del cloruro di sodio arriva di lato, fila dopo fila, Na+ e Cl- alternati; in ogni fila manca una coppia di ioni
+      // (il difetto di Schottky): si passa solo da li', e da una fila all'altra la lacuna scivola di un posto
+      if (m.da == null) { m.da = segno(S); m.buco = limita(Math.round((S.py - 8) / 8), 0, 6); m.file = 0; }
+      const v = tra(S, 26, 33), passo = tra(S, 17, 15);
+      if (!ogni(m, dt, 't', .4, passo / v)) return;
+      if (m.file >= 8) { m.file = -2; m.da = -m.da; }
+      if (m.file++ < 0) return;
+      if (m.file > 1) m.buco = limita(m.buco + (S.rnd() < .3 ? 0 : segno(S)), 0, 6);
+      for (let k = 0; k < 8; k++) {
+        if (k === m.buco || k === m.buco + 1) continue;
+        const na = (k + m.file) % 2 === 0;
+        S.spara({ s: na ? 'na' : 'cl', x: m.da < 0 ? -5 : AW + 5, y: 4 + k * 8, vx: -m.da * v, r: na ? 2.1 : 2.6, attesa: m.file === 1 ? .5 : 0 });
+      }
+    },
+    cromatografia(S, dt, m) {
+      // cromatografia su strato sottile: dalla linea di semina (in basso) le macchie salgono col solvente, ognuna fino al suo Rf,
+      // allargandosi; arrivato il fronte in cima si rivela la lastra e le macchie scoppiano. La lastra dopo ha le corsie sfalsate
+      if (!ogni(m, dt, 't', .1, tra(S, 3.3, 2.8))) return;
+      const T = tra(S, 2.6, 2.2), base = AH - 5, cima = 4, sfasa = (m.n = (m.n || 0) + 1) % 2 ? 0 : 11, COL = ['macchiaA', 'macchiaB', 'macchiaC'];
+      const fronte = S.linea(0, base, AW, base, 0, T, { tenue: 1, innocuo: 1 }); fronte.fa = o => { o.y1 = o.y2 = base - (base - cima) * Math.min(1, o.viva / T); };
+      for (let x = 12 + sfasa; x < AW - 4; x += 22) {
+        const r1 = caso(S, .22, .5), r2 = Math.min(.95, r1 + caso(S, .25, .42));
+        [r1, r2].forEach(rf => S.spara({ s: COL[Math.floor(S.rnd() * 3)], q: 0, x, y: base, r: 2, attesa: .45, resta: 1, vita: T + .1,
+          fa(o) { const u = Math.min(1, o.viva / T); o.y = base - (base - cima) * rf * u; o.r = 2 + 1.4 * u; o.q = u > .5 ? 1 : 0; o.vx = 0; o.vy = 0; },
+          fine(o, S) { anello(S, o.x, o.y, 4, tra(S, 30, 40), S.rnd() * TAU, { s: 'stilla', r: 1.8 }); } }));
+      }
+    }
+  });
+
+  /* ---------- Biologia ---------- */
+  nuove('biologia', {
+    pompa: ['.#####.', '##ooo##', '#o###o#', '##ooo##', '.#####.'],
+    sodio: ['.gg.', 'gogg', 'gggG', '.GG.'],
+    potassio: ['.mm.', 'momm', 'mmmM', '.MM.'],
+    fosfolipide: ['.p.', 'ppp', '.P.'],
+    intermedio: ['.aaa.', 'aoaaa', 'aaaaA', '.AAA.'],
+    intermedio2: ['.yyy.', 'yoyyy', 'yyyyY', '.YYY.'],
+    co2: ['.eee.', 'eoeee', 'eeeeE', 'eeeEE', '.EEE.'],
+    nadh: ['.cc.', 'cocc', 'cccC', '.CC.'],
+    fadh: ['.gg.', 'gogg', 'gggG', '.GG.'],
+    gtp: ['.p.', 'pop', '.p.']
+  }, {
+    pompa_sodio_potassio(S, dt, m) {
+      // la pompa sodio-potassio sulla membrana: a ogni ATP butta fuori tre Na+ (verso l'alto) e porta dentro due K+ (verso il basso);
+      // scorre lungo la membrana dietro al viso. Piu' avanti le pompe sono due
+      const ym = Math.round(AH / 2) - 2;
+      if (!m.su) {
+        m.su = 1; S.linea(0, ym - 2, AW, ym - 2, 0, 99, { tenue: 1, innocuo: 1 }); S.linea(0, ym + 2, AW, ym + 2, 0, 99, { tenue: 1, innocuo: 1 });
+        m.pompe = (S.f > .65 ? [AW * .25, AW * .75] : [S.px < AW / 2 ? AW * .8 : AW * .2]).map(x => S.spara({ s: 'pompa', x, y: ym, r: 3, resta: 1, attesa: .6, innocuo: 1 }));
+      }
+      m.pompe.forEach(p => { p.x += limita(S.px - p.x, -1, 1) * tra(S, 7, 10) * dt; });
+      if (!ogni(m, dt, 't', .7, tra(S, 1.35, 1.0))) return;
+      const v = tra(S, 40, 52);
+      m.pompe.forEach((p, j) => S.dopo(j * .3, () => {
+        S.sprizza(p.x, p.y, 5, '#FFD23F', 30);
+        [-.42, 0, .42].forEach(a => S.spara({ s: 'sodio', x: p.x, y: p.y - 3, vx: Math.sin(a) * v, vy: -Math.cos(a) * v, r: 2.2 }));
+        S.dopo(.28, () => [-.22, .22].forEach(a => S.spara({ s: 'potassio', x: p.x, y: p.y + 3, vx: Math.sin(a) * v, vy: Math.cos(a) * v, r: 2.4 })));
+      }));
+    },
+    endocitosi(S, dt, m) {
+      // endocitosi: la membrana si ripiega attorno al viso e chiude la vescicola dal collo, dai bordi verso il centro;
+      // si scappa dal collo finche' e' aperto. Poi la vescicola si stacca e scivola verso il centro della cellula
+      if (!ogni(m, dt, 't', .3, tra(S, 3.0, 2.5))) return;
+      const R = 15, n = 24, cx = limita(S.px, R + 3, AW - R - 3), cy = limita(S.py, R + 2, AH - R - 2), collo = S.rnd() * TAU, largo = tra(S, 1.5, 1.2), chiude = tra(S, 1.7, 1.3), att = .55;
+      const vx = AW / 2 - cx, vy = AH / 2 - cy, L = Math.hypot(vx, vy), dir = L > 8 ? [vx / L, vy / L] : [-Math.cos(collo), -Math.sin(collo)];
+      for (let i = 0; i < n; i++) {
+        const a = i * TAU / n; let d = Math.abs(((a - collo) % TAU + TAU) % TAU); d = Math.min(d, TAU - d);
+        const quando = d < largo / 2 ? att + chiude * (1 - d / (largo / 2)) : att;
+        S.spara({ s: 'fosfolipide', x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, r: 1.8, attesa: quando, resta: 1, duro: 1, vita: att + chiude + 1.5 - quando, a,
+          fa(o, dt) { const mv = Math.max(0, o.eta - att - chiude), rr = R * (1 - .3 * Math.min(1, mv / 1.5)); porta(o, cx + dir[0] * mv * 22 + Math.cos(o.a) * rr, cy + dir[1] * mv * 22 + Math.sin(o.a) * rr, dt); } });
+      }
+    },
+    ciclo_di_krebs(S, dt, m) {
+      // il ciclo di Krebs: otto intermedi girano in tondo; a ogni ottavo di giro c'e' un passo, e dal lato del viso escono i prodotti:
+      // due CO2 (le decarbossilazioni: grosse e lente), tre NADH, un FADH2 e un GTP (piccolo e svelto)
+      if (!m.su) {
+        m.su = 1; m.a = 0; m.passo = 0; m.giro = 0; m.cx = AW / 2; m.cy = AH / 2; m.t = 0;
+        for (let k = 0; k < 8; k++) S.spara({ s: k % 2 ? 'intermedio' : 'intermedio2', r: 2.4, resta: 1, attesa: .7, sempre: 1, k, x: m.cx, y: m.cy,
+          fa(o, dt) { const a = m.a + o.k * TAU / 8; porta(o, m.cx + Math.cos(a) * 15, m.cy + Math.sin(a) * 13, dt); } });
+      }
+      m.t += dt; m.cx = AW / 2 + Math.sin(m.t * .55) * 30;
+      const w = tra(S, 1.15, 1.55); m.a += w * dt; m.giro += w * dt;
+      if (m.giro < TAU / 8) return; m.giro -= TAU / 8;
+      const usc = [null, null, ['co2', 'nadh'], ['co2', 'nadh'], ['gtp'], ['fadh'], null, ['nadh']][m.passo++ % 8]; if (!usc || m.t < .8) return;
+      const a = Math.atan2(S.py - m.cy, S.px - m.cx), x = m.cx + Math.cos(a) * 15, y = m.cy + Math.sin(a) * 13;
+      usc.forEach((p, i) => { const V = { co2: tra(S, 24, 32), nadh: tra(S, 46, 58), fadh: tra(S, 44, 54), gtp: tra(S, 62, 74) }[p], b = a + (i ? caso(S, .25, .45) * segno(S) : caso(S, -.12, .12));
+        S.spara({ s: p, x, y, vx: Math.cos(b) * V, vy: Math.sin(b) * V, r: p === 'co2' ? 3 : p === 'gtp' ? 1.8 : 2.1 }); });
+    }
+  });
+
+  /* ---------- Istologia ---------- */
+  nuove('istologia', {
+    ciglio: { f: [['#', '#', '#', '#', '#'], ['..#', '.#.', '.#.', '#..', '#..'], ['#..', '.#.', '.#.', '..#', '..#']] },
+    muco: ['.yy.', 'yoyy', 'yyyY', '.YY.'],
+    miosina: ['.m.', 'mmm', 'mM.'],
+    lamella: ['ww', 'wW'],
+    canale: ['.c.', 'c.c', '.c.']
+  }, {
+    ciglia(S, dt, m) {
+      // epitelio ciliato: lungo il fondo le ciglia battono in onda metacronale; dove passa la cresta il muco schizza in su a parabola,
+      // e la corrente (la clearance mucociliare) porta il viso verso la faringe
+      if (m.d == null) {
+        m.d = segno(S); m.cresta = m.d > 0 ? -10 : AW + 10;
+        for (let x = 3; x < AW; x += 5) S.spara({ s: 'ciglio', q: 0, x, y: AH - 3, r: 1, innocuo: 1, resta: 1, fa(o) { const k = (o.x - m.cresta) * m.d; o.q = k > -4 && k < 4 ? 1 : k <= -4 && k > -14 ? 2 : 0; } });
+      }
+      m.cresta += m.d * tra(S, 44, 56) * dt;
+      if (m.d > 0 && m.cresta > AW + 12) m.cresta = -12; else if (m.d < 0 && m.cresta < -12) m.cresta = AW + 12;
+      if (S.py > AH * .45) { S.spinta.x += m.d * tra(S, 12, 18); S.vento = m.d * .4; }
+      if (m.cresta > 2 && m.cresta < AW - 2 && ogni(m, dt, 't', .2, tra(S, .19, .13)))
+        S.spara({ s: 'muco', x: m.cresta, y: AH - 6, vx: m.d * caso(S, 10, 32), vy: -caso(S, tra(S, 58, 68), tra(S, 76, 92)), ay: 95, r: 2.3 });
+    },
+    sarcomero(S, dt, m) {
+      // il sarcomero si contrae: le due linee Z (ai lati) si avvicinano, i filamenti sottili scivolano verso il centro e la zona H sparisce;
+      // la banda A (i filamenti spessi, in mezzo) resta lunga uguale. Le teste di miosina, remando, lanciano i ponti di lato
+      if (!m.su) {
+        m.su = 1; m.t = 0; m.T = tra(S, 2.5, 2.0); const cx = AW / 2;
+        m.mezzo = () => 54 - 26 * (1 - Math.cos(m.t * TAU / m.T)) / 2;
+        [-1, 1].forEach(l => {
+          S.spara({ forma: 'lama', col: 'muscolo', x: cx + l * 54, y: AH / 2, w: 4, buchi: [], resta: 1, duro: 1, attesa: .7, sempre: 1, fa(o) { o.x = cx + l * m.mezzo(); o.vx = 0; } });
+          const f = S.linea(cx + l * 54, 31, cx + l * 24, 31, .7, 99, { col: 'muscolo' }); f.sempre = 1; f.fa = o => { const z = cx + l * m.mezzo(); o.x1 = z; o.x2 = z - l * 30; };
+        });
+        [20, 42].forEach(y => S.linea(cx - 22, y, cx + 22, y, .7, 99, { col: 'muscolo' }));
+      }
+      m.t += dt;
+      if (!ogni(m, dt, 'p', .9, tra(S, .24, .16))) return;
+      const y = S.rnd() < .5 ? 20 : 42, x = AW / 2 + caso(S, -20, 20), l = x < AW / 2 ? -1 : 1, v = tra(S, 42, 54), su = S.rnd() < .5 ? -1 : 1;
+      S.spara({ s: 'miosina', x, y, vx: l * Math.cos(.6) * v, vy: su * Math.sin(.6) * v, r: 2, vita: 1.2 });
+    },
+    osteone(S, dt, m) {
+      // l'osteone: tre lamelle concentriche attorno al canale di Havers, e le fibre di ogni lamella girano al contrario di quelle accanto;
+      // nelle lamelle ci sono i canalicoli (i varchi): per uscire bisogna aspettare che si allineino
+      if (!ogni(m, dt, 't', .3, tra(S, 3.3, 2.85))) return;
+      const cx = limita(S.px + caso(S, -4, 4), 28, AW - 28), cy = AH / 2, w = tra(S, .8, 1.05), vive = tra(S, 2.9, 2.5), att = .7;
+      [[9, 2, 2], [17, 3, 3], [25, 3, 3]].forEach(([R, varchi, salta], j) => {
+        const n = Math.round(TAU * R / 5.2), per = Math.floor(n / varchi), base = S.rnd() * TAU, verso = j % 2 ? -1 : 1;
+        for (let i = 0; i < n; i++) {
+          if (i % per < salta && i < per * varchi) continue;
+          const a = base + i * TAU / n;
+          S.spara({ s: 'lamella', r: 1.7, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, attesa: att, sempre: 1, vita: vive, a, R,
+            fa(o, dt) { o.a += verso * w * dt; porta(o, cx + Math.cos(o.a) * o.R, cy + Math.sin(o.a) * o.R, dt); } });
+        }
+      });
+      S.spara({ s: 'canale', x: cx, y: cy, r: 1, innocuo: 1, attesa: att, vita: vive });
+    }
+  });
+
+  /* ---------- Anatomia ---------- */
+  nuove('anatomia', {
+    globulo_w: ['.rr.', 'rorr', 'rrrR', '.RR.'],
+    bolo: ['.www.', 'wowww', 'wwwwW', 'wwwWW', '.WWW.']
+  }, {
+    plesso_brachiale(S, dt, m) {
+      // il plesso brachiale, da sinistra a destra: 5 radici (C5-T1), 3 tronchi, 6 divisioni, 3 corde, 5 rami terminali
+      // (muscolocutaneo, ascellare, radiale, mediano, ulnare). Ogni volta l'impulso sceglie una strada vera e la accende tratto per tratto
+      if (!m.N) {
+        const sp = S.rnd() < .5, X = x => (sp ? AW - x : x);
+        const N = m.N = {
+          C5: [X(5), 8], C6: [X(5), 19], C7: [X(5), 31], C8: [X(5), 43], T1: [X(5), 54],
+          sup: [X(30), 14], med: [X(30), 31], inf: [X(30), 48],
+          supA: [X(50), 9], supP: [X(50), 19], medA: [X(50), 27], medP: [X(50), 35], infA: [X(50), 43], infP: [X(50), 53],
+          lat: [X(72), 14], post: [X(72), 31], medi: [X(72), 48],
+          muscolocutaneo: [X(115), 6], ascellare: [X(115), 18], radiale: [X(115), 31], mediano: [X(115), 44], ulnare: [X(115), 56]
+        };
+        m.G = { C5: ['sup'], C6: ['sup'], C7: ['med'], C8: ['inf'], T1: ['inf'], sup: ['supA', 'supP'], med: ['medA', 'medP'], inf: ['infA', 'infP'],
+          supA: ['lat'], medA: ['lat'], supP: ['post'], medP: ['post'], infP: ['post'], infA: ['medi'],
+          lat: ['muscolocutaneo', 'mediano'], post: ['ascellare', 'radiale'], medi: ['mediano', 'ulnare'] };
+        Object.keys(m.G).forEach(a => m.G[a].forEach(b => S.linea(N[a][0], N[a][1], N[b][0], N[b][1], 0, 99, { tenue: 1, innocuo: 1 })));
+      }
+      if (!ogni(m, dt, 't', .3, tra(S, 1.05, .75))) return;
+      const strade = S.f > .5 ? 3 : 2, att = tra(S, .55, .45), passo = tra(S, .17, .13);
+      const strada = () => { let nodo = ['C5', 'C6', 'C7', 'C8', 'T1'][Math.floor(S.rnd() * 5)]; const pz = []; while (m.G[nodo]) { const dopo = m.G[nodo][Math.floor(S.rnd() * m.G[nodo].length)]; pz.push([m.N[nodo], m.N[dopo]]); nodo = dopo; } return pz; };
+      const vicina = pz => Math.min(...pz.map(p => distSeg(S.px, S.py, p[0][0], p[0][1], p[1][0], p[1][1])));
+      for (let s = 0; s < strade; s++) {
+        let pz = strada(); if (s === 0 && S.rnd() < .65) for (let k = 0; k < 6; k++) { const q = strada(); if (vicina(q) < vicina(pz)) pz = q; }
+        pz.forEach((p, k) => S.linea(p[0][0], p[0][1], p[1][0], p[1][1], att + s * .3 + k * passo, .45, { col: 'nervo' }));
+      }
+    },
+    circolo_di_willis(S, dt, m) {
+      // il circolo di Willis, visto da sotto: un anello di arterie; il sangue entra dalle carotidi interne e dalla basilare (in basso),
+      // gira attorno all'anello ed esce dalle cerebrali anteriori (in alto), medie (ai lati) e posteriori (indietro)
+      if (!m.V) {
+        const cx = AW / 2, cy = 29, V = m.V = [];
+        for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * TAU / 8; V.push([cx + Math.cos(a) * 17, cy + Math.sin(a) * 11]); }
+        // 0 alto, 1 alto-dx, 2 dx, 3 basso-dx, 4 basso, 5 basso-sx, 6 sx, 7 alto-sx
+        m.entrate = [[[cx - 26, AH + 4], 6], [[cx + 26, AH + 4], 2], [[cx, AH + 4], 4]];
+        m.uscite = [[7, [cx - 8, -5]], [1, [cx + 8, -5]], [6, [-5, cy - 6]], [2, [AW + 5, cy - 6]], [5, [-5, AH - 10]], [3, [AW + 5, AH - 10]]];
+        for (let k = 0; k < 8; k++) S.linea(V[k][0], V[k][1], V[(k + 1) % 8][0], V[(k + 1) % 8][1], 0, 99, { tenue: 1, innocuo: 1 });
+        m.entrate.forEach(e => S.linea(e[0][0], e[0][1], V[e[1]][0], V[e[1]][1], 0, 99, { tenue: 1, innocuo: 1 }));
+        m.uscite.forEach(u => S.linea(V[u[0]][0], V[u[0]][1], u[1][0], u[1][1], 0, 99, { tenue: 1, innocuo: 1 }));
+      }
+      if (!ogni(m, dt, 't', .35, tra(S, .42, .27))) return;
+      const e = m.entrate[Math.floor(S.rnd() * 3)]; let u; do { u = m.uscite[Math.floor(S.rnd() * m.uscite.length)]; } while (u[0] === e[1]);
+      const pts = [e[0], m.V[e[1]]], verso = S.rnd() < .5 ? 1 : -1;
+      for (let k = e[1]; k !== u[0];) { k = (k + verso + 8) % 8; pts.push(m.V[k]); }
+      pts.push(u[1]);
+      percorre(S, pts, tra(S, 46, 58), { s: 'globulo_w', r: 2.3, attesa: .2 });
+    },
+    diaframma(S, dt, m) {
+      // il diaframma scende e sale col respiro (la cupola destra piu' alta); ha tre iati: cavale (la vena cava sale), aortico (l'aorta scende)
+      // ed esofageo (scende il bolo). Si passa di sotto o di sopra solo da li', e attenzione a chi li sta usando
+      const IATI = [[36, 'cava'], [60, 'aorta'], [81, 'esofago']];
+      if (!m.su) {
+        m.su = 1; m.t = 0;
+        for (let x = 2; x < AW; x += 4) {
+          if (IATI.some(i => Math.abs(x - i[0]) < 7)) continue;
+          S.spara({ s: 'globulo_w', x, y: 40, r: 1.9, resta: 1, duro: 1, attesa: .7, sempre: 1, x0: x,
+            fa(o, dt) { const insp = (1 - Math.cos(m.t * TAU / m.T)) / 2, base = AH * .62 + insp * 12, k = 1 - .35 * insp;
+              porta(o, o.x0, base - k * (14 * Math.exp(-Math.pow((o.x0 - 34) / 22, 2)) + 10 * Math.exp(-Math.pow((o.x0 - 84) / 22, 2))), dt); } });
+        }
+      }
+      m.T = tra(S, 2.6, 2.1); m.t += dt;
+      if (!ogni(m, dt, 'p', .7, tra(S, .5, .34))) return;
+      const i = IATI[Math.floor(S.rnd() * 3)], v = tra(S, 44, 56);
+      if (i[1] === 'cava') S.spara({ s: 'globulo_w', x: i[0] + caso(S, -2, 2), y: AH + 4, vy: -v, r: 2.2 });
+      else if (i[1] === 'aorta') S.spara({ s: 'globulo_w', x: i[0] + caso(S, -2, 2), y: -4, vy: v, r: 2.2 });
+      else S.spara({ s: 'bolo', x: i[0], y: -5, vy: v * .65, r: 3, danno: 3 });
+    }
+  });
+
+  /* ---------- Genetica ---------- */
+  nuove('genetica', {
+    aa: ['.oo..oo.', '...o...o', '.ooo.ooo', 'o..oo..o', '.ooo.ooo']
+  }, {
+    non_disgiunzione(S, dt, m) {
+      // la meiosi: le coppie di omologhi sono allineate sulla piastra; poi ognuna si separa verso i due poli — ma in una coppia la separazione
+      // non riesce e tutti e due finiscono dalla stessa parte (cosi' nasce una trisomia). Dall'altra parte, su quella riga, non arriva niente
+      if (!ogni(m, dt, 't', .3, tra(S, 2.0, 1.6))) return;
+      const xp = limita(S.px + caso(S, -16, 16), 28, AW - 28), file = S.f > .55 ? 4 : 3, passo = (AH - 10) / file, att = tra(S, .75, .6), v = tra(S, 42, 54), sbaglia = Math.floor(S.rnd() * file), dove = segno(S);
+      S.linea(xp, 0, xp, AH, 0, att, { tenue: 1, innocuo: 1 });
+      for (let i = 0; i < file; i++) {
+        const y = 5 + passo * (i + .5), r = file > 3 ? 1.9 : 2.2;
+        [-1, 1].forEach(l => {
+          const va = i === sbaglia ? dove : l;
+          S.spara({ s: 'cromosoma', x: xp + l * 3, y, r, attesa: att, lamp: i === sbaglia ? 1 : 0, via(o) { o.vx = va * v * (i === sbaglia ? caso(S, .9, 1.05) : 1); o.lamp = 0; } });
+        });
+      }
+    },
+    quadrato_di_punnett(S, dt, m) {
+      // il quadrato di Punnett, Aa x Aa: le quattro caselle sono AA, Aa, aA e aa; le tre col carattere dominante si accendono,
+      // resta libera solo aa, un quarto. Piu' avanti a volte e' un diibrido AaBb x AaBb: libera solo aabb, una casella su sedici
+      if (!ogni(m, dt, 't', .3, tra(S, 1.9, 1.5))) return;
+      const di = S.f > .5 && (m.k = (m.k || 0) + 1) % 3 === 0, n = di ? 4 : 2, w = AW / n, h = AH / n, att = di ? tra(S, 1.2, 1.0) : tra(S, .85, .65), vive = .7;
+      let li = [0, 0];
+      for (let k = 0; k < 6; k++) { li = [Math.floor(S.rnd() * n), Math.floor(S.rnd() * n)]; if (di || Math.floor(S.px / w) !== li[0] || Math.floor(S.py / h) !== li[1] || S.rnd() < .3) break; }
+      for (let i = 1; i < n; i++) { S.linea(i * w, 0, i * w, AH, 0, att + vive, { tenue: 1, innocuo: 1 }); S.linea(0, i * h, AW, i * h, 0, att + vive, { tenue: 1, innocuo: 1 }); }
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== li[0] || j !== li[1]) S.rett((i + .5) * w, (j + .5) * h, w, h, att, vive, { col: 'dato' });
+      S.spara({ s: 'aa', x: (li[0] + .5) * w, y: (li[1] + .5) * h, r: 1, innocuo: 1, vita: att + vive });
+    },
+    pcr(S, dt, m) {
+      // la PCR: a ogni ciclo ogni doppia elica si separa (a 95 gradi) e si ricopia: 1, 2, 4, 8 filamenti che corrono avanti e indietro;
+      // dopo l'ottavo la corsa finisce e si ricomincia da uno
+      if (!m.fili) m.fili = [];
+      if (!ogni(m, dt, 't', .2, tra(S, 1.15, .9))) return;
+      m.fili = m.fili.filter(o => vivo(S, o));
+      const filo = (x, y, vx, att) => S.spara({ forma: 'rett', col: 'dato', x, y, w: 18, h: 3, r: 9, vx, rimb: 99, resta: 1, attesa: att || 0 });
+      if (!m.fili.length || m.fili.length >= 8) {
+        m.fili.forEach(o => { o.vita = .3; o.lamp = 1; });
+        const d = segno(S); m.fili = [filo(d < 0 ? 14 : AW - 14, limita(S.py + caso(S, -6, 6), 8, AH - 8), -d * tra(S, 38, 50), .5)];
+        return;
+      }
+      m.fili.slice().forEach(o => {
+        const su = o.y > AH / 2 ? -1 : 1, c = filo(o.x, o.y, -o.vx * caso(S, .8, 1.1));
+        S.sprizza(o.x, o.y, 3, '#A0C0FF', 30);
+        o.vy = -su * 22; c.vy = su * 22; S.dopo(.35, () => { o.vy = 0; c.vy = 0; });
+        m.fili.push(c);
+      });
+    }
+  });
+
+  /* ---------- Immunologia ---------- */
+  nuove('immunologia', {
+    linfocita: ['.bbb.', 'bBBBb', 'bBoBb', 'bBBBb', '.bbb.'],
+    plasmacellula: ['.mmmm.', 'mmMMmm', 'mMoMmm', 'mmMMmm', '.mmmm.'],
+    linfoT: ['.vvvvv.', 'vvVVVvv', 'vVVoVVv', 'vvVVVvv', '.vvvvv.'],
+    granzima: ['.r.', 'rRr', '.r.'],
+    leucocita: { f: [['.ooo.', 'oPoPo', 'oopoo', 'oPoPo', '.ooo.'], ['.ooo.', 'ooPoo', 'oPpPo', 'ooPoo', '.ooo.']] }
+  }, {
+    selezione_clonale(S, dt, m) {
+      // la selezione clonale: tanti linfociti (pallidi) passano senza fare niente; quello col recettore giusto riconosce l'antigene (il viso):
+      // si accende e si divide (uno, due, quattro), e i cloni diventano plasmacellule che sparano anticorpi
+      if (ogni(m, dt, 'l', .1, tra(S, .5, .38))) { const da = segno(S); S.spara({ s: 'linfocita', x: da < 0 ? -5 : AW + 5, y: caso(S, 6, AH - 6), vx: -da * caso(S, 16, 26), vy: caso(S, -5, 5), r: 2.6, innocuo: 1, alfa: .4 }); }
+      if (!ogni(m, dt, 't', .8, tra(S, 2.5, 2.0))) return;
+      let best = null, bd = 1e9;
+      S.colpi.forEach(o => { if (o.s === 'linfocita' && o.innocuo && !o.scelto && o.x > 8 && o.x < AW - 8) { const d = Math.hypot(o.x - S.px, o.y - S.py); if (d > 18 && d < bd) { bd = d; best = o; } } });
+      if (!best) { const p = lontano(S, 30); best = S.spara({ s: 'linfocita', x: p[0], y: p[1], r: 2.6, innocuo: 1 }); }
+      best.scelto = 1; best.vx = 0; best.vy = 0; best.lamp = 1; best.alfa = 1;
+      const frena = (q, dt) => { const f = Math.exp(-3.2 * dt); q.vx *= f; q.vy *= f; };
+      const fase = (o, k) => S.dopo(.45, () => {
+        if (!vivo(S, o)) return;
+        o.lamp = 0; o.innocuo = false; o.alfa = 1; o.scelto = 1;
+        if (k < 2) {
+          const a = S.rnd() * TAU, v = 30, c = S.spara({ s: 'linfocita', x: o.x, y: o.y, r: 2.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, fa: frena, scelto: 1 });
+          o.vx = -Math.cos(a) * v; o.vy = -Math.sin(a) * v; o.fa = frena; fase(o, k + 1); fase(c, k + 1);
+        } else {
+          o.s = 'plasmacellula'; o.vx = 0; o.vy = 0; o.fa = null; o.vita = 1;
+          [0, .32].forEach(t => S.dopo(t, () => { if (!vivo(S, o)) return; const d = mira(S, o.x, o.y, tra(S, 46, 60)); S.spara({ s: 'anticorpo', x: o.x, y: o.y, vx: d.vx, vy: d.vy, r: 2.1 }); }));
+        }
+      });
+      fase(best, 0);
+    },
+    perforina(S, dt, m) {
+      // il linfocita T citotossico insegue il viso, gli si ferma accanto e apre tutt'intorno i pori di perforina; dai pori entrano i granzimi,
+      // verso dove stava il viso. Poi si stacca e ricomincia: uccide in serie
+      const pori = () => {
+        const n = S.f > .6 ? 6 : 5, R = 12, b = S.rnd() * TAU, px = S.px, py = S.py, att = tra(S, .6, .5);
+        for (let i = 0; i < n; i++) {
+          const a = b + i * TAU / n, x = px + Math.cos(a) * R, y = py + Math.sin(a) * R;
+          S.zona(x, y, 3, att, .7, { col: 'membrana' });
+          S.dopo(att + .05, () => { const d = versoDi(x, y, px, py, 42); S.spara({ s: 'granzima', x, y, vx: d.vx, vy: d.vy, r: 1.9, vita: R / 42 + .12 }); });
+        }
+      };
+      if (!m.t) m.t = S.spara({ s: 'linfoT', x: S.px < AW / 2 ? AW + 6 : -6, y: caso(S, 10, AH - 10), r: 3.4, resta: 1, stato: 0, attesa: .4,
+        fa(o, dt) {
+          if (o.stato === 0) { const d = Math.hypot(S.px - o.x, S.py - o.y) || 1, v = tra(S, 32, 40); o.vx = (S.px - o.x) / d * v; o.vy = (S.py - o.y) / d * v; if (d < 18) { o.stato = 1; o.t1 = .25; o.lamp = 1; } }
+          else if (o.stato === 1) { o.vx = 0; o.vy = 0; if ((o.t1 -= dt) <= 0) { o.stato = 2; o.lamp = 0; o.t1 = tra(S, 1.5, 1.2); pori(); } }
+          else { o.vx = 0; o.vy = 0; if ((o.t1 -= dt) <= 0) o.stato = 0; }
+        } });
+    },
+    diapedesi(S, dt, m) {
+      // la diapedesi: i leucociti rotolano lungo l'endotelio (il fondo) e rallentano (le selectine), si fermano (le integrine),
+      // attraversano la parete e poi la chemiotassi li porta dritti verso il viso
+      if (!ogni(m, dt, 't', .3, tra(S, .8, .52))) return;
+      const da = segno(S), ferma = limita(S.px + caso(S, -26, 26), 10, AW - 10), v0 = tra(S, 60, 72);
+      S.spara({ s: 'leucocita', x: da < 0 ? -5 : AW + 5, y: AH - 4, vx: -da * v0, r: 3, stato: 0, giro: 9,
+        fa(o, dt) {
+          if (o.stato === 0) { const d = ferma - o.x; o.vx = Math.sign(d) * Math.min(v0, Math.max(5, Math.abs(d) * 1.6)); o.vy = 0; o.y = AH - 4; if (Math.abs(d) < 1.2) { o.stato = 1; o.t1 = .35; o.vx = 0; o.lamp = 1; o.q = 0; } }
+          else if (o.stato === 1) { o.vx = 0; if ((o.t1 -= dt) <= 0) { o.stato = 2; o.lamp = 0; o.vy = -14; o.t1 = .4; } }
+          else if (o.stato === 2) { if ((o.t1 -= dt) <= 0) { o.stato = 3; o.t1 = 1.6; const d = mira(S, o.x, o.y, tra(S, 34, 44)); o.vx = d.vx; o.vy = d.vy; } }
+          else if (o.t1 > 0) { o.t1 -= dt; insegue(o, dt, S, 2.4); }
+        } });
+    }
+  });
+
+  /* ---------- Patologia generale ---------- */
+  nuove('patologia-generale', {
+    cellula_p: { f: [['.pp.', 'pPPp', 'pPPp', '.pp.'], ['.ppp.', 'ppPpp', 'pPPPp', 'ppPpp', '.ppp.'], ['..ppp..', '.ppppp.', 'ppPPPpp', 'ppPPPpp', 'ppPPPpp', '.ppppp.', '..ppp..']] },
+    corpo_apoptotico: ['.p.', 'pPp', '.p.'],
+    frammento: ['r.', 'rR'],
+    cellula_tumorale: ['.MM.', 'MmmM', 'MmoM', '.MM.'],
+    gocciola: ['.c.', 'ccc', '.C.'],
+    globulo_s: ['.rr.', 'rorr', '.RR.']
+  }, {
+    apoptosi(S, dt, m) {
+      // morte cellulare: la cellula che si raggrinzisce va in apoptosi (pochi corpi apoptotici, in ordine e lenti, che poi si fermano);
+      // quella che si gonfia va in necrosi (scoppia in tanti frammenti veloci e lascia l'infiammazione)
+      if (!ogni(m, dt, 't', .3, tra(S, .8, .5))) return;
+      const p = lontano(S, 15), apo = S.rnd() < .5;
+      S.spara({ s: 'cellula_p', q: 1, x: p[0], y: p[1], r: 3, innocuo: 1, vita: .75, t1: 0,
+        fa(o, dt) { o.t1 += dt; o.q = o.t1 < .25 ? 1 : apo ? 0 : 2; o.lamp = o.t1 > .5; },
+        fine(o, S) {
+          if (apo) { const b = S.rnd() * TAU, v = tra(S, 30, 40); for (let i = 0; i < 6; i++) { const a = b + i * TAU / 6; S.spara({ s: 'corpo_apoptotico', x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.2, vita: 1.5, fa(q, dt) { const f = Math.exp(-1.6 * dt); q.vx *= f; q.vy *= f; } }); } }
+          else { const v = tra(S, 50, 64); for (let i = 0; i < 12; i++) { const a = S.rnd() * TAU, w = v * caso(S, .7, 1.2); S.spara({ s: 'frammento', x: o.x, y: o.y, vx: Math.cos(a) * w, vy: Math.sin(a) * w, r: 1.8 }); } S.zona(o.x, o.y, 6, 0, .9, { col: 'pomfo' }); }
+        } });
+    },
+    starling(S, dt, m) {
+      // le forze di Starling: dal capo arterioso del capillare il liquido esce (vince la pressione idrostatica), verso il capo venoso
+      // rientra (vince la pressione oncotica); dentro scorrono i globuli. Il capillare cambia quota a ogni giro
+      if (ogni(m, dt, 'c', .1, tra(S, 2.6, 2.2))) {
+        m.yc = limita(S.py + caso(S, -10, 10), 16, AH - 16); m.d = segno(S); const vive = tra(S, 2.6, 2.2);
+        S.linea(0, m.yc - 3, AW, m.yc - 3, 0, vive, { tenue: 1, innocuo: 1 }); S.linea(0, m.yc + 3, AW, m.yc + 3, 0, vive, { tenue: 1, innocuo: 1 });
+        m.pronto = .45;
+      }
+      if (m.yc == null || (m.pronto -= dt) > 0) return;
+      const art = x => (m.d > 0 ? x < AW * .42 : x > AW * .58), ven = x => (m.d > 0 ? x > AW * .58 : x < AW * .42);
+      if (ogni(m, dt, 'g', 0, tra(S, .42, .3))) S.spara({ s: 'globulo_s', x: m.d > 0 ? -4 : AW + 4, y: m.yc + caso(S, -1, 1), vx: m.d * tra(S, 44, 54), r: 1.9 });
+      if (!ogni(m, dt, 'f', 0, tra(S, .17, .11))) return;
+      const su = segno(S);
+      if (S.rnd() < .55) {
+        let x; do { x = caso(S, 4, AW - 4); } while (!art(x));
+        S.spara({ s: 'gocciola', x, y: m.yc + su * 3, vx: m.d * 10, vy: su * tra(S, 30, 38), r: 2, vita: 1.6, fa(o, dt) { o.vy *= Math.exp(-1.3 * dt); } });
+      } else {
+        let x; do { x = caso(S, 4, AW - 4); } while (!ven(x));
+        S.spara({ s: 'gocciola', x, y: m.yc + su * caso(S, 18, 26), vx: m.d * 8, vy: -su * tra(S, 24, 32), r: 2, attesa: .3, fa(o) { if (Math.abs(o.y - m.yc) < 3) return true; } });
+      }
+    },
+    metastasi(S, dt, m) {
+      // la cascata metastatica: il tumore cresce sulla membrana basale (in basso) e la rompe; le cellule entrano nel vaso, ci corrono dentro
+      // e si fermano lontano, escono, e li' nasce un focolaio nuovo
+      const yv = m.yv || (m.yv = Math.round(limita(S.py, 14, AH - 22)));
+      if (!m.su) { m.su = 1; S.linea(0, AH - 6, AW, AH - 6, 0, 99, { tenue: 1, innocuo: 1 }); S.linea(0, yv - 3, AW, yv - 3, 0, 99, { tenue: 1, innocuo: 1 }); S.linea(0, yv + 3, AW, yv + 3, 0, 99, { tenue: 1, innocuo: 1 }); }
+      if (!ogni(m, dt, 't', .2, tra(S, 1.7, 1.25))) return;
+      const x0 = limita(S.px + caso(S, -30, 30), 12, AW - 12), cresce = tra(S, 1.1, .85);
+      S.zona(x0, AH - 6, 8, .5, cresce + .3, { col: 'necro', cresce });
+      S.dopo(.5 + cresce, () => {
+        S.sprizza(x0, AH - 6, 6, null, 40);
+        const n = S.f > .55 ? 3 : 2;
+        for (let i = 0; i < n; i++) {
+          let xe = x0; for (let k = 0; k < 10 && Math.abs(xe - x0) < 30; k++) xe = caso(S, 8, AW - 8);
+          const yf = limita(yv + segno(S) * caso(S, 12, 20), 8, AH - 14);
+          S.dopo(i * .18, () => percorre(S, [[x0, AH - 9], [x0, yv], [xe, yv], [xe, yf]], tra(S, 54, 66), { s: 'cellula_tumorale', r: 2.3, ferma: 1,
+            arriva(o, S) { S.zona(o.x, o.y, 6.5, .45, .9, { col: 'necro', cresce: .5 }); } }));
+        }
+      });
+    }
+  });
+
+  /* ---------- Farmacologia ---------- */
+  nuove('farmacologia', {
+    molecola: ['..#..', '.#o#.', '#####', '.#s#.', '..#..'],
+    recettore: { f: [['#...#', '#...#', '##.##', '.###.'], ['#bbb#', '#bbb#', '##b##', '.###.']] },
+    agonista: ['.rr.', 'rorr', 'rrrR', '.RR.'],
+    antagonista: ['.bb.', 'b..b', 'b..b', '.bb.']
+  }, {
+    emivita(S, dt, m) {
+      // l'emivita: a ogni dose entrano molecole nuove; a ogni emivita meta' di quelle in circolo lampeggia ed e' eliminata.
+      // Con una dose per emivita il numero sale e si ferma al doppio della dose: lo stato stazionario, dopo 4-5 emivite
+      if (!ogni(m, dt, 't', .3, tra(S, 1.1, .9))) return;
+      const vive = S.colpi.filter(o => o.s === 'molecola' && !o.esce), k = Math.floor(vive.length / 2);
+      vive.map(o => [S.rnd(), o]).sort((a, b) => a[0] - b[0]).slice(0, k).forEach(([, o]) => { o.esce = 1; o.lamp = 1; o.vita = .4; });
+      const dose = Math.round(tra(S, 6, 7.6)), da = (m.d = -(m.d || 1)), v = tra(S, 40, 52);
+      for (let i = 0; i < dose; i++) { const a = (da < 0 ? 0 : Math.PI) + caso(S, -.7, .7); S.spara({ s: 'molecola', x: da < 0 ? 4 : AW - 4, y: caso(S, 8, AH - 8), vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.3, rimb: 99, resta: 1, attesa: .35 + i * .08 }); }
+    },
+    agonisti(S, dt, m) {
+      // agonisti e antagonisti: sul fondo sette recettori; i farmaci cadono e si legano. L'agonista accende il recettore, che spara
+      // il segnale dritto in su; l'antagonista (cavo) lo occupa e lo tiene spento per un po', e chi ci arriva sopra rimbalza via
+      if (!m.r) { m.r = []; for (let k = 0; k < 7; k++) m.r.push(S.spara({ s: 'recettore', q: 0, x: 9 + k * 17, y: AH - 3, r: 2, innocuo: 1, resta: 1, blocco: 0, fa(o, dt) { o.blocco -= dt; o.q = o.blocco > 0 ? 1 : 0; } })); }
+      if (!ogni(m, dt, 't', .3, tra(S, .5, .32))) return;
+      const vicino = m.r.reduce((b, o) => (Math.abs(o.x - S.px) < Math.abs(b.x - S.px) ? o : b), m.r[0]), r = S.rnd() < .45 ? vicino : m.r[Math.floor(S.rnd() * 7)], ago = S.rnd() < .64;
+      S.spara({ s: ago ? 'agonista' : 'antagonista', x: r.x + caso(S, -1, 1), y: -4, vy: tra(S, 42, 54), r: 2.3,
+        fa(o) {
+          if (o.y < AH - 7) return;
+          if (r.blocco > 0) { o.vy = -30; o.vx = segno(S) * 40; o.fa = null; return; }
+          if (ago) { S.linea(r.x, AH - 6, r.x, -2, tra(S, .38, .3), .4, { col: 'laser', sp: 2 }); S.sprizza(r.x, AH - 5, 4, '#FF5D6C', 30); }
+          else r.blocco = tra(S, 2.6, 2.0);
+          return true;
+        } });
+    },
+    finestra_terapeutica(S, dt, m) {
+      // la finestra terapeutica: a ogni dose la concentrazione (il livello, dal fondo) sale di colpo e poi cala piano (l'eliminazione);
+      // in alto, oltre la soglia tossica, brucia. Bisogna stare tra il livello e la soglia; e le dosi, ravvicinate, si sommano
+      if (!m.liv) {
+        m.c = 0;
+        m.liv = S.spara({ forma: 'livello', col: 'dato', h: 0, x: AW / 2, y: AH / 2, resta: 1, duro: 1, sale: 0,
+          fa(o, dt) { if (o.sale > 0) { const k = Math.min(o.sale, 60 * dt); o.sale -= k; m.c += k; } m.c *= Math.exp(-Math.LN2 / tra(S, 1.22, 1.38) * dt); o.h = m.c; } });
+        S.rett(AW / 2, 3.5, AW, 7, .6, 99, { col: 'laser' });
+        S.linea(0, AH - 12, AW, AH - 12, 0, 99, { tenue: 1, innocuo: 1 });
+      }
+      if (!ogni(m, dt, 'd', .5, tra(S, 1.6, 1.3))) return;
+      const D = tra(S, 16, 18), y = AH - m.c - D - 1;
+      S.linea(0, y, AW, y, .35, 0, {});
+      S.dopo(.35, () => { m.liv.sale += D; });
+    }
+  });
+
+  /* ---------- Malattie del sangue ---------- */
+  nuove('ematologia', {
+    staminale: ['..mmm..', '.mmMmm.', 'mmMoMmm', 'mMMMMMm', 'mmMMMmm', '.mmMmm.', '..mmm..'],
+    mieloide: ['.aaa.', 'aAoAa', 'aAAAa', '.aaa.'],
+    linfoide: ['.bbb.', 'bBoBb', 'bBBBb', '.bbb.'],
+    linfocita_e: ['.bb.', 'bBBb', 'bBBb', '.bb.'],
+    eritrocita: ['.rrr.', 'rrrrr', 'rrRrr', 'rrrrr', '.rrr.'],
+    granulocita: ['.www.', 'wPwPw', 'wwPww', 'wPwPw', '.www.'],
+    moneta: ['rrr', 'rRr', 'rrr'],
+    sferocita: ['.RR.', 'RRRR', 'RRRR', '.RR.'],
+    emoglobina: ['R.', 'RR']
+  }, {
+    emopoiesi(S, dt, m) {
+      // l'emopoiesi: la staminale al centro si divide in due progenitori, mieloide e linfoide; poi ognuno matura a modo suo:
+      // eritrociti (larghi e lenti), il megacariocita che si sbriciola in piastrine (uno sciame veloce), un granulocita che insegue; i linfociti tirano dritti
+      if (!m.st) m.st = S.spara({ s: 'staminale', x: AW / 2, y: AH / 2, r: 3.4, resta: 1, attesa: .5 });
+      if (!ogni(m, dt, 't', .6, tra(S, 1.5, 1.05))) return;
+      const a = S.rnd() * Math.PI, v = 24, st = m.st;
+      [0, 1].forEach(k => {
+        const b = a + k * Math.PI;
+        S.spara({ s: k ? 'linfoide' : 'mieloide', x: st.x, y: st.y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, r: 2.6, vita: .55,
+          fine(o, S) {
+            if (k) { [-.3, .3].forEach(e => { const d = mira(S, o.x, o.y, tra(S, 38, 48)), c = Math.cos(e), s = Math.sin(e); S.spara({ s: 'linfocita_e', x: o.x, y: o.y, vx: d.vx * c - d.vy * s, vy: d.vx * s + d.vy * c, r: 2.2 }); }); return; }
+            const tipo = S.rnd();
+            if (tipo < .38) [-.45, 0, .45].forEach(e => S.spara({ s: 'eritrocita', x: o.x, y: o.y, vx: Math.cos(b + e) * 22, vy: Math.sin(b + e) * 22, r: 3 }));
+            else if (tipo < .72) { const d = mira(S, o.x, o.y, 1), ad = Math.atan2(d.vy, d.vx); for (let i = 0; i < 6; i++) { const e = ad + caso(S, -.5, .5), w = tra(S, 46, 58) * caso(S, .8, 1.15); S.spara({ s: 'piastrina', x: o.x, y: o.y, vx: Math.cos(e) * w, vy: Math.sin(e) * w, r: 1.6 }); } }
+            else S.spara({ s: 'granulocita', x: o.x, y: o.y, vx: Math.cos(b) * 30, vy: Math.sin(b) * 30, r: 2.6, t1: 1.3, fa(q, dt, S) { if ((q.t1 -= dt) > 0) insegue(q, dt, S, 2.2); } });
+          } });
+      });
+    },
+    rouleaux(S, dt, m) {
+      // i rouleaux: con troppo fibrinogeno i globuli rossi si impilano come monete. Arrivano sciolti da ogni parte, si attaccano in fila
+      // e la pila, tutta insieme, rotola verso il viso girando su se stessa
+      m.pile = (m.pile || []).filter(q => q.t < 4);
+      m.pile.forEach(q => { q.t += dt; if (q.mossa) { q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.gira * dt; } });
+      if (!ogni(m, dt, 't', .3, tra(S, 2.3, 1.8))) return;
+      const p = lontano(S, 30, 16, 12), n = S.f > .5 ? 6 : 5, arrivo = .9, pila = { x: p[0], y: p[1], a: S.rnd() * Math.PI, vx: 0, vy: 0, t: 0, gira: segno(S) * tra(S, 1.6, 2.2) };
+      m.pile.push(pila);
+      for (let i = 0; i < n; i++) {
+        const off = (i - (n - 1) / 2) * 4.6, da = daFuori(p[0], p[1], S.rnd() * TAU);
+        S.spara({ s: 'moneta', x: da.x, y: da.y, r: 2.4, attesa: .3, off, t1: 0, x0: da.x, y0: da.y,
+          fa(o, dt) { o.t1 += dt; const u = Math.min(1, o.t1 / arrivo), tx = pila.x + Math.cos(pila.a) * o.off, ty = pila.y + Math.sin(pila.a) * o.off;
+            porta(o, o.x0 + (tx - o.x0) * u, o.y0 + (ty - o.y0) * u, dt); if (o.t1 > 3.4) return true; } });
+      }
+      S.dopo(.3 + arrivo + .15, () => { const d = mira(S, pila.x, pila.y, tra(S, 28, 36)); pila.vx = d.vx; pila.vy = d.vy; pila.mossa = 1; });
+    },
+    milza(S, dt, m) {
+      // la milza: il sangue passa dai cordoni ai seni attraverso fessure strettissime; la parete con le fessure attraversa il riquadro.
+      // I globuli normali si piegano e passano; gli sferociti, rigidi, restano incastrati nella parete e scoppiano (emolisi)
+      if (!m.parete || !vivo(S, m.parete)) {
+        const da = (m.da = -(m.da || segno(S))), fess = [], n = S.f > .5 ? 3 : 4;
+        for (let i = 0; i < n; i++) fess.push([(i + .5) * AH / n + caso(S, -3, 3), tra(S, 12.5, 11.8)]);
+        m.parete = S.spara({ forma: 'lama', col: 'coagulo', x: da < 0 ? -3 : AW + 3, y: AH / 2, vx: -da * tra(S, 22, 28), w: 4, buchi: fess, duro: 1, attesa: .5 });
+        m.fess = fess; m.dir = -da;
+      }
+      if (!ogni(m, dt, 't', .4, tra(S, .3, .2))) return;
+      const P = m.parete, dir = m.dir, sfero = S.rnd() < tra(S, .4, .55), f = m.fess[Math.floor(S.rnd() * m.fess.length)];
+      S.spara({ s: sfero ? 'sferocita' : 'globulo', x: dir > 0 ? AW + 5 : -5, y: sfero ? caso(S, 5, AH - 5) : f[0], vx: -dir * tra(S, 34, 44), r: sfero ? 2.6 : 2.2,
+        fa(o, dt) {
+          if (o.preso) { o.x = P.x + dir * 3; o.vx = 0; if ((o.t1 -= dt) <= 0) { anello(S, o.x, o.y, 5, tra(S, 36, 46), S.rnd() * TAU, { s: 'emoglobina', r: 1.8 }); S.sprizza(o.x, o.y, 6, '#D0484A', 40); return true; } return; }
+          if (Math.abs(o.x - P.x) < 4 && vivo(S, P) && !o.passa) { const inFess = m.fess.some(b => Math.abs(o.y - b[0]) < b[1] / 2 - 1); if (sfero || !inFess) { o.preso = 1; o.t1 = .5; o.lamp = 1; } else o.passa = 1; }
+        } });
+    }
+  });
+
+  /* ---------- Endocrinologia ---------- */
+  nuove('endocrinologia', {
+    sole: ['..g.g..', '.ggggg.', 'gggoggg', '.ggggg.', '..g.g..'],
+    luna: ['.www.', 'ww...', 'ww...', 'ww...', '.www.'],
+    cortisolo: ['.aa.', 'aoaa', 'aaaA', '.AA.'],
+    melatonina: ['.m.', 'mom', '.m.'],
+    iodio: ['.m.', 'mmm', '.M.'],
+    peptide: ['.v.v.', 'vvvvv', '.v.v.'],
+    steroide: ['.yyy.', 'yy.yy', 'y.y.y', 'yy.yy', '.yyy.'],
+    trascritto: ['c.c', '.c.']
+  }, {
+    ritmo_circadiano(S, dt, m) {
+      // il ritmo circadiano: il sole attraversa il cielo (il bordo alto); all'alba il picco di cortisolo (colpi fitti), poi sempre meno
+      // fino a sera; di notte la luna e la melatonina, che scende piano a fiocchi
+      if (!m.su) { m.su = 1; m.t0 = 0; m.sole = S.spara({ s: 'sole', x: -6, y: 8, r: 3, innocuo: 1, resta: 1 }); }
+      const giorno = tra(S, 3.4, 3.0), notte = 1.6, T = giorno + notte; m.t0 += dt; const t = m.t0 % T, u = t / giorno;
+      if (t < giorno) { m.sole.s = 'sole'; m.sole.x = -6 + (AW + 12) * u; m.sole.y = 8 - Math.sin(u * Math.PI) * 4; }
+      else { m.sole.s = 'luna'; m.sole.x = AW + 6 - (AW + 12) * (t - giorno) / notte; m.sole.y = 6; }
+      if (t < giorno) {
+        const forza = Math.max(.15, 1 - u * 1.1);
+        if (ogni(m, dt, 'c', .2, tra(S, .2, .14) / forza)) { const d = mira(S, m.sole.x, m.sole.y, tra(S, 46, 58)), e = caso(S, -.25, .25); S.spara({ s: 'cortisolo', x: m.sole.x, y: m.sole.y + 2, vx: d.vx * Math.cos(e) - d.vy * Math.sin(e), vy: d.vx * Math.sin(e) + d.vy * Math.cos(e), r: 2.2 }); }
+      } else if (ogni(m, dt, 'n', 0, tra(S, .26, .18))) S.spara({ s: 'melatonina', x: caso(S, 4, AW - 4), y: -4, vy: tra(S, 16, 22), r: 1.9, f0: S.rnd() * TAU, fa(o) { o.vx = Math.sin(o.eta * 3 + o.f0) * 12; } });
+    },
+    deiodinasi(S, dt, m) {
+      // la tiroide (in alto) libera la T4: quattro iodi in gruppo. In volo la deiodinasi ne stacca uno, che parte verso il viso,
+      // e la T3 che resta (tre iodi, l'ormone attivo) accelera
+      if (!m.tir) m.tir = S.spara({ s: 'tiroide', x: AW / 2, y: 5, r: 3, innocuo: 1, resta: 1, fa(o, dt) { o.x += limita(S.px - o.x, -1, 1) * 16 * dt; } });
+      m.g = (m.g || []).filter(g => g.y < AH + 12);
+      m.g.forEach(g => {
+        g.t -= dt; g.x += g.vx * dt; g.y += g.vy * dt;
+        if (g.t <= 0 && !g.fatto) { g.fatto = 1; g.vx *= 1.5; g.vy *= 1.5; const o = g.m[g.via]; if (o && vivo(S, o)) { o.libero = 1; const d = mira(S, o.x, o.y, tra(S, 56, 70)); o.vx = d.vx; o.vy = d.vy; o.lamp = 1; S.sprizza(o.x, o.y, 4, '#C4A0FF', 30); } }
+      });
+      if (!ogni(m, dt, 't', .4, tra(S, .9, .62))) return;
+      const g = { x: m.tir.x, y: 9, vx: caso(S, -12, 12), vy: tra(S, 24, 30), t: caso(S, .55, .9), via: Math.floor(S.rnd() * 4), m: [] };
+      [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]].forEach(p => g.m.push(S.spara({ s: 'iodio', x: g.x + p[0], y: g.y + p[1], r: 1.9,
+        fa(o, dt) { if (o.libero) return; porta(o, g.x + p[0], g.y + p[1], dt); } })));
+      m.g.push(g);
+    },
+    steroidi(S, dt, m) {
+      // ormoni steroidei e peptidici: a meta' c'e' la membrana. I peptidi (idrofili) ci rimbalzano sopra; gli steroidi (lipofili)
+      // la attraversano, arrivano al nucleo in fondo e li' si legano al DNA: due trascritti corrono lungo il fondo
+      const ym = m.ym || (m.ym = Math.round(AH * .44));
+      if (!m.su) { m.su = 1; S.linea(0, ym - 1, AW, ym - 1, 0, 99, { tenue: 1, innocuo: 1 }); S.linea(0, ym + 2, AW, ym + 2, 0, 99, { tenue: 1, innocuo: 1 }); }
+      if (!ogni(m, dt, 't', .3, tra(S, .42, .28))) return;
+      const ster = S.rnd() < .5, x = S.rnd() < .7 ? limita(S.px + caso(S, -14, 14), 6, AW - 6) : caso(S, 6, AW - 6);
+      S.spara({ s: ster ? 'steroide' : 'peptide', x, y: -4, vx: caso(S, -10, 10), vy: tra(S, 36, 48), r: 2.4,
+        fa(o) {
+          if (!ster && !o.rimbalzato && o.y > ym - 4) { o.rimbalzato = 1; o.vy = -Math.abs(o.vy) * .9; o.vx += caso(S, -14, 14); S.sprizza(o.x, ym - 2, 3, null, 24); }
+          if (ster && o.y > AH - 6) { [-1, 1].forEach(l => { const v = tra(S, 40, 52); S.spara({ s: 'trascritto', x: o.x, y: AH - 5, vx: l * v * .6, vy: -v * .8, r: 1.8 }); }); S.sprizza(o.x, AH - 5, 5, null, 30); return true; }
+        } });
+    }
+  });
+
+  /* ---------- Microbiologia ---------- */
+  nuove('microbiologia', {
+    batterio: { f: [['.vvvv.', 'vvvvvv', 'vVvvVv', '.vvvv.'], ['.rrrr.', 'rrrrrr', 'rRorRr', '.rrrr.']] },
+    plasmide: ['.g.', 'g.g', '.g.'],
+    bacillo: ['.###.', '#####', '.###.'],
+    batterio_l: { f: [['..vvv..', '.vvvvv.', 'vvVvVvv', '.vvvvv.', '..vvv..'], ['..ppp..', '.ppppp.', 'ppPpPpp', 'ppppppp', 'ppPpPpp', '.ppppp.', '..ppp..']] },
+    fago: ['.eee.', 'eoeee', '.eee.', '..e..', '..e..', '.e.e.']
+  }, {
+    coniugazione(S, dt, m) {
+      // la coniugazione: un batterio F+ allunga il pilo verso il F- piu' vicino e gli passa il plasmide (e con lui la resistenza);
+      // poi il pilo si ritira e tira i due vicini. Ogni F+ fa lo stesso: uno, due, quattro... e la resistenza si sparge
+      if (!m.b || !m.b.some(o => o.f === 0 && vivo(S, o))) {
+        (m.b || []).forEach(o => { o.vita = .4; });
+        m.b = []; const n = S.f > .5 ? 12 : 10;
+        for (let i = 0; i < n; i++) { const p = lontano(S, 18, 10, 8), a = S.rnd() * TAU, v = tra(S, 11, 16); m.b.push(S.spara({ s: 'batterio', q: 0, x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, rimb: 99, r: 2.8, resta: 1, attesa: .5, f: 0 })); }
+        m.b[0].f = 1; m.b[0].q = 1; m.t = .9; return;
+      }
+      if (!ogni(m, dt, 't', .9, tra(S, 1.05, .78))) return;
+      m.b.filter(o => o.f === 1 && vivo(S, o)).forEach(d => {
+        const vicino = S.rnd() < .6; let best = null, bd = 1e9;
+        m.b.forEach(o => { if (o.f === 0 && !o.preso && vivo(S, o)) { const q = vicino ? distSeg(S.px, S.py, d.x, d.y, o.x, o.y) * 3 + Math.hypot(o.x - d.x, o.y - d.y) * .3 : Math.hypot(o.x - d.x, o.y - d.y); if (q < bd) { bd = q; best = o; } } });
+        if (!best) return; best.preso = 1;
+        const att = tra(S, .5, .4), x1 = d.x, y1 = d.y, x2 = best.x, y2 = best.y;
+        S.linea(x1, y1, x2, y2, att, 0, {});
+        const pilo = S.linea(x1, y1, x2, y2, att, .9, { col: 'membrana' }); pilo.fa = o => { o.x1 = d.x; o.y1 = d.y; o.x2 = best.x; o.y2 = best.y; };
+        S.dopo(att, () => percorre(S, [[x1, y1], [x2, y2]], 70, { s: 'plasmide', r: 1.6, ferma: 1, innocuo: 1 }));
+        S.dopo(att + .3, () => {
+          if (!vivo(S, best)) return; best.f = 1; best.q = 1; S.sprizza(best.x, best.y, 5, null, 30);
+          const dx = d.x - best.x, dy = d.y - best.y, L = Math.hypot(dx, dy) || 1, k = Math.max(0, Math.min(L - 8, 14)), vx0 = best.vx, vy0 = best.vy; best.vx = dx / L * k / .35; best.vy = dy / L * k / .35;
+          S.dopo(.35, () => { best.vx = vx0; best.vy = vy0; });
+        });
+      });
+    },
+    curva_di_crescita(S, dt, m) {
+      // la curva di crescita: fase di latenza (pochi batteri, fermi), fase esponenziale (ognuno si divide a ogni generazione: 2, 4, 8, 16),
+      // fase stazionaria (non crescono piu'), fase di morte (spariscono un po' alla volta). Poi da capo
+      if (m.fase == null) { m.fase = 0; m.t = 0; m.b = []; for (let i = 0; i < 2; i++) { const p = lontano(S, 24, 12, 10), a = S.rnd() * TAU, v = tra(S, 13, 19); m.b.push(S.spara({ s: 'bacillo', x: p[0], y: p[1], r: 2.4, resta: 1, attesa: .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rimb: 99 })); } }
+      m.t += dt; m.b = m.b.filter(o => vivo(S, o));
+      const gen = tra(S, .6, .48), cap = Math.round(tra(S, 18, 22));
+      if (m.fase === 0 && m.t > 1.0) { m.fase = 1; m.t = gen; }
+      if (m.fase === 1 && m.t >= gen) {
+        m.t = 0;
+        m.b.slice().forEach(o => { if (m.b.length >= cap) return; const a = S.rnd() * TAU, v = tra(S, 30, 38);
+          m.b.push(S.spara({ s: 'bacillo', x: o.x, y: o.y, r: 2.4, resta: 1, rimb: 99, vx: Math.cos(a) * v, vy: Math.sin(a) * v, fa(q, dt) { if (Math.hypot(q.vx, q.vy) > 14) { const f = Math.exp(-1.4 * dt); q.vx *= f; q.vy *= f; } } })); });
+        if (m.b.length >= cap) { m.fase = 2; m.t = 0; }
+      }
+      if (m.fase === 2 && m.t > 1.1) { m.fase = 3; m.t = 0; }
+      if (m.fase === 3 && m.t > .35) { m.t = 0; m.b.forEach(o => { if (!o.muore && S.rnd() < .35) { o.muore = 1; o.lamp = 1; o.vita = .35; const a = S.rnd() * TAU; for (let i = 0; i < 3; i++) S.spara({ s: 'bacillo', x: o.x, y: o.y, vx: Math.cos(a + i * TAU / 3) * 40, vy: Math.sin(a + i * TAU / 3) * 40, r: 1.6, vita: .9 }); } }); if (!m.b.some(o => !o.muore)) m.fase = null; }
+    },
+    ciclo_litico(S, dt, m) {
+      // il ciclo litico: il fago si posa sul batterio e ci inietta il DNA; il batterio si gonfia di fagi nuovi e scoppia (la lisi),
+      // e i fagi liberati vanno a cercare il viso
+      m.b = (m.b || []).filter(o => vivo(S, o));
+      while (m.b.length < (S.f > .55 ? 3 : 2)) { const p = lontano(S, 26, 14, 10); m.b.push(S.spara({ s: 'batterio_l', q: 0, x: p[0], y: p[1], r: 3.2, resta: 1, attesa: .5, preso: 0 })); }
+      if (!ogni(m, dt, 't', .3, tra(S, 1.2, .9))) return;
+      const liberi = m.b.filter(o => !o.preso); if (!liberi.length) return;
+      const b = liberi[Math.floor(S.rnd() * liberi.length)], da = daFuori(b.x, b.y, S.rnd() * TAU), v = tra(S, 40, 50); b.preso = 1;
+      const scoppia = () => {
+        b.lamp = 1; b.q = 1;
+        S.dopo(tra(S, .9, .7), () => {
+          if (!vivo(S, b)) return;
+          const n = Math.round(tra(S, 5, 7)), base = S.rnd() * TAU;
+          for (let i = 0; i < n; i++) { const a = base + i * TAU / n; S.spara({ s: 'fago', x: b.x, y: b.y, vx: Math.cos(a) * 34, vy: Math.sin(a) * 34, r: 2, t1: .45, fa(o, dt, S) { o.t1 -= dt; if (o.t1 < 0 && o.t1 > -1.4) insegue(o, dt, S, 1.8); } }); }
+          S.sprizza(b.x, b.y, 8, null, 50); b.vita = .01;
+        });
+      };
+      S.spara({ s: 'fago', x: da.x, y: da.y, r: 2.2, fa(o) { const dx = b.x - o.x, dy = b.y - o.y, L = Math.hypot(dx, dy); if (L < 5 || !vivo(S, b)) { if (vivo(S, b)) { S.sprizza(o.x, o.y, 3, null, 20); scoppia(); } return true; } o.vx = dx / L * v; o.vy = dy / L * v; } });
+    }
+  });
+
+  /* ---------- Cardiologia ---------- */
+  nuove('cardiologia', {
+    goccia_c: ['..r..', '.rrr.', 'rorrr', 'rrrrR', '.RRR.']
+  }, {
+    fascio_di_his(S, dt, m) {
+      // la conduzione: dal nodo del seno l'impulso va al nodo atrioventricolare e li' si ferma un attimo (il ritardo AV); poi scende
+      // nel fascio di His, si divide nelle due branche e si apre a ventaglio nelle fibre del Purkinje. Ogni tratto, quando ci passa l'impulso, scotta
+      if (!ogni(m, dt, 't', .3, tra(S, 1.75, 1.35))) return;
+      const hx = limita(S.px + caso(S, -10, 10), 36, AW - 36), sa = [hx - 30, 6], av = [hx, 20], hb = [hx, 33], sx = [hx - 26, 50], dx = [hx + 26, 50];
+      const v = tra(S, 120, 150), ritardo = tra(S, .32, .26), att = .45, L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) / v;
+      const tratto = (a, b, t) => S.linea(a[0], a[1], b[0], b[1], att + t, L(a, b) + .22, { col: 'ecg' });
+      let t = 0;
+      tratto(sa, av, t); t += L(sa, av);
+      S.dopo(att + t, () => { S.sprizza(av[0], av[1], 5, '#7CFF8A', 30); });
+      t += ritardo; tratto(av, hb, t); t += L(av, hb);
+      tratto(hb, sx, t); tratto(hb, dx, t); t += L(hb, sx);
+      [[sx, -1], [dx, 1]].forEach(([p, l]) => [[p[0] + l * 24, 34], [p[0] + l * 22, AH + 2], [p[0] - l * 8, AH + 2]].forEach(q => tratto(p, [limita(q[0], -2, AW + 2), q[1]], t)));
+    },
+    torsione_di_punta(S, dt, m) {
+      // torsione di punta: il tracciato corre di lato avvolgendosi attorno alla linea di base, con punte che crescono e calano a fuso.
+      // Quando il fuso e' largo si sta in alto o in basso; dove si stringe si passa dall'altra parte
+      if (m.da == null) { m.da = segno(S); m.y0 = AH / 2; m.t = -tra(S, .6, .45); m.prec = null; S.linea(0, m.y0, AW, m.y0, -m.t, 0, {}); }
+      m.t += dt; if (m.t < 0) return;
+      if (!ogni(m, dt, 's', 0, .04)) return;
+      const v = tra(S, 46, 56), A = tra(S, 12, 15.5) * Math.abs(Math.sin(m.t * Math.PI / tra(S, 1.5, 1.3))), y = m.y0 + A * Math.sin(m.t * TAU / tra(S, .42, .34)), x = m.da < 0 ? -2 : AW + 2;
+      const p = m.prec;
+      const nuovo = S.spara({ forma: 'linea', col: 'ecg', x1: x, y1: y, x2: p && vivo(S, p) ? p.x1 : x, y2: p && vivo(S, p) ? p.y1 : y, sp: 1.2, resta: 1, duro: 1, calmo: 1, vita: (AW + 10) / v,
+        fa(o, dt) { const k = -m.da * v * dt; o.x1 += k; o.x2 += k; } });
+      m.prec = nuovo;
+    },
+    insufficienza_mitralica(S, dt, m) {
+      // la valvola mitrale: in diastole i lembi si aprono e il sangue scende nel ventricolo; in sistole si chiudono, ma la valvola insufficiente
+      // perde: un getto di rigurgito risale nell'atrio. Accanto la tricuspide, sana, si apre e si chiude con lei
+      const yv = m.yv || (m.yv = Math.round(limita(S.py, 20, AH - 20)));
+      if (!m.muro) {
+        m.xm = AW * .62 + caso(S, -6, 6); m.xt = AW * .3 + caso(S, -6, 6); m.fase = 0; m.t = 0;
+        m.muro = S.spara({ forma: 'muro', col: 'muscolo', x: AW / 2, y: yv, vy: 0, h: 5, buchi: [[m.xm, 0], [m.xt, 0]], resta: 1, duro: 1, attesa: .6 });
+      }
+      const dia = tra(S, .85, .7), sis = tra(S, .6, .5); m.t += dt;
+      const L = m.fase === 0 ? Math.min(1, m.t / .15) : Math.max(0, 1 - m.t / .1);
+      m.muro.buchi[0][1] = 17 * L; m.muro.buchi[1][1] = 15 * L; m.muro.y = yv + (m.fase === 1 ? 4 * Math.sin(Math.min(1, m.t / sis) * Math.PI) : 0);
+      if (m.fase === 0) {
+        if (ogni(m, dt, 'g', .1, tra(S, .15, .1))) { const b = S.rnd() < .6 ? m.xm : m.xt; S.spara({ s: 'goccia_c', x: b + caso(S, -3, 3), y: -4, vy: tra(S, 52, 64), r: 2.1, fa(o) { if (Math.abs(o.y - m.muro.y) < 3 && m.fase === 1) return true; if (o.y > m.muro.y + 3 && !o.dentro) { o.dentro = 1; o.vx = caso(S, -34, 34); } } }); }
+        if (m.t > dia) { m.fase = 1; m.t = 0; }
+      } else {
+        if (m.t < .05 && !m.spruzzo) { m.spruzzo = 1; const b = S.rnd() * Math.PI; for (let i = 0; i < 5; i++) { const a = b + i * Math.PI / 4, w = tra(S, 40, 50); S.spara({ s: 'goccia_c', x: (m.xm + m.xt) / 2, y: m.muro.y + 12, vx: Math.cos(a) * w, vy: Math.abs(Math.sin(a)) * w * .7 + 6, r: 2.1 }); } }
+        if (m.t > .3) m.spruzzo = 0;
+        if (m.t < .3 && ogni(m, dt, 'j', 0, .07)) { const a = -Math.PI / 2 + caso(S, -.5, .5) + (S.px < m.xm ? -.25 : .25), w = tra(S, 56, 70); S.spara({ s: 'goccia_c', x: m.xm, y: yv - 3, vx: Math.cos(a) * w, vy: Math.sin(a) * w, r: 2.1 }); }
+        if (m.t > sis) { m.fase = 0; m.t = 0; }
+      }
+    }
+  });
+
+  /* ---------- Nefrologia ---------- */
+  nuove('nefrologia', {
+    albumina: ['.ggg.', 'ggogg', 'ggggG', '.GGG.'],
+    globulo_r: ['.rrr.', 'rrorr', 'rrrrR', '.RRR.'],
+    urea: ['w.w', '.w.'],
+    glucosio: ['.c.', 'ccc', '.c.'],
+    rene: ['.###.', '####.', '###..', '####.', '.###.'],
+    angiotensinogeno: ['.aaaa.', 'aaoaaa', 'aaaaaa', 'aaaaaA', '.AAAA.'],
+    renina: ['.m.', 'mom', '.m.'],
+    angiotensina1: ['.aa.', 'aoaa', '.aa.'],
+    angiotensina2: ['.r.', 'ror', '.r.'],
+    sglt: { f: [['b.b', 'b.b', 'bbb'], ['bcb', 'bcb', 'bbb']] },
+    glucosio_t: ['.cc.', 'cocc', 'cccC', '.CC.']
+  }, {
+    glomerulo(S, dt, m) {
+      // il glomerulo filtra: dal gomitolo di capillari escono in ogni direzione acqua, glucosio e urea (piccoli); albumina e globuli rossi
+      // (grossi) restano dentro la capsula di Bowman e ci rimbalzano. Piu' avanti la barriera cede e qualche albumina scappa (proteinuria)
+      if (!m.c) {
+        m.c = { x: S.px < AW / 2 ? AW * .72 : AW * .28, y: AH / 2, vx: (S.px < AW / 2 ? -1 : 1) * tra(S, 6, 9) };
+        for (let k = 0; k < 18; k++) S.spara({ forma: 'linea', tenue: 1, innocuo: 1, resta: 1, x1: 0, y1: 0, x2: 0, y2: 0, sp: 1, k,
+          fa(o) { const a1 = o.k * TAU / 18, a2 = a1 + TAU / 18 * .7; o.x1 = m.c.x + Math.cos(a1) * 17; o.y1 = m.c.y + Math.sin(a1) * 17; o.x2 = m.c.x + Math.cos(a2) * 17; o.y2 = m.c.y + Math.sin(a2) * 17; } });
+        for (let k = 0; k < 4; k++) { const a = S.rnd() * TAU, v = tra(S, 22, 30);
+          S.spara({ s: k % 2 ? 'albumina' : 'globulo_r', x: m.c.x, y: m.c.y, r: 2.8, resta: 1, attesa: .5, rx: 0, ry: 0, wx: Math.cos(a) * v, wy: Math.sin(a) * v,
+            fa(o, dt) { if (o.fuga) return; o.rx += o.wx * dt; o.ry += o.wy * dt; const L = Math.hypot(o.rx, o.ry); if (L > 13.5) { const nx = o.rx / L, ny = o.ry / L, p = o.wx * nx + o.wy * ny; if (p > 0) { o.wx -= 2 * p * nx; o.wy -= 2 * p * ny; } } o.x = m.c.x + o.rx; o.y = m.c.y + o.ry; o.vx = 0; o.vy = 0; } }); }
+      }
+      m.c.x += m.c.vx * dt; if (m.c.x < 24 && m.c.vx < 0 || m.c.x > AW - 24 && m.c.vx > 0) m.c.vx = -m.c.vx;
+      if (S.f > .5 && ogni(m, dt, 'p', 1.6, 2.0)) { const al = S.colpi.find(o => o.s === 'albumina' && !o.fuga); if (al) { al.fuga = 1; al.resta = 0; al.lamp = 1; const d = mira(S, al.x, al.y, 36); al.vx = d.vx; al.vy = d.vy; } }
+      if (!ogni(m, dt, 't', .4, tra(S, .48, .34))) return;
+      const b = S.rnd() * TAU, v = tra(S, 36, 46);
+      for (let i = 0; i < 5; i++) { const a = b + i * TAU / 5 + caso(S, -.2, .2); S.spara({ s: i % 2 ? 'urea' : 'glucosio', x: m.c.x + Math.cos(a) * 4, y: m.c.y + Math.sin(a) * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.8 }); }
+    },
+    renina_angiotensina(S, dt, m) {
+      // il sistema renina-angiotensina: l'angiotensinogeno (grosso, lento) arriva dal fegato, da sinistra; la renina, sparata dal rene (in basso),
+      // lo taglia in angiotensina I, che sale ai polmoni; li' l'ACE ne fa angiotensina II, che stringe i vasi: le pareti in alto e in basso si chiudono
+      if (!m.su) {
+        m.su = 1; m.stretta = 0;
+        [-1, 1].forEach(l => S.spara({ forma: 'rett', col: 'muscolo', x: AW / 2, y: l < 0 ? 0 : AH, w: AW, h: .1, resta: 1, duro: 1, fa(o) { o.h = Math.max(.1, m.stretta * tra(S, 20, 24) * 2); } }));
+        m.rene = S.spara({ s: 'rene', x: AW / 2, y: AH - 4, r: 3, innocuo: 1, resta: 1 });
+      }
+      if (m.tst != null) { m.tst += dt; const t = m.tst; m.stretta = t < .25 ? t / .25 : t < 1.15 ? 1 : t < 1.55 ? 1 - (t - 1.15) / .4 : 0; if (t > 1.6) m.tst = null; }
+      m.rene.x += limita(S.px - m.rene.x, -1, 1) * 14 * dt;
+      if (ogni(m, dt, 'a', .2, tra(S, 1.0, .75))) S.spara({ s: 'angiotensinogeno', x: -6, y: caso(S, 16, AH - 20), vx: tra(S, 16, 22), r: 3.4, ag: 1 });
+      if (!ogni(m, dt, 'r', .6, tra(S, .65, .48))) return;
+      let best = null, bd = 1e9; S.colpi.forEach(o => { if (o.ag === 1 && o.x > 4) { const d = Math.hypot(o.x - m.rene.x, o.y - m.rene.y); if (d < bd) { bd = d; best = o; } } });
+      const d = versoDi(m.rene.x, m.rene.y - 3, best ? best.x + best.vx * .4 : S.px, best ? best.y : S.py, tra(S, 56, 70));
+      S.spara({ s: 'renina', x: m.rene.x, y: m.rene.y - 3, vx: d.vx, vy: d.vy, r: 1.9,
+        fa(o) {
+          for (const q of S.colpi) if (q.ag === 1 && Math.hypot(q.x - o.x, q.y - o.y) < 5) {
+            q.ag = 2; q.s = 'angiotensina1'; q.r = 2.4; q.vx = caso(S, -6, 6); q.vy = -tra(S, 30, 38); S.sprizza(q.x, q.y, 4, null, 30);
+            q.fa = q2 => { if (q2.y > 9) return; q2.s = 'angiotensina2'; S.sprizza(q2.x, q2.y, 6, '#FF6B6B', 40); [-.8, -.4, 0, .4, .8].forEach(e => S.spara({ s: 'angiotensina2', x: q2.x, y: q2.y, vx: Math.sin(e) * 55, vy: Math.cos(e) * 55, r: 1.9 })); if (m.tst == null) m.tst = 0; return true; };
+            return true;
+          }
+        } });
+    },
+    soglia_renale(S, dt, m) {
+      // la soglia renale del glucosio: il filtrato scorre nel tubulo e i trasportatori (SGLT2) sulle pareti riassorbono il glucosio,
+      // ma ognuno al massimo uno ogni tanto (il trasporto massimo); la glicemia sale, e quello che avanza tira dritto: glicosuria
+      if (!m.tr) { m.tr = []; m.d = segno(S); m.t0 = 0; for (let k = 0; k < 6; k++) [5, AH - 5].forEach(y => m.tr.push(S.spara({ s: 'sglt', q: 0, x: 10 + k * 20, y, r: 2, innocuo: 1, resta: 1, pronto: 0 }))); }
+      m.t0 += dt; m.tr.forEach(o => { o.pronto -= dt; o.q = o.pronto > 0 ? 1 : 0; });
+      const carico = Math.min(1, .35 + m.t0 / 6);
+      if (!ogni(m, dt, 't', .2, tra(S, .3, .22) / (.5 + carico))) return;
+      S.spara({ s: 'glucosio_t', x: m.d > 0 ? -5 : AW + 5, y: caso(S, 12, AH - 12), vx: m.d * tra(S, 34, 42), r: 2.2,
+        fa(o) {
+          if (o.preso) return;
+          let t = null; m.tr.forEach(q => { if (q.pronto <= 0 && Math.abs(q.x - o.x) < 4 && (!t || Math.abs(q.y - o.y) < Math.abs(t.y - o.y))) t = q; });
+          if (t) { t.pronto = tra(S, 1.6, 2.0); o.preso = 1; o.vx = 0; o.vy = (t.y < AH / 2 ? -1 : 1) * tra(S, 46, 56); o.lamp = 1; }
+        } });
+    }
+  });
+
+  /* ---------- Ortopedia ---------- */
+  nuove('ortopedia', {
+    menisco: ['.www.', 'ww.ww'],
+    topo: ['.ww.', 'wowW', '.WW.']
+  }, {
+    cassetto_anteriore(S, dt, m) {
+      // il cassetto anteriore: il femore in alto, la tibia in basso; col crociato rotto la tibia scivola avanti e indietro sotto il femore,
+      // e quando si carica il peso lo spazio articolare si stringe. Nello spazio rimbalza un frammento di menisco
+      if (!m.su) {
+        m.su = 1; m.t = 0; m.carico = 0; m.T = tra(S, 1.7, 1.35); m.A = tra(S, 24, 30);
+        S.spara({ forma: 'rett', col: 'gesso', x: AW / 2, y: 9, w: 66, h: 18, resta: 1, duro: 1, attesa: .7, sempre: 1, fa(o) { const h = 18 + m.carico * 7; o.h = h; o.y = h / 2; } });
+        S.spara({ forma: 'rett', col: 'gesso', x: AW / 2, y: AH - 9, w: 66, h: 18, resta: 1, duro: 1, attesa: .7, sempre: 1, fa(o) { o.x = AW / 2 + Math.sin(m.t * TAU / m.T) * m.A; } });
+        S.spara({ s: 'menisco', x: AW / 2, y: AH / 2, vx: segno(S) * tra(S, 40, 52), vy: caso(S, -12, 12), r: 2.2, resta: 1, attesa: .7,
+          fa(o) { const alto = 18 + m.carico * 7 + 4, basso = AH - 22; if (o.y < alto && o.vy < 0) o.vy = -o.vy; if (o.y > basso && o.vy > 0) o.vy = -o.vy; if ((o.x < 4 && o.vx < 0) || (o.x > AW - 4 && o.vx > 0)) o.vx = -o.vx; } });
+      }
+      m.t += dt;
+      if (m.tc != null) { m.tc += dt; m.carico = m.tc < .2 ? m.tc / .2 : m.tc < .75 ? 1 : Math.max(0, 1 - (m.tc - .75) / .3); if (m.tc > 1.1) m.tc = null; }
+      if (ogni(m, dt, 'c', 1.2, tra(S, 1.9, 1.4))) { S.linea(AW / 2 - 33, 26, AW / 2 + 33, 26, .45, 0, {}); S.dopo(.45, () => { m.tc = 0; }); }
+    },
+    artrosi(S, dt, m) {
+      // l'artrosi: lo spazio articolare si stringe dove si carica di piu' (al centro); dai margini spuntano gli osteofiti, a becco,
+      // e qualche frammento di cartilagine (il «topo articolare») si stacca e rimbalza nello spazio
+      if (!m.su) {
+        m.su = 1; m.t = 0;
+        for (let k = 0; k < 15; k++) [-1, 1].forEach(l => {
+          const x = 4 + k * 8, centro = Math.exp(-Math.pow((x - AW / 2) / 26, 2));
+          S.spara({ forma: 'rett', col: 'gesso', x, y: l < 0 ? 0 : AH, w: 8, h: 10, resta: 1, duro: 1, attesa: .6, sempre: 1, fa(o) { o.h = (5 + centro * Math.min(1, m.t / 3.5) * tra(S, 15, 19)) * 2; } });
+        });
+      }
+      m.t += dt;
+      if (ogni(m, dt, 'o', .7, tra(S, .8, .58))) {
+        const su = S.rnd() < .5, lato = segno(S), y = su ? caso(S, 9, 18) : caso(S, AH - 18, AH - 9), x0 = lato < 0 ? 0 : AW, L = tra(S, 34, 46);
+        S.linea(x0, y, x0 - lato * L, y + (su ? 4 : -4), .45, 1.6, { col: 'gesso', sp: 1.6 });
+      }
+      if (ogni(m, dt, 'f', 1.0, tra(S, 1.2, .85))) S.spara({ s: 'topo', x: AW / 2 + caso(S, -20, 20), y: AH / 2, vx: segno(S) * tra(S, 42, 54), vy: segno(S) * tra(S, 22, 32), r: 2.2, rimb: 6, attesa: .4 });
+    },
+    fissatore_esterno(S, dt, m) {
+      // il fissatore esterno: le fiches entrano a coppie, due per frammento d'osso, avvitandosi da un bordo all'altro;
+      // poi la barra esterna le collega. Si resta nelle corsie tra un chiodo e l'altro finche' non le tolgono
+      if (!ogni(m, dt, 't', .2, tra(S, 2.5, 2.05))) return;
+      const su = S.rnd() < .5, vive = tra(S, 1.6, 1.9), v = tra(S, 100, 125), att = tra(S, .5, .4), passo = tra(S, 19, 17);
+      const x1 = limita(S.px + caso(S, -5, 5), 10, AW - 10 - passo);
+      let x2 = limita(x1 + passo * caso(S, 2.4, 3) * (x1 > AW / 2 ? -1 : 1), 8, AW - 8 - passo);
+      if (Math.abs(x2 - x1) < passo * 1.6) x2 = x1 > AW / 2 ? 8 : AW - 8 - passo;
+      const y0 = su ? -2 : AH + 2, y1 = su ? AH + 2 : -2; let k = 0;
+      [x1, x1 + passo, x2, x2 + passo].forEach(x => {
+        const rit = att + (k++) * .16;
+        S.linea(x, y0, x, y1, rit, 0, {});
+        const f = S.linea(x, y0, x, y0, rit, vive + AH / v, { col: 'lama', sp: 1.3 });
+        f.fa = (o, dt) => { const y = o.y2 + (su ? 1 : -1) * v * dt; o.y2 = su ? Math.min(y, y1) : Math.max(y, y1); };
+      });
+      const yb = su ? 3 : AH - 3; S.linea(Math.min(x1, x2) - 2, yb, Math.max(x1, x2) + passo + 2, yb, att + .7, vive, { col: 'lama', sp: 1.6 });
+    }
+  });
+
+  /* ---------- Pneumologia ---------- */
+  nuove('pneumologia', {
+    bollicina: ['.c.', 'c.c', '.c.'],
+    gocciolina_p: ['.c.', 'ccc', '.C.']
+  }, {
+    laplace(S, dt, m) {
+      // la legge di Laplace (P = 2T/r): senza surfattante l'alveolo piccolo si svuota in quello grande. Il piccolo collassa,
+      // l'aria passa a bolle lungo il bronchiolo, il grande si gonfia troppo e scoppia
+      if (!ogni(m, dt, 't', .3, tra(S, 2.6, 2.15))) return;
+      const coppie = 2;
+      for (let c = 0; c < coppie; c++) {
+        const a = lontano(S, 22, 12, 10), b = lontano(S, 14, 14, 12);
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 26) continue;
+        S.linea(a[0], a[1], b[0], b[1], 0, 2.4, { tenue: 1, innocuo: 1 });
+        S.spara({ forma: 'alveolo', col: 'alveolo', x: a[0], y: a[1], r: 4.5, R: 6, attesa: .6, resta: 1, duro: 1, vita: 2.2, fa(o, dt) { if (o.viva > .4) o.r = Math.max(.6, o.r - 3.2 * dt); } });
+        S.spara({ forma: 'alveolo', col: 'alveolo', x: b[0], y: b[1], r: 8, R: 9, attesa: .6, resta: 1, duro: 1, vita: 1.75, fa(o, dt) { if (o.viva > .4) o.r = Math.min(13, o.r + 3.2 * dt); },
+          fine(o, S) { anello(S, o.x, o.y, 12, tra(S, 40, 50), S.rnd() * TAU, { s: 'bollicina', r: 2 }); } });
+        for (let i = 0; i < 4; i++) S.dopo(.95 + i * .22, () => percorre(S, [[a[0], a[1]], [b[0], b[1]]], tra(S, 50, 62), { s: 'bollicina', r: 1.9, ferma: 1 }));
+      }
+    },
+    pneumotorace(S, dt, m) {
+      // il pneumotorace iperteso: a ogni inspirazione l'aria entra nella pleura da una valvola a senso unico e non esce piu';
+      // la bolla cresce a scatti e spinge il mediastino dall'altra parte. Poi l'ago la decomprime, e si ricomincia dall'altro lato
+      if (!m.su) {
+        m.su = 1; m.l = segno(S); m.r = 0; m.n = 0; m.t = 0;
+        S.spara({ forma: 'zona', col: 'eco', x: -6, y: AH / 2, r: .1, R: 1, resta: 1, duro: 1, fa(o) { o.x = m.l < 0 ? -6 : AW + 6; o.r = Math.max(.1, m.r); } });
+        S.spara({ forma: 'lama', col: 'muscolo', x: AW / 2, y: AH / 2, w: 4, buchi: [[AH / 2, 16]], resta: 1, duro: 1, attesa: .6, sempre: 1,
+          fa(o) { o.x = AW / 2 - m.l * Math.min(24, m.r * .55); o.vx = 0; o.buchi[0][0] = AH / 2 + Math.sin(m.t * 1.3) * 16; } });
+      }
+      m.t += dt;
+      if (m.dec) { m.r = Math.max(0, m.r - 60 * dt); S.vento = -m.l * .8; if (m.r <= 0) { m.dec = 0; m.l = -m.l; m.n = 0; } return; }
+      if (m.ago || !ogni(m, dt, 'i', .5, tra(S, .72, .58))) return;
+      if (m.n < 5) {
+        m.n++; const rr = m.r + tra(S, 8, 9.5), x = m.l < 0 ? -6 : AW + 6;
+        S.spara({ forma: 'zona', finta: 1, x, y: AH / 2, r: rr, R: rr, attesa: .35, avv: 1 });
+        S.dopo(.35, () => { m.r = rr; S.sprizza(m.l < 0 ? 2 : AW - 2, AH / 2, 5, null, 40); });
+      } else {
+        // l'ago nel secondo spazio intercostale, sulla linea emiclaveare
+        m.ago = 1; S.spara({ forma: 'ago', col: 'lama', x: m.l < 0 ? -6 : AW + 6, y: 10, vx: -m.l * 70, vy: 10, r: 2.2 });
+        S.dopo(.5, () => { m.dec = 1; m.ago = 0; });
+      }
+    },
+    versamento_pleurico(S, dt, m) {
+      // il versamento pleurico: il liquido si raccoglie in basso e sale, piu' alto ai lati che al centro (il menisco, la linea di Damoiseau);
+      // ogni tanto la toracentesi: l'ago entra di lato e il livello scende di colpo, poi risale
+      if (!m.su) {
+        m.su = 1; m.h = 4; m.t = 0;
+        for (let k = 0; k < 15; k++) { const x = 4 + k * 8, men = Math.pow((x - AW / 2) / (AW / 2), 2);
+          S.spara({ forma: 'rett', col: 'eco', x, y: AH, w: 8, h: 2, resta: 1, duro: 1, fa(o) { o.h = Math.max(1, m.h + men * tra(S, 14, 17) + Math.sin(m.t * 3 + x * .12) * 1.2) * 2; } }); }
+      }
+      m.t += dt; m.h = Math.min(tra(S, 24, 28), m.h + tra(S, 5.5, 7) * dt);
+      if (ogni(m, dt, 'a', 1.6, tra(S, 2.0, 1.6))) {
+        const l = segno(S), y = limita(S.py, 8, AH - m.h - 6); S.linea(l < 0 ? 0 : AW, y, l < 0 ? AW : 0, y, .45, 0, {}); S.spara({ forma: 'ago', col: 'lama', x: l < 0 ? -6 : AW + 6, y, vx: -l * tra(S, 80, 96), r: 2.2, attesa: .45 });
+        S.dopo(.9, () => { m.h = Math.max(3, m.h - 11); S.sprizza(AW / 2, AH - 4, 6, null, 30); });
+      }
+      if (ogni(m, dt, 'g', .4, tra(S, .36, .25))) S.spara({ s: 'gocciolina_p', x: S.rnd() < .5 ? limita(S.px + caso(S, -10, 10), 6, AW - 6) : caso(S, 6, AW - 6), y: -4, vy: tra(S, 36, 46), r: 2, fa(o) { if (o.y > AH - m.h - 2) return true; } });
+    }
+  });
+
+  /* ---------- Gastroenterologia ---------- */
+  nuove('gastroenterologia', {
+    nutriente: ['.y.', 'yoy', '.y.'],
+    helico: { f: [['##..##', '..##..'], ['..##..', '##..##']] },
+    acido_g: ['.y.', 'yYy', '.y.'],
+    tripsinogeno: ['.eee.', 'eeeee', 'eeEee', '.eee.'],
+    tripsina: ['.rrr.', 'rrorr', 'rrRrr', '.rrr.']
+  }, {
+    villi(S, dt, m) {
+      // i villi intestinali: dita che spuntano dal fondo (e, piu' avanti, dalla volta), ondeggiano e si contraggono a ritmo;
+      // i nutrienti del lume vengono tirati verso le loro punte, sempre piu' svelti
+      if (!m.su) {
+        m.su = 1; m.t = 0;
+        const fila = (l, x0) => { for (let x = x0; x < AW; x += 15) S.spara({ forma: 'rett', col: 'muscolo', x, y: 0, w: 5, h: 1, resta: 1, duro: 1, attesa: .6, sempre: 1, x0: x, l,
+          fa(o) { const L = tra(S, 18, 22) + 3 * Math.sin(m.t * 1.4 + o.x0 * .05); o.h = L; o.y = o.l < 0 ? L / 2 : AH - L / 2; o.x = o.x0 + 3 * Math.sin(m.t * 2.2 + o.x0 * .09); o.punta = o.l < 0 ? L : AH - L; } }); };
+        fila(1, 7); if (S.f > .35) fila(-1, 14.5);
+      }
+      m.t += dt;
+      if (!ogni(m, dt, 'n', .4, tra(S, .24, .16))) return;
+      const villi = S.colpi.filter(o => o.punta != null); if (!villi.length) return;
+      const p = S.rnd() < .5 ? [limita(S.px + caso(S, -12, 12), 6, AW - 6), limita(S.py + caso(S, -8, 8), 16, AH - 16)] : [caso(S, 6, AW - 6), caso(S, 20, AH - 20)];
+      let best = villi[0], bd = 1e9; villi.forEach(o => { const d = Math.hypot(o.x - p[0], o.punta - p[1]); if (d < bd) { bd = d; best = o; } });
+      S.spara({ s: 'nutriente', x: p[0], y: p[1], r: 1.9, attesa: .35, w: 6,
+        fa(o, dt) { o.w += 95 * dt; const dx = best.x - o.x, dy = best.punta - o.y, L = Math.hypot(dx, dy); if (L < 3) return true; o.vx = dx / L * o.w; o.vy = dy / L * o.w; } });
+    },
+    helicobacter(S, dt, m) {
+      // Helicobacter pylori nuota a cavatappi nel muco verso il viso e con l'ureasi si fa attorno una nuvola d'ammoniaca che lo protegge
+      // dall'acido; l'acido gastrico piove dall'alto e nella nuvola si spegne
+      m.h = (m.h || []).filter(o => vivo(S, o));
+      if (m.h.length < (S.f > .55 ? 3 : 2) && ogni(m, dt, 'n', .2, .9)) {
+        const da = daFuori(S.px, S.py, S.rnd() * TAU);
+        m.h.push(S.spara({ s: 'helico', x: da.x, y: da.y, r: 2.4, resta: 1, f: S.rnd() * TAU, bx: da.x, by: da.y, v: tra(S, 20, 26), giro: 8,
+          fa(o, dt) {
+            const dx = S.px - o.bx, dy = S.py - o.by, L = Math.hypot(dx, dy) || 1; o.bx += dx / L * o.v * dt; o.by += dy / L * o.v * dt; o.f += dt * 11;
+            const w = Math.sin(o.f) * 5; porta(o, o.bx - dy / L * w, o.by + dx / L * w, dt);
+            if (!o.t1 || (o.t1 -= dt) <= 0) { o.t1 = tra(S, 1.5, 1.15); S.spara({ forma: 'zona', col: 'acido', x: o.x, y: o.y, r: 2, R: 8, cresce: .5, attesa: .3, vita: 1.0, resta: 1, duro: 1 }); }
+          } }));
+      }
+      if (ogni(m, dt, 'a', .5, tra(S, .3, .22))) S.spara({ s: 'acido_g', x: caso(S, 4, AW - 4), y: -4, vy: tra(S, 40, 50), r: 1.8,
+        fa(o) { for (const q of S.colpi) if (q.forma === 'zona' && q.col === 'acido' && !(q.attesa > 0) && Math.hypot(q.x - o.x, q.y - o.y) < q.r) { S.sprizza(o.x, o.y, 3, null, 20); return true; } } });
+    },
+    tripsina(S, dt, m) {
+      // l'attivazione degli enzimi pancreatici: i tripsinogeni (grigi) galleggiano innocui; l'enterochinasi, sull'orletto in basso, ne attiva uno,
+      // e la tripsina attiva gli altri a catena: ognuno si accende, scatta verso il prossimo e, finita la catena, punta al viso
+      const inattivi = () => S.colpi.filter(o => o.zim && !o.att);
+      if (inattivi().length < 9 && ogni(m, dt, 'z', .05, .2)) { const p = lontano(S, 16, 6, 6); S.spara({ s: 'tripsinogeno', x: p[0], y: p[1], r: 2.4, innocuo: 1, alfa: .5, zim: 1, resta: 1, vx: caso(S, -6, 6), vy: caso(S, -6, 6), rimb: 99 }); }
+      if (!ogni(m, dt, 't', .9, tra(S, 1.6, 1.25))) return;
+      const lista = inattivi(); if (!lista.length) return;
+      const attiva = (o, k) => {
+        o.att = 1; o.innocuo = false; o.alfa = 1; o.s = 'tripsina'; o.lamp = 1; o.rimb = 0; o.resta = 0; o.vx = 0; o.vy = 0; o.vita = 3;
+        S.dopo(.25, () => {
+          if (!vivo(S, o)) return; o.lamp = 0;
+          let t = null, bd = 1e9; inattivi().forEach(q => { const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < bd) { bd = d; t = q; } });
+          const v = tra(S, 52, 64);
+          if (t && k < (S.f > .55 ? 5 : 4)) { t.att = .5; o.fa = (o, dt) => { const dx = t.x - o.x, dy = t.y - o.y, L = Math.hypot(dx, dy); if (L < 5 || !vivo(S, t)) { o.fa = null; const d = mira(S, o.x, o.y, v * .8); o.vx = d.vx; o.vy = d.vy; if (vivo(S, t)) attiva(t, k + 1); return; } o.vx = dx / L * v; o.vy = dy / L * v; }; }
+          else { const d = mira(S, o.x, o.y, v); o.vx = d.vx; o.vy = d.vy; }
+        });
+      };
+      const primo = lista.reduce((b, o) => (o.y > b.y ? o : b), lista[0]);
+      S.sprizza(primo.x, AH - 2, 6, '#7CE38A', 40);
+      attiva(primo, 0);
+    }
+  });
+
+  /* ---------- Dermatologia ---------- */
+  nuove('dermatologia', {
+    cheratinocita: ['.www.', 'wwWww', '.www.'],
+    squama: ['wwwww', 'WWWWW'],
+    vescicola: ['.c.', 'coc', '.c.']
+  }, {
+    psoriasi(S, dt, m) {
+      // la psoriasi: i cheratinociti salgono dallo strato basale (in fondo) alla superficie in pochi giorni invece che in un mese, svelti,
+      // a colonne; in alto si ammucchiano in placche, e la placca piena si stacca a squame che ricadono ondeggiando (sotto, il puntino di sangue)
+      if (!m.pl) m.pl = {};
+      if (!ogni(m, dt, 't', .2, tra(S, .24, .16))) return;
+      const col = limita(Math.round((S.rnd() < .5 ? S.px + caso(S, -16, 16) : caso(S, 6, AW - 6)) / 12) * 12, 12, AW - 12);
+      S.spara({ s: 'cheratinocita', x: col, y: AH + 4, vy: -tra(S, 46, 58), r: 2.2,
+        fa(o) {
+          const n = m.pl[col] || 0, cima = 5 + n * 4.5; if (o.y > cima) return;
+          m.pl[col] = n + 1; o.vy = 0; o.y = cima; o.fa = null; o.resta = 1; o.duro = 1; o.placca = col; o.s = 'squama';
+          if (m.pl[col] >= 4) {
+            m.pl[col] = 0;
+            S.colpi.forEach(q => { if (q.placca === col && !q.cade) { q.cade = 1; q.resta = 0; q.duro = 0; q.vy = tra(S, 20, 28); q.f0 = S.rnd() * TAU; q.fa = q2 => { q2.vx = Math.sin(q2.eta * 5 + q2.f0) * 16; }; } });
+            S.zona(col, 6, 2, 0, .5, { col: 'coagulo' });
+          }
+        } });
+    },
+    herpes_zoster(S, dt, m) {
+      // l'herpes zoster segue un dermatomo: una fascia obliqua da un lato solo, che parte dalla linea mediana e non la passa mai;
+      // prima il dolore (la fascia tratteggiata), poi le vescicole spuntano lungo il nervo, dal centro verso il fianco, e scoppiano
+      if (!ogni(m, dt, 't', .3, tra(S, 1.9, 1.45))) return;
+      const lato = S.rnd() < .7 ? (S.px < AW / 2 ? -1 : 1) : segno(S), att = tra(S, .75, .6), cala = tra(S, 10, 14), x0 = AW / 2, x1 = lato < 0 ? 2 : AW - 2;
+      const fascia = y0 => {
+        S.linea(x0, y0 - 4.5, x1, y0 + cala - 4.5, att, 0, {}); S.linea(x0, y0 + 4.5, x1, y0 + cala + 4.5, att, 0, {});
+        for (let i = 0; i < 9; i++) { const u = (i + .5) / 9; S.zona(x0 + (x1 - x0) * u, y0 + cala * u + caso(S, -2, 2), 3.6, att + u * .5, .75, { col: 'pomfo' }); }
+        S.dopo(att + .9, () => { for (let i = 0; i < 4; i++) { const u = S.rnd(), x = x0 + (x1 - x0) * u, y = y0 + cala * u, d = mira(S, x, y, tra(S, 34, 44)); S.spara({ s: 'vescicola', x, y, vx: d.vx, vy: d.vy, r: 1.8 }); } });
+      };
+      const y0 = limita(S.py + caso(S, -10, 10) - cala / 2, 8, AH - cala - 8);
+      S.linea(x0, 0, x0, AH, 0, att + 1.3, { tenue: 1, innocuo: 1 });
+      fascia(y0);
+      if (S.f > .6 && S.rnd() < .5) fascia(y0 + (y0 < AH / 2 ? 17 : -17));
+    },
+    koebner(S, dt, m) {
+      // il fenomeno di Koebner: dove la pelle e' stata graffiata spuntano nuove lesioni. Qui il graffio e' la strada fatta dal viso:
+      // un attimo dopo ci spuntano le placche (e chi sta fermo se le ritrova sotto). Ogni tanto un graffio vero attraversa il riquadro
+      if (!m.ult) m.ult = [S.px, S.py];
+      if (Math.hypot(S.px - m.ult[0], S.py - m.ult[1]) > 6.5 || ogni(m, dt, 'fermo', .6, .6)) { m.ult = [S.px, S.py]; S.zona(S.px, S.py, 2.6, tra(S, 1.0, .8), tra(S, 1.0, 1.3), { col: 'pomfo' }); }
+      if (ogni(m, dt, 'g', 1.2, tra(S, 1.5, 1.1))) {
+        const a = S.rnd() * Math.PI, p0 = daFuori(S.px, S.py, a), p1 = daFuori(S.px, S.py, a + Math.PI), att = tra(S, .6, .45);
+        S.linea(p0.x, p0.y, p1.x, p1.y, att, 0, {});
+        const n = Math.floor(Math.hypot(p1.x - p0.x, p1.y - p0.y) / 7);
+        for (let i = 1; i < n; i++) { const u = i / n; S.zona(p0.x + (p1.x - p0.x) * u, p0.y + (p1.y - p0.y) * u, 2.6, att + .25 + u * .3, .9, { col: 'pomfo' }); }
+      }
+    }
+  });
+
+  /* ---------- Reumatologia ---------- */
+  nuove('reumatologia', {
+    occhio: ['.wwwww.', 'wwbbbww', 'wbbkbbw', 'wwbbbww', '.wwwww.'],
+    lacrima: ['.c.', 'ccc', 'cCc', '.c.'],
+    getto: ['.g.', 'ggg', '.G.']
+  }, {
+    eritema_a_farfalla(S, dt, m) {
+      // l'eritema a farfalla del lupus: due ali simmetriche sulle guance, che risparmiano il naso e i solchi naso-labiali;
+      // la farfalla compare, poi batte le ali (si allarga e si richiude) e se ne va
+      if (!ogni(m, dt, 't', .3, tra(S, 1.8, 1.45))) return;
+      const cx = limita(S.px - segno(S) * caso(S, 14, 22), 40, AW - 40), cy = limita(S.py + caso(S, -4, 4), 20, AH - 22), att = tra(S, .8, .65), vive = tra(S, 1.2, 1.4);
+      const LOBI = [[12, -7, 4.6], [21, -10, 5.5], [30, -5, 5], [19, 1, 5], [26, 7, 4], [13, 5, 3.4]];
+      [-1, 1].forEach(l => LOBI.forEach(p => S.zona(cx + l * p[0], cy + p[1], p[2], att, vive, { col: 'pomfo',
+        fa(o, dt) { const b = Math.max(0, o.viva - .3), k = 1 + .45 * Math.sin(Math.min(1, b / .7) * Math.PI); porta(o, cx + l * p[0] * k, cy + p[1] * (2 - k), dt); } })));
+    },
+    raynaud(S, dt, m) {
+      // il fenomeno di Raynaud: cinque dita dall'alto; il colore cambia in tre tempi — bianco (ischemia), blu (cianosi), rosso (riperfusione) —
+      // e solo il rosso brucia: sotto un dito bianco o blu ci si puo' stare. L'onda passa da un dito all'altro, e ogni tanto la mano si sposta
+      if (!m.dita) {
+        m.t = 0; m.sx = 0;
+        m.dita = [40, 48, 52, 48, 38].map((h, i) => S.spara({ forma: 'rett', col: 'gesso', x: 16 + i * 22, y: h / 2, w: 10, h, resta: 1, duro: 1, innocuo: 1, attesa: .5, sempre: 1, i, fase: 0,
+          fa(o) {
+            const T = m.T, u = ((m.t - o.i * m.passo) % T + T) % T / T, f = u < .34 ? 0 : u < .6 ? 1 : 2; o.x = 16 + o.i * 22 + m.sx;
+            if (f !== o.fase) { o.fase = f; o.col = ['gesso', 'eco', 'coagulo'][f]; o.innocuo = f < 2; if (f === 2) S.sprizza(o.x, o.h, 4, '#D0484A', 30); }
+          } }));
+      }
+      m.T = tra(S, 2.1, 1.7); m.passo = tra(S, .32, .26); m.t += dt;
+      if (ogni(m, dt, 's', 2.0, 2.4)) m.sx = caso(S, -8, 8);
+    },
+    artrite_reattiva(S, dt, m) {
+      // l'artrite reattiva e la sua triade: «non ci vedo» (congiuntivite: l'occhio in alto piange), «non riesco a urinare» (uretrite:
+      // un getto che brucia, dal basso, a fontana), «non salgo le scale» (le ginocchia, ai lati, si gonfiano). Una per volta, poi insieme
+      if (!m.su) {
+        m.su = 1; m.t = 0; m.occhio = S.spara({ s: 'occhio', x: AW / 2, y: 5, r: 3, innocuo: 1, resta: 1 });
+        m.gin = [-1, 1].map(l => S.spara({ forma: 'zona', col: 'pomfo', x: l < 0 ? -2 : AW + 2, y: AH / 2, r: 6, R: 6, resta: 1, duro: 1 }));
+      }
+      m.t += dt; const T = tra(S, 1.3, 1.1), giro = Math.floor(m.t / T), fase = giro % 3, insieme = S.f > .6;
+      const on = k => fase === k || (insieme && (fase + 1) % 3 === k);
+      m.occhio.x += limita(S.px - m.occhio.x, -1, 1) * 20 * dt;
+      if (on(0) && ogni(m, dt, 'l', 0, tra(S, .24, .17))) S.spara({ s: 'lacrima', x: m.occhio.x + caso(S, -3, 3), y: 8, vx: caso(S, -8, 8), vy: 10, ay: 70, r: 2 });
+      if (on(1)) {
+        if (m.ug !== giro) { m.ug = giro; m.ux = limita(S.px + caso(S, -12, 12), 10, AW - 10); }
+        if (ogni(m, dt, 'u', 0, .09)) S.spara({ s: 'getto', x: m.ux, y: AH + 3, vx: caso(S, -14, 14), vy: -tra(S, 72, 84), ay: 90, r: 1.9 });
+      }
+      m.gin.forEach(o => { const vuole = on(2) ? tra(S, 22, 28) : 8; o.r += (vuole - o.r) * Math.min(1, 3.5 * dt); });
+    }
+  });
+
+  /* ---------- Organi di senso ---------- */
+  nuove('organi-di-senso', {
+    fosfene: ['..o..', '.oco.', 'occco', '.oco.', '..o..'],
+    puntino: ['.#.', '#o#', '.#.'],
+    onda: ['.c.', 'coc', '.c.']
+  }, {
+    macchia_cieca(S, dt, m) {
+      // la macchia cieca: dove il nervo ottico lascia l'occhio non ci sono fotorecettori. Il cerchio e' segnato: i colpi che ci passano
+      // sopra spariscono alla vista, ma ci sono ancora. Ogni tanto si guarda con l'altro occhio e la macchia passa dall'altra parte
+      if (!m.c || ogni(m, dt, 'c', 2.4, tra(S, 2.4, 2.0))) {
+        const l = m.c ? -m.l : segno(S), vive = tra(S, 2.4, 2.0); m.l = l;
+        m.c = { x: AW / 2 + l * 26, y: AH / 2 - 2, r: 12 };
+        S.zona(m.c.x, m.c.y, m.c.r, 0, vive, { finta: 1, innocuo: 1 });
+      }
+      if (!ogni(m, dt, 't', .2, tra(S, .36, .24))) return;
+      const via = S.rnd() < .6, tx = via ? m.c.x : S.px, ty = via ? m.c.y : S.py, p = daFuori(tx, ty, S.rnd() * TAU), d = versoDi(p.x, p.y, S.rnd() < .5 ? S.px : tx, S.rnd() < .5 ? S.py : ty, tra(S, 40, 52)), c = m.c;
+      S.spara({ s: 'fosfene', x: p.x, y: p.y, vx: d.vx, vy: d.vy, r: 2.2, fa(o) { o.nascosto = Math.hypot(o.x - c.x, o.y - c.y) < c.r; } });
+    },
+    nistagmo(S, dt, m) {
+      // il nistagmo: tutto il campo scivola piano da una parte (la fase lenta) e poi scatta indietro di colpo (la fase rapida);
+      // la direzione del nistagmo e' quella dello scatto, e ogni tanto cambia
+      if (!m.su) {
+        m.su = 1; m.d = segno(S); m.t = 0; m.off = 0;
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) S.spara({ s: 'puntino', x: i * 26.4 + (j % 2) * 13.2 - 6, y: 12 + j * 19, r: 3, resta: 1, duro: 1, attesa: .6, sempre: 1, bx: i * 26.4 + (j % 2) * 13.2, by: 12 + j * 19,
+          fa(o, dt) { let x = (o.bx + m.off) % 132; if (x < 0) x += 132; porta(o, x - 6, o.by, dt); } });
+      }
+      m.t += dt; const lenta = tra(S, .95, .8), rapida = .08, salto = 9, u = m.t % (lenta + rapida);
+      m.off += (u < lenta ? -m.d * salto / lenta : m.d * salto / rapida) * dt;
+      const lampo = u > lenta - .18 && u < lenta; if (lampo !== m.lampo) { m.lampo = lampo; S.colpi.forEach(o => { if (o.s === 'puntino') o.lamp = lampo ? 1 : 0; }); }
+      if (ogni(m, dt, 'cambia', 2.2, 2.2) && S.rnd() < .6) m.d = -m.d;
+    },
+    tonotopia(S, dt, m) {
+      // la coclea srotolata: la base (a sinistra) sente gli acuti, l'apice (a destra) i gravi. Ogni suono e' un'onda che corre lungo
+      // la membrana basilare, cresce e muore di colpo nel suo punto: li', per un attimo, la membrana scatta tutta
+      const yb = m.yb || (m.yb = Math.round(AH / 2 + 4));
+      if (!m.su) { m.su = 1; S.linea(0, yb, AW, yb, 0, 99, { tenue: 1, innocuo: 1 }); }
+      if (!ogni(m, dt, 't', .3, tra(S, .9, .62))) return;
+      const xc = limita(S.rnd() < .6 ? S.px + caso(S, -10, 10) : caso(S, 14, AW - 10), 14, AW - 8), v = tra(S, 52, 66), Amax = tra(S, 20, 24), att = .35;
+      S.linea(xc, yb - Amax, xc, yb + Amax, att + (xc + 3) / v, 0, {});
+      [1, -1].forEach(l => S.spara({ s: 'onda', x: -3, y: yb, vx: v, r: 2.2, attesa: att, f0: 0,
+        fa(o, dt) {
+          const u = Math.max(0, Math.min(1, o.x / xc)), A = Amax * Math.pow(u, 2.2); o.f0 += dt * 16; o.y = yb + l * A * Math.abs(Math.sin(o.f0));
+          if (o.x >= xc) { if (l > 0) S.linea(xc, yb - Amax, xc, yb + Amax, 0, .28, { col: 'nervo', sp: 1.6 }); return true; }
+        } }));
+    }
+  });
+
+  /* ---------- Psichiatria ---------- */
+  nuove('psichiatria', {
+    pensierino: ['.m.', 'mom', '.m.'],
+    macigno: ['..EEE..', '.EeeeE.', 'EeeeeeE', 'EeeoeeE', 'EeeeeeE', '.EeeeE.', '..EEE..'],
+    battito_p: ['r.r', 'rrr', '.r.'],
+    scena: ['.aa.', 'aoaa', 'aaaA', '.AA.'],
+    ricordo: ['.WW.', 'WwWW', 'WWWT', '.TT.']
+  }, {
+    mania_e_depressione(S, dt, m) {
+      // il disturbo bipolare: la fase maniacale (tanti pensieri piccoli e velocissimi, in ogni direzione) si alterna con quella depressiva
+      // (pochi pensieri grossi e lenti che cadono pesanti sul viso); piu' avanti, tra l'una e l'altra, un episodio misto
+      m.t = (m.t || 0) + dt; const T = tra(S, 1.7, 1.45), k = Math.floor(m.t / T) % 2, misto = S.f > .6 && (m.t % T) > T * .8;
+      if ((k === 0 || misto) && ogni(m, dt, 'm', .2, tra(S, .1, .07))) { const a = S.rnd() * TAU, p = daFuori(AW / 2, AH / 2, a), b = a + caso(S, -.6, .6), v = tra(S, 66, 80); S.spara({ s: 'pensierino', x: p.x, y: p.y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, r: 1.7 }); }
+      if ((k === 1 || misto) && ogni(m, dt, 'd', .1, tra(S, .5, .38))) S.spara({ s: 'macigno', x: limita(S.px + caso(S, -14, 14), 6, AW - 6), y: -6, vy: tra(S, 14, 18), ay: tra(S, 16, 22), r: 4.4, attesa: .3, danno: 3 });
+    },
+    attacco_di_panico(S, dt, m) {
+      // l'attacco di panico: in pochi secondi sale al picco — il cuore accelera (battiti sempre piu' ravvicinati), il respiro si fa corto
+      // (il viso e' sballottato), la vista si stringe a tunnel (le pareti scure si chiudono); poi passa
+      if (!m.su) {
+        m.su = 1; m.t = 0; m.chiude = 0; m.cx = limita(S.px, 34, AW - 34); m.cy = limita(S.py, 20, AH - 20);
+        [0, 1, 2, 3].forEach(k => S.spara({ forma: 'rett', col: 'necro', x: 0, y: 0, w: .1, h: .1, resta: 1, duro: 1, k,
+          fa(o) {
+            const c = m.chiude, a = Math.max(.1, c * (m.cx - 25)), b = Math.max(.1, c * (AW - m.cx - 25)), e = Math.max(.1, c * (m.cy - 15)), f = Math.max(.1, c * (AH - m.cy - 15));
+            if (o.k === 0) { o.x = a / 2; o.y = AH / 2; o.w = a; o.h = AH; } else if (o.k === 1) { o.x = AW - b / 2; o.y = AH / 2; o.w = b; o.h = AH; }
+            else if (o.k === 2) { o.x = AW / 2; o.y = e / 2; o.w = AW; o.h = e; } else { o.x = AW / 2; o.y = AH - f / 2; o.w = AW; o.h = f; }
+          } }));
+      }
+      m.t += dt; const P = tra(S, 3.6, 3.0), u = (m.t % (P + 1.2)) / P;
+      m.chiude = u < 1 ? Math.pow(Math.sin(u * Math.PI), 1.3) : 0;
+      if (u >= 1) { if (!m.nuovo) { m.nuovo = 1; m.cx = limita(S.px, 34, AW - 34); m.cy = limita(S.py, 20, AH - 20); } } else m.nuovo = 0;
+      S.spinta.x += Math.sin(m.t * 13) * 14 * m.chiude; S.spinta.y += Math.cos(m.t * 11) * 9 * m.chiude;
+      if (u < 1 && ogni(m, dt, 'b', .4, .75 - .5 * m.chiude)) [-1, 1].forEach(l => { const p = daFuori(S.px, S.py, (l < 0 ? 0 : Math.PI) + caso(S, -.5, .5)), d = mira(S, p.x, p.y, tra(S, 38, 48)); S.spara({ s: 'battito_p', x: p.x, y: p.y, vx: d.vx, vy: d.vy, r: 2.2 }); });
+    },
+    flashback(S, dt, m) {
+      // il flashback: una scena torna identica, come allora. Prima passa una sequenza di colpi; poi, dopo un attimo di silenzio,
+      // la stessa sequenza si ripete uguale — e piu' avanti a volte capovolta, da destra a sinistra
+      if (!m.fase) { m.fase = 1; m.t = 0; m.reg = []; }
+      m.t += dt;
+      if (m.fase === 1) {
+        if (m.t > tra(S, 1.6, 1.4)) { m.fase = 2; m.t = 0; return; }
+        if (!ogni(m, dt, 'c', .15, tra(S, .26, .18))) return;
+        const p = daFuori(S.px, S.py, S.rnd() * TAU), d = mira(S, p.x, p.y, tra(S, 46, 58)), c = { t: m.t, x: p.x, y: p.y, vx: d.vx, vy: d.vy };
+        m.reg.push(c); S.spara({ s: 'scena', x: c.x, y: c.y, vx: c.vx, vy: c.vy, r: 2.3, attesa: .3 });
+      } else if (m.fase === 2) {
+        if (m.t > .55) { m.fase = 3; m.t = 0; m.giu = S.f > .5 && S.rnd() < .5; m.i = 0; }
+      } else {
+        while (m.i < m.reg.length && m.reg[m.i].t <= m.t) { const c = m.reg[m.i++]; S.spara({ s: 'ricordo', x: m.giu ? AW - c.x : c.x, y: c.y, vx: m.giu ? -c.vx : c.vx, vy: c.vy, r: 2.3, attesa: .3 }); }
+        if (m.i >= m.reg.length && m.t > 2) m.fase = 0;
+      }
+    }
+  });
+
+  /* ---------- Neurologia ---------- */
+  nuove('neurologia-e-neurochirurgia', {
+    martello: ['eeeee', 'eeeee', '..t..', '..t..', '..t..'],
+    blob_p: ['.#.', '#o#', '.#.'],
+    blob_m: ['.##.', '#o##', '###s', '.ss.'],
+    blob_g: ['..###..', '.#o###.', '#o#####', '#######', '######s', '.####s.', '..sss..'],
+    impatto: ['g.g', '.g.', 'g.g']
+  }, {
+    riflesso_rotuleo(S, dt, m) {
+      // il riflesso rotuleo: il martelletto colpisce il tendine, l'impulso sale per la via afferente fino al midollo (in alto), una sola sinapsi,
+      // scende per l'efferente al quadricipite e la gamba scatta: un calcio che spazza il fondo
+      if (!ogni(m, dt, 't', .2, tra(S, 2.2, 1.8))) return;
+      const l = segno(S), gx = l < 0 ? 22 : AW - 22, gy = AH - 24, mid = [l < 0 ? AW - 14 : 14, 6], att = .4, v = tra(S, 150, 180), t0 = .32;
+      const x0 = l < 0 ? -6 : AW + 6, aff = Math.hypot(mid[0] - gx, mid[1] - gy) / v, sinapsi = .12;
+      S.spara({ s: 'martello', x: x0, y: gy + 3, vx: (gx - x0) / t0, r: 2.6, vita: t0 });
+      S.linea(gx, gy, mid[0], mid[1], t0 + att, aff + .2, { col: 'nervo' });
+      S.dopo(t0 + att + aff, () => S.sprizza(mid[0], mid[1], 6, '#FFE066', 40));
+      S.linea(mid[0] + 4 * l, mid[1] + 3, gx - 4 * l, gy - 6, t0 + att + aff + sinapsi, aff + .2, { col: 'nervo' });
+      const calcio = t0 + att + 2 * aff + sinapsi + .05, giu = Math.PI / 2, avanti = l < 0 ? 0 : Math.PI, L = 19;
+      S.linea(gx, gy, gx + Math.cos(avanti) * 2 * L, gy + Math.sin(avanti) * 2 * L, calcio - .35, 0, {});
+      S.spara({ forma: 'manubrio', col: 'muscolo', x: gx, y: gy + L, a: giu, L, resta: 1, duro: 1, attesa: calcio, vita: 1.0,
+        fa(o) { const t = o.viva, u = t < .22 ? t / .22 : t < .4 ? 1 : Math.max(0, 1 - (t - .4) / .45), a = giu + (avanti - giu) * u; o.a = a; o.x = gx + Math.cos(a) * L; o.y = gy + Math.sin(a) * L; o.vx = 0; o.vy = 0; } });
+    },
+    homunculus(S, dt, m) {
+      // l'homunculus motorio: lungo la corteccia (il bordo alto) le parti del corpo in fila, dal piede alla lingua, grandi quanto il loro territorio:
+      // mano e bocca sparano colpi enormi, il tronco quasi niente. La scarica corre lungo la fila, avanti e indietro: la marcia jacksoniana
+      const PARTI = [[9, 2], [21, 2.4], [33, 1.6], [45, 2.4], [59, 4.4], [76, 4], [92, 3.6], [106, 3]];
+      const fig = r => (r > 3.5 ? 'blob_g' : r > 2.2 ? 'blob_m' : 'blob_p');
+      if (!m.su) { m.su = 1; m.i = 0; m.d = 1; PARTI.forEach(p => S.spara({ s: fig(p[1]), x: p[0], y: 5, r: 1, innocuo: 1, resta: 1, alfa: .6 })); }
+      if (!ogni(m, dt, 't', .5, tra(S, .24, .17))) return;
+      const p = PARTI[m.i]; m.i += m.d; if (m.i >= PARTI.length || m.i < 0) { m.d = -m.d; m.i += 2 * m.d; }
+      const d = mira(S, p[0], 9, tra(S, 40, 52) * (p[1] > 3.5 ? .8 : 1.1));
+      S.spara({ s: fig(p[1]), x: p[0], y: 9, vx: d.vx, vy: d.vy, r: p[1], danno: p[1] > 3.5 ? 3 : 2 });
+      S.sprizza(p[0], 6, 3, null, 20);
+    },
+    ematoma_epidurale(S, dt, m) {
+      // l'ematoma epidurale: dopo il colpo una lente di sangue si gonfia sotto la teca, ferma tra due suture; poi cala un poco
+      // (l'intervallo lucido: sembra passata) e infine si allarga di colpo
+      if (!ogni(m, dt, 't', .2, tra(S, 2.7, 2.3))) return;
+      const lato = Math.floor(S.rnd() * 4), largo = lato >= 2, R2 = largo ? tra(S, 46, 52) : tra(S, 33, 37), R1 = R2 * .62;
+      const c = lato === 0 ? [limita(S.px, 20, AW - 20), -10] : lato === 1 ? [limita(S.px, 20, AW - 20), AH + 10] : lato === 2 ? [-10, limita(S.py, 14, AH - 14)] : [AW + 10, limita(S.py, 14, AH - 14)];
+      S.spara({ s: 'impatto', x: limita(c[0], 3, AW - 3), y: limita(c[1], 3, AH - 3), r: 1, innocuo: 1, vita: .5, lamp: 1 });
+      const r = t => (t < .7 ? R1 * t / .7 : t < 1.3 ? R1 - (t - .7) / .6 * R1 * .3 : t < 1.65 ? R1 * .7 + (R2 - R1 * .7) * (t - 1.3) / .35 : R2);
+      S.spara({ forma: 'zona', col: 'coagulo', x: c[0], y: c[1], r: 1, R: R2 + 10, attesa: .35, vita: 2.25, resta: 1, duro: 1, fa(o) { o.r = r(o.viva) + 10; } });
+    }
+  });
+
+  /* ---------- Malattie infettive ---------- */
+  nuove('malattie-infettive', {
+    eritro: { f: [['.rrr.', 'rrrrr', 'rrRrr', 'rrrrr', '.rrr.'], ['.rrr.', 'rrrrr', 'rrmmr', 'rrmrr', '.rrr.']] },
+    merozoita: ['.m.', 'mMm', '.m.'],
+    dischetto: ['.ww.', 'wwww', 'wwww', '.ww.'],
+    prato: ['yv', 'vy'],
+    maiale: ['..pp.pp', '.ppppPp', 'pppppop', 'pppppPp', '.p.p.p.'],
+    virus_u: ['.b.b.', 'bbbbb', '.bob.', 'bbbbb', '.b.b.'],
+    virus_a: ['.g.g.', 'ggggg', '.gog.', 'ggggg', '.g.g.'],
+    virus_n: ['.b.g.', 'bbbgg', '.bog.', 'bbggg', '.b.g.']
+  }, {
+    febbre_terzana(S, dt, m) {
+      // la malaria terzana: i globuli rossi infettati maturano tutti insieme e, a ogni accesso febbrile, scoppiano nello stesso istante
+      // liberando i merozoiti; e qualche globulo sano s'infetta, pronto a scoppiare la volta dopo
+      if (!m.g) m.g = [];
+      m.g = m.g.filter(o => vivo(S, o));
+      while (m.g.length < 8) { const p = lontano(S, 16, 8, 8), inf = !m.su && m.g.length < 3; m.g.push(S.spara({ s: 'eritro', q: inf ? 1 : 0, inf, x: p[0], y: p[1], r: 2.8, resta: 1, attesa: .5, vx: caso(S, -7, 7), vy: caso(S, -5, 5), rimb: 99 })); }
+      m.su = 1;
+      if (!ogni(m, dt, 't', 1.4, tra(S, 1.6, 1.3))) return;
+      const inf = m.g.filter(o => o.inf); if (!inf.length) { m.g[0].inf = 1; m.g[0].q = 1; return; }
+      inf.forEach(o => { o.lamp = 1; });
+      S.dopo(.4, () => {
+        inf.forEach(o => {
+          if (!vivo(S, o)) return;
+          const n = Math.round(tra(S, 5, 6)), b = S.rnd() * TAU, v = tra(S, 38, 48);
+          for (let i = 0; i < n; i++) { const a = b + i * TAU / n; S.spara({ s: 'merozoita', x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.8 }); }
+          o.vita = .01; S.sprizza(o.x, o.y, 6, '#D0484A', 40);
+        });
+        m.g.filter(o => !o.inf && vivo(S, o)).slice(0, 3).forEach(o => { o.inf = 1; o.q = 1; });
+      });
+    },
+    antibiogramma(S, dt, m) {
+      // l'antibiogramma: sulla piastra il prato di batteri cresce dappertutto, ma attorno a ogni dischetto di antibiotico resta un alone
+      // libero (piu' largo, piu' il batterio e' sensibile); e dentro un alone, a volte, cresce una colonia resistente
+      if (!ogni(m, dt, 't', .1, tra(S, 3.1, 2.7))) return;
+      const av = S.rnd() * TAU, dischi = [[limita(S.px + Math.cos(av) * 22, 16, AW - 16), limita(S.py + Math.sin(av) * 13, 14, AH - 14), caso(S, 13, 15)]];
+      for (let k = 0; k < 40 && dischi.length < 5; k++) { const x = caso(S, 14, AW - 14), y = caso(S, 12, AH - 12), R = caso(S, 10, 15); if (dischi.every(d => Math.hypot(d[0] - x, d[1] - y) > d[2] + R + 6)) dischi.push([x, y, R]); }
+      const att = tra(S, 1.0, .85), vive = tra(S, 1.25, 1.4);
+      dischi.forEach(d => { S.spara({ s: 'dischetto', x: d[0], y: d[1], r: 1, innocuo: 1, vita: att + vive }); S.zona(d[0], d[1], d[2], 0, att + vive, { finta: 1, innocuo: 1 }); });
+      for (let x = 4; x < AW; x += 8) for (let y = 4; y < AH; y += 8) {
+        if (dischi.some(d => Math.hypot(d[0] - x, d[1] - y) < d[2])) continue;
+        S.spara({ s: 'prato', x: x + caso(S, -1, 1), y: y + caso(S, -1, 1), r: 1.6, attesa: att + caso(S, 0, .25), vita: vive, duro: 1, resta: 1 });
+      }
+      if (S.f > .3) { const d = S.rnd() < .6 ? dischi[0] : dischi[Math.floor(S.rnd() * dischi.length)], a = S.rnd() * TAU; S.zona(d[0] + Math.cos(a) * (d[2] - 4), d[1] + Math.sin(a) * (d[2] - 4), 4.5, att + .4, vive - .4, { col: 'necro', cresce: .6 }); }
+    },
+    salto_antigenico(S, dt, m) {
+      // il salto antigenico: un virus umano (da sinistra) e uno aviario (da destra) vanno verso il maiale, il vaso di rimescolamento;
+      // dentro si scambiano i segmenti e ne esce un ceppo nuovo, coi pezzi di tutti e due, che si sparge in ogni direzione
+      if (!m.p) m.p = S.spara({ s: 'maiale', x: AW / 2, y: AH - 10, r: 3.6, resta: 1, attesa: .5, dentro: 0 });
+      const P = m.p;
+      if (ogni(m, dt, 'v', .3, tra(S, .42, .3))) {
+        const l = S.rnd() < .5 ? -1 : 1, v = tra(S, 32, 40), f0 = S.rnd() * TAU;
+        S.spara({ s: l < 0 ? 'virus_u' : 'virus_a', x: l < 0 ? -5 : AW + 5, y: caso(S, 6, AH - 14), r: 2.2,
+          fa(o) { const dx = P.x - o.x, dy = P.y - o.y, L = Math.hypot(dx, dy) || 1; if (L < 5) { P.dentro++; S.sprizza(P.x, P.y, 3, null, 20); return true; }
+            const w = Math.sin(o.eta * 6 + f0) * .5; o.vx = (dx * Math.cos(w) - dy * Math.sin(w)) / L * v; o.vy = (dx * Math.sin(w) + dy * Math.cos(w)) / L * v; } });
+      }
+      if (P.dentro < 4) return;
+      P.dentro = 0; P.lamp = 1;
+      S.dopo(.35, () => {
+        P.lamp = 0; const n = 12, b = S.rnd() * TAU, v = tra(S, 40, 50), varco = Math.floor(S.rnd() * n);
+        for (let i = 0; i < n; i++) { if (i === varco || i === (varco + 1) % n) continue; const a = b + i * TAU / n; S.spara({ s: 'virus_n', x: P.x, y: P.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.2 }); }
+        const d = mira(S, P.x, P.y, v * 1.1); S.spara({ s: 'virus_n', x: P.x, y: P.y, vx: d.vx, vy: d.vy, r: 2.2 });
+        const nx = caso(S, 20, AW - 20), ny = caso(S, 14, AH - 10); P.vx = (nx - P.x) / .8; P.vy = (ny - P.y) / .8; S.dopo(.8, () => { P.vx = 0; P.vy = 0; });
+      });
+    }
+  });
+
+  /* ---------- Pediatria ---------- */
+  nuove('pediatria', {
+    bimbo: { f: [['.ww.', 'wwww', 'wwww', '.ww.'], ['..ww...', '.wwwwww', 'w.w..w.'], ['.w.', 'www', '.w.', 'w.w'], ['.w..', 'www.', '.ww.', 'w..w']] },
+    neonato: ['.www.', 'wkwkw', 'wwpww', '.www.'],
+    braccio: ['.w.', 'www', '.w.']
+  }, {
+    tappe_dello_sviluppo(S, dt, m) {
+      // le tappe dello sviluppo motorio: il bambino prima rotola (4-6 mesi), poi gattona (8-10), poi cammina (verso l'anno) e infine corre:
+      // a ogni tappa si muove in un modo nuovo, e sempre piu' svelto, verso il viso
+      if (!m.b) { m.t = 0; m.b = []; for (let i = 0; i < (S.f > .45 ? 2 : 1); i++) { const p = lontano(S, 40, 10, 10); m.b.push(S.spara({ s: 'bimbo', q: 0, x: p[0], y: AH - 8, r: 3.2, resta: 1, attesa: .6, t1: 0 })); } }
+      m.t += dt; const tappa = Math.min(3, Math.floor(m.t / tra(S, 1.5, 1.3)));
+      m.b.forEach(o => {
+        if (o.attesa > 0) return;
+        o.q = tappa; o.t1 -= dt;
+        const dx = S.px - o.x, dy = S.py - o.y, L = Math.hypot(dx, dy) || 1;
+        if (tappa === 0) { o.vy = (AH - 8 - o.y) * 4; o.vx = Math.sign(dx) * tra(S, 22, 28) * (.6 + .4 * Math.abs(Math.sin(o.eta * 6))); }
+        else if (tappa === 1) { if (o.t1 <= 0) { o.t1 = .6; o.va = !o.va; } const v = o.va ? tra(S, 32, 38) : 0; o.vx = dx / L * v; o.vy = dy / L * v * .6; }
+        else if (tappa === 2) { const v = tra(S, 34, 40), s = Math.sin(o.eta * 8) * 14; o.vx = dx / L * v - dy / L * s; o.vy = dy / L * v + dx / L * s; }
+        else if (o.t1 <= 0) { o.t1 = .55; const d = mira(S, o.x, o.y, tra(S, 54, 62)); o.vx = d.vx; o.vy = d.vy; }
+        if ((o.x < 4 && o.vx < 0) || (o.x > AW - 4 && o.vx > 0)) o.vx = 0; if ((o.y < 4 && o.vy < 0) || (o.y > AH - 4 && o.vy > 0)) o.vy = 0;
+      });
+    },
+    dentizione(S, dt, m) {
+      // la dentizione: i denti da latte spuntano dalle gengive (in alto e in basso) in un ordine preciso — incisivi centrali in basso, poi in alto,
+      // laterali in alto, poi in basso, primi molari, canini, secondi molari; poi un morso, i denti cadono e si ricomincia
+      const ORDINE = [[[52, 1], [68, 1]], [[52, -1], [68, -1]], [[40, -1], [80, -1]], [[40, 1], [80, 1]], [[22, -1], [98, -1], [22, 1], [98, 1]], [[31, -1], [89, -1], [31, 1], [89, 1]], [[10, -1], [110, -1], [10, 1], [110, 1]]];
+      if (m.k == null) { m.k = 0; m.t = .3; m.denti = []; m.morso = 0; S.spara({ s: 'braccio', x: AW / 2, y: AH / 2, vx: segno(S) * tra(S, 34, 42), vy: segno(S) * tra(S, 22, 28), r: 2.8, rimb: 99, resta: 1, attesa: .6 }); }
+      if (m.tm != null) { m.tm += dt; m.morso = m.tm < 0 ? 0 : Math.sin(Math.min(1, m.tm / .7) * Math.PI) * tra(S, 10, 12); if (m.tm >= .7) { m.tm = null; m.morso = 0; m.denti.forEach(o => { o.vita = .3; o.lamp = 1; }); m.denti = []; m.k = 0; m.t = .6; } return; }
+      m.t -= dt; if (m.t > 0) return;
+      if (m.k >= ORDINE.length) { S.linea(0, AH / 2, AW, AH / 2, .3, 0, { tenue: 1, innocuo: 1 }); m.tm = -.3; return; }
+      const att = .4;
+      ORDINE[m.k++].forEach(([x, l]) => {
+        const molare = x < 26 || x > 94, H = molare ? tra(S, 16, 19) : tra(S, 12, 14), w = molare ? 9 : x < 46 || x > 74 ? 7 : 8;
+        S.rett(x, l > 0 ? AH - H / 2 : H / 2, w, H, att, 0, {});
+        m.denti.push(S.spara({ forma: 'rett', col: 'gesso', x, y: l > 0 ? AH : 0, w, h: .1, resta: 1, duro: 1, attesa: att, vita: 99, H, l,
+          fa(o) { const h = Math.min(o.H, o.viva * o.H / .3); o.h = Math.max(.1, h); o.y = o.l > 0 ? AH - h / 2 - m.morso : h / 2 + m.morso; } }));
+      });
+      m.t = tra(S, .48, .36);
+    },
+    riflesso_di_moro(S, dt, m) {
+      // il riflesso di Moro: a un rumore improvviso il neonato spalanca le braccia (tutto schizza verso l'esterno, a destra e a sinistra)
+      // e poi le richiude come in un abbraccio (tutto torna al centro); sopra la testa e sotto i piedi resta libero
+      if (!ogni(m, dt, 't', .3, tra(S, 2.0, 1.8))) return;
+      const cx = limita(S.px + segno(S) * caso(S, 6, 12), 26, AW - 26), cy = limita(S.py + segno(S) * caso(S, 4, 7), 16, AH - 16), att = tra(S, .65, .55), R = tra(S, 26, 30), n = 3;
+      S.spara({ s: 'neonato', x: cx, y: cy, r: 1, innocuo: 1, vita: att + 1.4, lamp: 1 });
+      S.sprizza(cx, cy, 0, null, 0, 6);
+      [-1, 1].forEach(l => { for (let i = 0; i < n; i++) {
+        const a = (l < 0 ? Math.PI : 0) + (i - (n - 1) / 2) * .32;
+        S.linea(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 0, att + .3, { finta: 1 });
+        S.spara({ s: 'braccio', x: cx, y: cy, r: 2.2, attesa: att, vita: 1.1, a,
+          fa(o, dt) { const t = o.viva, rr = t < .45 ? R * Math.sin(t / .45 * Math.PI / 2) : t < .6 ? R : R * Math.max(0, 1 - (t - .6) / .5); porta(o, cx + Math.cos(o.a) * rr, cy + Math.sin(o.a) * rr, dt); } });
+      } });
+    }
+  });
+
+  /* ---------- Anatomia patologica ---------- */
+  nuove('anatomia-patologica', {
+    cellula_fna: ['.p.', 'pMp', '.p.'],
+    nucleo_g: ['.M.', 'MmM', '.M.'],
+    squamosa: ['.ppppp.', 'ppPPPpp', '.ppppp.'],
+    colonnare: ['.p.', 'ppp', 'pPp', 'pPp', 'ppp', '.p.']
+  }, {
+    agoaspirato(S, dt, m) {
+      // l'agoaspirato: l'ago entra nel nodulo e lo percorre a ventaglio, avanti e indietro, cambiando angolo a ogni passata
+      // per pescare cellule da tutto il nodulo; tornando indietro si porta dietro le cellule
+      if (!ogni(m, dt, 't', .2, tra(S, 2.5, 2.1))) return;
+      const nod = [limita(S.px + caso(S, -4, 4), 30, AW - 30), limita(S.py + caso(S, -3, 3), 14, AH - 14)], l = nod[0] < AW / 2 ? 1 : -1, ent = [l > 0 ? AW + 2 : -2, limita(nod[1] + caso(S, -10, 10), 8, AH - 8)];
+      const base = Math.atan2(nod[1] - ent[1], nod[0] - ent[0]), L = Math.hypot(nod[0] - ent[0], nod[1] - ent[1]) + 10, passate = S.f > .5 ? 5 : 3, durata = tra(S, .46, .38);
+      S.zona(nod[0], nod[1], 9, 0, .45 + passate * (durata + .12), { finta: 1, innocuo: 1 });
+      for (let k = 0; k < passate; k++) {
+        const a = base + (k - (passate - 1) / 2) * .24, t0 = .45 + k * (durata + .1);
+        S.linea(ent[0], ent[1], ent[0] + Math.cos(a) * L, ent[1] + Math.sin(a) * L, t0, 0, {});
+        const ago = S.linea(ent[0], ent[1], ent[0], ent[1], t0, durata, { col: 'lama', sp: 1.1 });
+        ago.fa = o => { const u = Math.sin(Math.min(1, o.viva / durata) * Math.PI); o.x2 = ent[0] + Math.cos(a) * L * u; o.y2 = ent[1] + Math.sin(a) * L * u; };
+        S.dopo(t0 + durata * .6, () => { for (let i = 0; i < 2; i++) S.spara({ s: 'cellula_fna', x: ent[0] + Math.cos(a) * L * .7, y: ent[1] + Math.sin(a) * L * .7, vx: -Math.cos(a) * 60 + caso(S, -10, 10), vy: -Math.sin(a) * 60 + caso(S, -10, 10), r: 1.7 }); });
+      }
+    },
+    gleason(S, dt, m) {
+      // il punteggio di Gleason: le ghiandole scorrono di lato; prima ben formate (anelli piccoli e distinti, col loro lume: pattern 3),
+      // poi fuse e cribriformi (anelli grandi con piu' lumi: pattern 4), infine a lamina, senza lume (pattern 5): i varchi si chiudono
+      if (m.d == null) { m.d = segno(S); m.t = 0; }
+      m.t += dt; const pat = m.t < 2.1 ? 3 : m.t < 4.2 ? 4 : 5, v = tra(S, 24, 30), x0 = m.d > 0 ? -12 : AW + 12;
+      if (!ogni(m, dt, 'c', .2, (pat === 3 ? 26 : pat === 4 ? 30 : 22) / v)) return;
+      const opz = { vx: m.d * v, r: 1.6 }, ghiandola = (x, y, R, n) => { for (let i = 0; i < n; i++) { const a = i * TAU / n; S.spara(Object.assign({ s: 'nucleo_g', x: x + Math.cos(a) * R, y: y + Math.sin(a) * R }, opz)); } };
+      if (pat === 3) { const n = 2 + (S.rnd() < .5 ? 1 : 0); for (let i = 0; i < n; i++) ghiandola(x0, 10 + (i + S.rnd() * .6) * (AH - 20) / n, 6, 9); }
+      else if (pat === 4) { const y = caso(S, 18, AH - 18); ghiandola(x0, y, 11, 16); [[-4, -3], [4, -2], [0, 4]].forEach(p => S.spara(Object.assign({ s: 'nucleo_g', x: x0 + p[0], y: y + p[1] }, opz))); }
+      else { const buco = caso(S, 10, AH - 10); for (let y = 3; y < AH; y += 5) { if (Math.abs(y - buco) < 9) continue; S.spara(Object.assign({ s: 'nucleo_g', x: x0 + caso(S, -1.5, 1.5), y }, opz)); } }
+    },
+    barrett(S, dt, m) {
+      // l'esofago di Barrett: la linea Z (il confine tra l'epitelio squamoso, sopra, e quello colonnare, sotto) risale piano.
+      // Sopra, le cellule squamose scivolano di lato, piatte; sotto, le colonnari salgono dritte; le squamose raggiunte dalla linea cambiano tipo
+      if (m.z == null) { m.z = AH - 12; m.linea = S.linea(0, m.z, AW, m.z, 0, 99, { tenue: 1, innocuo: 1 }); }
+      m.z = Math.max(AH * .32, m.z - tra(S, 4.5, 6) * dt); m.linea.y1 = m.linea.y2 = m.z;
+      if (ogni(m, dt, 's', .2, tra(S, .32, .22))) { const l = segno(S); S.spara({ s: 'squamosa', x: l < 0 ? -6 : AW + 6, y: caso(S, 6, Math.max(8, m.z - 6)), vx: -l * tra(S, 40, 52), r: 2.4,
+        fa(o) { if (o.y > m.z - 1 && !o.meta) { o.meta = 1; o.s = 'colonnare'; o.vx *= .2; o.vy = tra(S, 30, 40); S.sprizza(o.x, o.y, 3, null, 20); } } }); }
+      if (ogni(m, dt, 'c', .4, tra(S, .36, .26))) S.spara({ s: 'colonnare', x: limita(S.rnd() < .5 ? S.px + caso(S, -10, 10) : caso(S, 6, AW - 6), 6, AW - 6), y: AH + 5, vy: -tra(S, 34, 42), r: 2.4, fa(o) { if (o.y < m.z) return true; } });
+    }
+  });
+
+  /* ---------- Ginecologia e Ostetricia ---------- */
+  nuove('ginecologia-e-ostetricia', {
+    granulosa: ['.g.', 'gog', '.g.'],
+    ovocita: ['..ppp..', '.ppppp.', 'pppPppp', 'ppPoPpp', 'pppPppp', '.ppppp.', '..ppp..'],
+    liquido: ['.c.', 'ccc', '.c.'],
+    testa_f: ['.w.', 'www', '.w.']
+  }, {
+    ciclo_ovarico(S, dt, m) {
+      // il ciclo ovarico: con l'FSH crescono piu' follicoli; uno diventa dominante e gli altri regrediscono (atresia); il picco di LH
+      // lo fa scoppiare (l'ovulazione): parte l'ovocita verso il viso, e dove c'era il follicolo resta il corpo luteo
+      if (!ogni(m, dt, 't', .2, tra(S, 3.0, 2.5))) return;
+      const n = S.f > .7 ? 5 : 4, fol = [];
+      for (let i = 0; i < n; i++) { const p = lontano(S, 20, 14, 12);
+        fol.push(S.spara({ forma: 'alveolo', col: 'alveolo', x: p[0], y: p[1], r: 2, R: 12, attesa: .5, resta: 1, duro: 1, vita: 2.4, dom: i === 0,
+          fa(o, dt) { const t = o.viva; if (t < .9) o.r = 2 + 4 * t / .9; else if (o.dom) o.r = Math.min(12, o.r + 7 * dt); else { o.r -= 6 * dt; if (o.r < .8) return true; } } })); }
+      const d = fol[0];
+      S.dopo(.5 + 1.75, () => {
+        if (!vivo(S, d)) return;
+        S.sprizza(d.x, d.y, 10, '#FFD23F', 50);
+        anello(S, d.x, d.y, 10, tra(S, 40, 50), S.rnd() * TAU, { s: 'granulosa', r: 1.8 });
+        const v = mira(S, d.x, d.y, tra(S, 20, 26)); S.spara({ s: 'ovocita', x: d.x, y: d.y, vx: v.vx, vy: v.vy, r: 3.4 });
+        d.vita = .01;
+        S.zona(d.x, d.y, 7, 0, 1.3, { col: 'urina' });
+      });
+    },
+    contrazioni(S, dt, m) {
+      // il travaglio: le contrazioni arrivano sempre piu' ravvicinate e piu' forti; durante ognuna le pareti dell'utero stringono il riquadro
+      // e spingono il viso verso il basso, dove il collo dell'utero si dilata un po' di piu' a ogni contrazione
+      if (!m.su) {
+        m.su = 1; m.t = 0; m.c = 0; m.k = 0; m.dil = 6; m.amp = 14;
+        [-1, 1].forEach(l => S.spara({ forma: 'rett', col: 'muscolo', x: l < 0 ? 0 : AW, y: AH / 2, w: .1, h: AH, resta: 1, duro: 1, fa(o) { o.w = Math.max(.1, m.c * m.amp * 2); } }));
+        m.collo = S.spara({ forma: 'muro', col: 'muscolo', x: AW / 2, y: AH - 9, vy: 0, h: 4, buchi: [[AW / 2, 6]], resta: 1, duro: 1, attesa: .6 });
+      }
+      m.t += dt; m.amp = Math.min(30, tra(S, 14, 18) + m.k * 3);
+      if (m.tc == null && ogni(m, dt, 'c', .6, Math.max(1.0, tra(S, 2.1, 1.8) - m.k * .2))) { m.tc = 0; m.k++; }
+      if (m.tc != null) { m.tc += dt; m.c = Math.sin(Math.min(1, m.tc / .9) * Math.PI); S.spinta.y += m.c * tra(S, 26, 34); if (m.tc >= .9) { m.tc = null; m.c = 0; m.dil = Math.min(34, m.dil + 4); } }
+      m.collo.buchi[0][1] = m.dil;
+      if (m.c > .5 && ogni(m, dt, 'g', 0, .2)) S.spara({ s: 'liquido', x: caso(S, 8, AW - 8), y: -4, vy: tra(S, 40, 50), r: 1.9 });
+    },
+    meccanismo_del_parto(S, dt, m) {
+      // il meccanismo del parto: la testa (un ovale) scende nel canale, si flette (si fa piu' piccola), ruota di novanta gradi
+      // (la rotazione interna), si estende per uscire e poi ruota di nuovo da sola (la restituzione)
+      if (!ogni(m, dt, 't', .2, tra(S, 2.2, 1.8))) return;
+      const g = { x: limita(S.px + caso(S, -10, 10), 22, AW - 22) }, n = 18, T = tra(S, 2.6, 2.3);
+      const stato = t => {
+        const u = t / T, y = -14 + (AH + 28) * u, cl = (a, b) => Math.min(1, Math.max(0, (u - a) / b));
+        const fless = cl(.12, .15), rot = cl(.3, .2), est = cl(.6, .15), rest = cl(.78, .12);
+        return { y, rx: 18 - 4 * fless + 3 * est, ry: 12 - 2 * fless, a: rot * Math.PI / 2 - rest * Math.PI / 4 };
+      };
+      for (let i = 0; i < n; i++) S.spara({ s: 'testa_f', r: 1.8, x: g.x, y: -20, attesa: .35, sempre: 1, vita: T, i,
+        fa(o, dt) { if (o.i === 0) g.x += limita(S.px - g.x, -1, 1) * 9 * dt; const s = stato(o.eta), b = o.i * TAU / n, ex = Math.cos(b) * s.rx, ey = Math.sin(b) * s.ry; porta(o, g.x + ex * Math.cos(s.a) - ey * Math.sin(s.a), s.y + ex * Math.sin(s.a) + ey * Math.cos(s.a), dt); } });
+    }
+  });
+
+  /* ---------- Medicina pubblica ---------- */
+  nuove('medicina-pubblica', {
+    caso: ['.r.', 'rrr', 'rRr', '.r.'],
+    guarito: ['.v.', 'vvv', '.v.'],
+    suscettibile: ['.e.', 'eee', '.e.', 'e.e'],
+    vaccinato: ['.b.', 'bbb', '.b.', 'b.b'],
+    malato: ['.r.', 'rrr', '.r.', 'r.r'],
+    guarito_g: ['.v.', 'vvv', '.v.', 'v.v'],
+    goccia_t: ['.r.', 'rRr', '.r.']
+  }, {
+    piramide_dell_eta(S, dt, m) {
+      // la piramide dell'eta': una fascia per ogni eta' (in basso i giovani, in alto gli anziani), larga quanto la popolazione;
+      // con la transizione demografica la piramide diventa una botte e poi si rovescia, e il baby boom sale di fascia in fascia.
+      // Ci si salva negli angoli che restano liberi
+      if (!m.f) {
+        m.t = 0; m.u = 0; m.boom = 0; m.f = 1;
+        for (let k = 0; k < 8; k++) S.spara({ forma: 'rett', col: 'dato', x: AW / 2, y: AH - 4 - k * 7.6, w: 10, h: 5.6, resta: 1, duro: 1, attesa: .7, sempre: 1, k,
+          fa(o) { const k = o.k, P = 96 - 9.5 * k, B = 58 + 30 * Math.sin(Math.PI * k / 7), R = 30 + 9.4 * k, i = Math.floor(m.u) % 4, f = m.u % 1, s = f * f * (3 - 2 * f);
+            const forme = [P, B, R, B], a = forme[i], b = forme[(i + 1) % 4]; o.w = Math.min(96, a + (b - a) * s + (k === m.boom ? 12 : 0)); } });
+      }
+      m.t += dt; m.u = m.t / tra(S, 1.7, 1.3);
+      if (ogni(m, dt, 'b', .6, tra(S, .6, .45))) m.boom = (m.boom + 1) % 8;
+    },
+    incidenza_e_prevalenza(S, dt, m) {
+      // incidenza e prevalenza, la vasca: i casi nuovi (l'incidenza) cadono dal rubinetto e alzano il livello (la prevalenza);
+      // dallo scarico escono guariti e morti, tanto piu' quanto e' piena. Durante l'epidemia l'incidenza sale e la vasca si riempie
+      if (!m.su) { m.su = 1; m.h = 2; m.t = 0; m.rx = AW / 2; S.spara({ forma: 'livello', col: 'eco', h: 2, x: AW / 2, y: AH / 2, resta: 1, duro: 1, fa(o) { o.h = m.h; } }); }
+      m.t += dt; m.h = Math.max(2, m.h - m.h * tra(S, .13, .1) * dt); m.rx += limita(S.px - m.rx, -1, 1) * 22 * dt;
+      const inc = Math.min(1, .3 + m.t / 5);
+      if (ogni(m, dt, 'g', .2, tra(S, .22, .15) / inc)) S.spara({ s: 'caso', x: limita(m.rx + caso(S, -10, 10), 4, AW - 4), y: -4, vy: tra(S, 34, 44), ay: 40, r: 2.2,
+        fa(o) { if (o.y > AH - m.h - 1) { m.h += tra(S, .85, 1.0); S.sprizza(o.x, AH - m.h, 2, null, 20); return true; } } });
+      if (m.h > 6 && ogni(m, dt, 's', 1.0, tra(S, 1.1, .8))) { const l = segno(S); S.spara({ s: 'guarito', x: AW / 2, y: AH - m.h - 3, vx: l * tra(S, 46, 56), r: 2, fa(o) { o.y = AH - m.h - 3; } }); }
+    },
+    immunita_di_gregge(S, dt, m) {
+      // l'immunita' di gregge: la popolazione in griglia; il contagio passa da un vicino all'altro, ma i vaccinati (blu) non si ammalano
+      // e fanno da argine. Chi e' malato tossisce verso il viso, poi guarisce. Piu' avanti i vaccinati sono di meno
+      if (!m.g) {
+        m.g = []; const cop = tra(S, .45, .32);
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const vacc = S.rnd() < cop; m.g.push(S.spara({ s: vacc ? 'vaccinato' : 'suscettibile', x: 9 + i * 14.5, y: 9 + j * 14.5, r: 3, resta: 1, innocuo: 1, attesa: .5, i, j, stato: vacc ? 'v' : 's' })); }
+        m.t = .6;
+      }
+      const ammala = o => { o.stato = 'i'; o.s = 'malato'; o.innocuo = false; o.lamp = 1; o.t1 = .4; o.guarisce = tra(S, 1.5, 1.8); };
+      m.t -= dt;
+      if (m.t <= 0) {
+        m.t = tra(S, 2.6, 2.2);
+        const s = m.g.filter(o => o.stato === 's' && Math.hypot(o.x - S.px, o.y - S.py) > 12);
+        if (s.length) ammala(s.reduce((b, o) => (Math.hypot(o.x - S.px, o.y - S.py) < Math.hypot(b.x - S.px, b.y - S.py) ? o : b), s[0]));
+        else if (!m.g.some(o => o.stato === 'i' || o.stato === 'x')) { m.g.forEach(o => { o.vita = .3; }); m.g = null; return; }
+      }
+      m.g.forEach(o => {
+        if (o.stato !== 'i') return;
+        o.guarisce -= dt;
+        if (o.lamp && (o.t1 -= dt) <= 0) { o.lamp = 0; m.g.forEach(q => { if (q.stato === 's' && Math.abs(q.i - o.i) + Math.abs(q.j - o.j) === 1 && S.rnd() < tra(S, .7, .85)) { q.stato = 'x'; S.dopo(.35, () => ammala(q)); } }); }
+        if (ogni(o, dt, 'tosse', caso(S, .3, .8), tra(S, 1.0, .75))) { const d = mira(S, o.x, o.y, tra(S, 34, 42)); S.spara({ s: 'goccia_t', x: o.x, y: o.y, vx: d.vx, vy: d.vy, r: 1.8 }); }
+        if (o.guarisce <= 0) { o.stato = 'r'; o.s = 'guarito_g'; o.innocuo = true; }
+      });
+    }
+  });
+
+  // le sei raffiche di ognuno, nell'ordine in cui sono scritte (le tre di prima, poi le tre nuove)
+  PROFESSORI.forEach(p => { p.raffiche = Object.keys(NEMICI[p.slug].raffiche); });
+
   /* ================= il duello =================
      Esame(nodo, prof, domande, figure, alla, opz): disegna e fa giocare un esame dentro `nodo` (che ha gia' .or-tela, .or-sopra, .or-voce).
      figure = { neutro, contento, seccato, io }; alla(esito) viene chiamata alla fine. Sopra la tela ci sono pulsanti veri ma trasparenti
@@ -1672,7 +3274,9 @@
     }
     function raffica(extra) {
       const f = .08 + prof.anno * .1 + st.n * .05 + st.arrabbiato * .12 + (extra ? .05 : 0);
-      const tipi = st.n === domande.length - 1 && !extra ? [prof.raffiche[1], prof.raffiche[2]] : [prof.raffiche[(st.n + (extra ? 1 : 0)) % 3]];
+      // sei raffiche per professore: la prima apre l'esame; la quarta, la quinta e la sesta vengono alla seconda, terza e quarta domanda;
+      // la seconda e la terza arrivano insieme all'ultima; «prendi tempo» porta la seconda o la terza da sola
+      const R = prof.raffiche, ORDINE = [0, 3, 4, 5], tipi = extra ? [R[st.n % 2 ? 2 : 1]] : st.n === domande.length - 1 ? [R[1], R[2]] : [R[ORDINE[Math.min(st.n, 3)]] || R[0]];
       st.S = nuovaRaffica(prof, tipi, f, opz.veloce ? .2 : extra ? 4.2 : 6.2 + prof.anno * .3, rnd); st.S.px = st.px; st.S.py = st.py; st.S.lento = st.lento; st.lento = false;
       st.fase = 'raffica'; st.sotto = 'campo'; st.domanda.pag = 0; st.esclama = .7; bottoni([]); voce.textContent = 'Raffica: ' + tipi.map(nomeRaffica).join(' e ') + '. Schiva tutto.';
       Suoni.nota(392, .07, 'square', .03); Suoni.nota(523, .09, 'square', .03, 0, .08);
