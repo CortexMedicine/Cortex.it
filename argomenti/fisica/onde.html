@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oscillatore armonico e propagazione delle onde · Fisica: domande e risposte · Cortex</title>
+<meta name="description" content="Oscillatore armonico e propagazione delle onde, Fisica: 30 domande con risposta e spiegazione. Argomenti: Che cos&#x27;è un&#x27;onda, L&#x27;oscillatore armonico e…">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Oscillatore armonico e propagazione delle onde · Fisica: domande e risposte · Cortex">
+<meta property="og:description" content="Oscillatore armonico e propagazione delle onde, Fisica: 30 domande con risposta e spiegazione. Argomenti: Che cos&#x27;è un&#x27;onda, L&#x27;oscillatore armonico e…">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070D">
+<link rel="icon" href="../../assets/cortex-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/cortex-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/stile.css?v=74bb7d2a">
+<!--cortex:testa-->
+<link rel="canonical" href="https://www.cortexmed.it/argomenti/fisica/onde.html">
+<meta property="og:url" content="https://www.cortexmed.it/argomenti/fisica/onde.html">
+<meta property="og:site_name" content="Cortex">
+<meta property="og:image" content="https://www.cortexmed.it/assets/cortex-condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Cortex: quiz, flashcard, casi clinici e simulazioni d&#x27;esame per ogni corso di Medicina">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-adsense-account" content="ca-pub-4799258583643482">
+<!--/cortex:testa-->
+<script>document.documentElement.classList.add('js')</script>
+<style id="arg-stile">
+.arg .wrap{max-width:820px}
+.arg-cosa{margin-top:22px;color:var(--ink-2);line-height:1.7}
+.arg-azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.arg-sez{margin-top:40px}
+.arg-sez>h2{font-size:clamp(1.15rem,2.2vw,1.4rem);letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
+.arg-d{border:1px solid var(--bordo);border-radius:14px;background:var(--vetro);margin-top:8px;transition:border-color .2s,background .2s}
+.arg-d[open]{border-color:var(--bordo-2);background:var(--vetro-2)}
+.arg-d>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:13px 16px;color:var(--ink);line-height:1.55}
+.arg-d>summary::-webkit-details-marker{display:none}
+.arg-d>summary::after{content:"";flex:none;margin:7px 2px 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.arg-d[open]>summary::after{transform:rotate(225deg)}
+.arg-d>summary small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.arg-d>div{padding:0 16px 14px;color:var(--ink-2);line-height:1.7}
+.arg-d>div p+p,.arg-d>div p+ul{margin-top:8px}
+.arg .arg-d>div ul{margin:6px 0 0;padding-left:1.2em}
+.arg .arg-d>div li+li{margin-top:4px}
+.arg-giusta{color:var(--ink)}
+.arg-giusta b{color:var(--fitc);font-weight:600}
+.arg-caso{border-left:3px solid var(--bordo-2);padding:2px 0 2px 16px;margin-top:18px}
+.arg-caso h3{font-size:1.02rem;color:var(--ink);margin:0 0 6px}
+.arg-caso p{color:var(--ink-2);line-height:1.7}
+.arg a.arg-link{color:var(--fitc);text-underline-offset:3px}
+.arg-vicini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:48px}
+.arg-vicini a{display:block;border:1px solid var(--bordo);border-radius:14px;padding:12px 16px;color:var(--ink);text-decoration:none;background:var(--vetro);line-height:1.4}
+.arg-vicini a:hover{border-color:var(--bordo-2)}
+.arg-vicini small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:3px}
+.arg-vicini .dopo{text-align:right;grid-column:2}
+.arg-tutti{margin-top:14px;text-align:center}
+.arg .arg-elenco{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.arg .arg-elenco li{margin:0}
+.arg-elenco a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--bordo);border-radius:12px;background:var(--vetro);color:var(--ink);text-decoration:none;line-height:1.4}
+.arg-elenco a:hover{border-color:var(--bordo-2)}
+.arg-elenco small{color:var(--muted);flex:none;font-size:.8rem;padding-top:2px}
+.arg h3.arg-parte{font-size:.95rem;color:var(--muted);font-weight:600;margin:30px 0 4px}
+@media (max-width:560px){.arg-vicini{grid-template-columns:1fr}.arg-vicini .dopo{grid-column:1}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cortex", "item": "https://www.cortexmed.it/"}, {"@type": "ListItem", "position": 2, "name": "Indice degli argomenti", "item": "https://www.cortexmed.it/argomenti/"}, {"@type": "ListItem", "position": 3, "name": "Fisica", "item": "https://www.cortexmed.it/argomenti/fisica/"}, {"@type": "ListItem", "position": 4, "name": "Oscillatore armonico e propagazione delle onde", "item": "https://www.cortexmed.it/argomenti/fisica/onde.html"}]}</script>
+<!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
+</head>
+<body class="pagina-legale arg">
+<div class="scorrimento" aria-hidden="true"><i id="barra-scroll"></i></div>
+<div class="luce" aria-hidden="true"></div>
+<a class="salta" href="#testo">Vai al testo</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="../../index.html" aria-label="Cortex, pagina iniziale">
+      <img src="../../assets/cortex-simbolo.png" alt="" width="36" height="36">
+      <span class="logo-testo"><b>Cortex</b></span>
+    </a>
+    <nav class="nav-link" aria-label="Sezioni">
+      <a href="../../index.html#percorso" class="solo-largo">Anni e corsi</a>
+      <a href="../../come-funziona.html">Come funziona</a>
+      <a href="../../semestre-filtro.html">Semestre Filtro</a>
+      <a href="../../contatti.html">Contatti</a>
+      <a href="../../sostieni.html" class="nav-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni</a>
+    </nav>
+    <a class="nav-cerca" href="../../index.html#cerca" aria-label="Cerca una materia o un argomento">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </a>
+    <a class="nav-giochi" href="../../giochi.html" data-cx-se="nuovo" aria-label="Sala giochi" title="Sala giochi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7h9.6a4.4 4.4 0 0 1 4.3 5.4l-.9 3.9a2.5 2.5 0 0 1-4.3 1.1L14 15.4h-4l-1.9 2a2.5 2.5 0 0 1-4.3-1.1l-.9-3.9A4.4 4.4 0 0 1 7.2 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.6v3M6.5 11.1h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.6" cy="10.2" r="1.2" fill="currentColor"/><circle cx="17.4" cy="12.4" r="1.2" fill="currentColor"/></svg></a>
+    <a class="btn-grad piccolo nav-cta" href="../../index.html#percorso">I corsi</a>
+    <details class="menu-tel">
+      <summary aria-label="Apri il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></summary>
+      <nav class="menu-tel-voci" aria-label="Sezioni">
+        <a href="../../index.html#percorso">Anni e corsi</a>
+        <a href="../../semestre-filtro.html">Semestre Filtro</a>
+        <a href="../../giochi.html" data-cx-se="nuovo">Sala giochi</a>
+        <a href="../../come-funziona.html">Come funziona</a>
+        <a href="../../contatti.html">Contatti</a>
+        <a href="../../sostieni.html" class="voce-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni Cortex</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main>
+<section class="guida-testa legale-testa">
+<div class="wrap guida-in">
+<nav class="briciole rivela" aria-label="Percorso"><a href="../../index.html">Cortex</a><span aria-hidden="true">›</span><a href="../index.html">Indice degli argomenti</a><span aria-hidden="true">›</span><a href="index.html">Fisica</a><span aria-hidden="true">›</span><span aria-current="page">Oscillatore armonico e propagazione delle onde</span></nav>
+<h1 class="rivela" style="--r:1">Oscillatore armonico e propagazione delle onde</h1>
+<p class="materia-dove rivela" style="--r:1">Fisica, parte IV: Onde meccaniche</p>
+<p class="lead rivela" style="--r:2">Le domande del capitolo con la risposta giusta e la spiegazione: 22 domande a scelta multipla, 4 vero o falso, 3 schede di ripasso e 1 domanda aperta. Tocca una domanda per vedere la risposta.</p>
+<div class="arg-azioni rivela" style="--r:3"><a class="btn-grad" href="../../corsi/fisica/index.html">Allenati con i quiz del corso</a><a class="btn-vetro" href="../../materie/fisica.html">Il programma di Fisica</a></div>
+</div>
+</section>
+<section class="legale arg" id="testo">
+<div class="wrap">
+<p class="arg-cosa">In questo capitolo: Che cos&#x27;è un&#x27;onda, L&#x27;oscillatore armonico e Grandezze ondulatorie e propagazione.</p>
+<section class="arg-sez"><h2>Che cos&#x27;è un&#x27;onda</h2>
+<details class="arg-d"><summary><span>Che cosa si propaga in un&#x27;onda meccanica?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> La perturbazione e la sua energia</p><p>Un galleggiante sale e scende senza seguire l&#x27;onda: le particelle oscillano attorno alla posizione di equilibrio.</p></div></details>
+<details class="arg-d"><summary><span>Perché un&#x27;onda meccanica ha bisogno di un mezzo materiale?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Si propaga tramite forze elastiche</p><p>Se la sbarra fosse perfettamente rigida si muoverebbe tutta insieme; essendo elastica, ogni sezione deformata sollecita le sezioni vicine.</p></div></details>
+<details class="arg-d"><summary><span>Quando un&#x27;onda si dice trasversale?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Se vibra perpendicolarmente alla propagazione</p><p>Esempi: onde su una corda, onde elettromagnetiche. Nelle longitudinali la vibrazione è parallela alla propagazione: sbarra percossa, suono nei gas.</p></div></details>
+<details class="arg-d"><summary><span>Quale di queste onde è longitudinale?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Il suono nell&#x27;aria</p><p>Nei gas e nei liquidi il suono procede per compressioni e rarefazioni nella stessa direzione della propagazione.</p></div></details>
+<details class="arg-d"><summary><span>Che cosa sono le superfici d&#x27;onda?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Superfici di punti che vibrano in fase</p><p>Per una sorgente puntiforme in un mezzo isotropo sono sfere concentriche; lontano dalla sorgente si possono trattare come piani.</p></div></details>
+</section>
+<section class="arg-sez"><h2>L&#x27;oscillatore armonico</h2>
+<details class="arg-d"><summary><span>Che cosa genera un moto armonico?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Una forza elastica</p><p>F = –kx dà S(t) = A sen(ωt + φ), con ω = √(k/m). È il modello di base per la generazione delle onde.</p></div></details>
+<details class="arg-d"><summary><span>Che relazione lega pulsazione, periodo e frequenza?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> ω = 2π/T = 2πν</p><p>La frequenza è il numero di oscillazioni al secondo, ν = 1/T, e si misura in hertz (Hz).</p></div></details>
+<details class="arg-d"><summary><span>Un oscillatore compie 50 oscillazioni in 10 s: quali sono frequenza e periodo?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> 5 Hz e 0,2 s</p><p>ν = 50/10 Hz; T = 1/ν.</p></div></details>
+<details class="arg-d"><summary><span>Dove ha velocità massima una particella in moto armonico?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Nella posizione di equilibrio</p><p>Agli estremi la velocità è nulla e l&#x27;energia è tutta potenziale; all&#x27;equilibrio è tutta cinetica.</p></div></details>
+<details class="arg-d"><summary><span>Come dipende l&#x27;energia totale di un oscillatore armonico dall&#x27;ampiezza?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> È proporzionale al quadrato dell&#x27;ampiezza</p><p>E = ½mω²A². Vale per tutti i fenomeni ondulatori: l&#x27;energia è proporzionale al quadrato dell&#x27;ampiezza della grandezza che vibra.</p></div></details>
+<details class="arg-d"><summary><span>Se l&#x27;ampiezza di un oscillatore raddoppia, la sua energia…</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Quadruplica</p><p>L&#x27;energia è proporzionale al quadrato dell&#x27;ampiezza: 2² = 4.</p></div></details>
+<details class="arg-d"><summary><span>Che cosa accade a un oscillatore smorzato?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> L&#x27;ampiezza diminuisce nel tempo</p><p>Le forze di attrito dissipano energia meccanica, che si trasforma in calore.</p></div></details>
+<details class="arg-d"><summary><span>Quando si ha risonanza in un oscillatore forzato?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Quando la forzante ha la frequenza propria</p><p>L&#x27;ampiezza cresce notevolmente: è il motivo per cui si spinge un&#x27;altalena con il suo stesso ritmo.</p></div></details>
+</section>
+<section class="arg-sez"><h2>Grandezze ondulatorie e propagazione</h2>
+<details class="arg-d"><summary><span>Che cos&#x27;è la lunghezza d&#x27;onda?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Lo spazio percorso in un periodo</p><p>Equivale alla minima distanza fra due punti che vibrano in fase.</p></div></details>
+<details class="arg-d"><summary><span>Che relazione lega velocità, lunghezza d&#x27;onda e frequenza?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> v = λν</p><p>Deriva da λ = vT. A parità di velocità, frequenza e lunghezza d&#x27;onda sono inversamente proporzionali.</p></div></details>
+<details class="arg-d"><summary><span>Un&#x27;onda percorre 8 m su una corda in 0,05 s: qual è la sua velocità?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> 160 m/s</p><p>La velocità è lo spazio diviso il tempo: v = 8 m / 0,05 s.</p></div></details>
+<details class="arg-d"><summary><span>Un&#x27;onda che si propaga a 160 m/s ha lunghezza d&#x27;onda 0,6 m: qual è la sua frequenza?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Circa 267 Hz</p><p>Dalla relazione v = λν: ν = v/λ = 160 / 0,6 Hz.</p></div></details>
+<details class="arg-d"><summary><span>Quale funzione descrive un&#x27;onda armonica che si propaga lungo x?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> S = A sen 2π(t/T – x/λ)</p><p>Ogni punto vibra come la sorgente, con un ritardo di fase 2πx/λ che dipende dalla distanza.</p></div></details>
+<details class="arg-d"><summary><span>Che cosa hanno in comune tutti i punti raggiunti da un&#x27;onda armonica?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Vibrano con la stessa legge della sorgente, sfasati</p><p>La fase dipende dalla distanza dalla sorgente; la frequenza è la stessa.</p></div></details>
+<details class="arg-d"><summary><span>Come diminuisce l&#x27;ampiezza di un&#x27;onda sferica con la distanza r?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Come 1/r</p><p>L&#x27;energia su una sfera di raggio r è proporzionale a r²A²: per conservarla, A deve essere proporzionale a 1/r.</p></div></details>
+<details class="arg-d"><summary><span>Che cosa afferma il principio di Huygens?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> Ogni punto raggiunto diventa sorgente</p><p>La nuova superficie d&#x27;onda è l&#x27;inviluppo delle onde elementari; lo si osserva con un&#x27;onda che passa per una piccola apertura.</p></div></details>
+<details class="arg-d"><summary><span>Che cosa afferma il principio di Malus?</span></summary><div><p class="arg-giusta"><b>Risposta:</b> L&#x27;energia viaggia lungo i raggi</p><p>Non c&#x27;è trasporto di energia lungo le superfici d&#x27;onda: su questo si basa l&#x27;ottica geometrica.</p></div></details>
+<details class="arg-d"><summary><span>In un&#x27;onda meccanica le particelle del mezzo si spostano insieme all&#x27;onda.<small>Vero o falso?</small></span></summary><div><p class="arg-giusta"><b>Falso.</b></p><p>Oscillano attorno alla posizione di equilibrio; si propaga la perturbazione.</p></div></details>
+<details class="arg-d"><summary><span>Le onde sonore nei gas sono longitudinali.<small>Vero o falso?</small></span></summary><div><p class="arg-giusta"><b>Vero.</b></p><p>Procedono per compressioni e rarefazioni nella direzione di propagazione.</p></div></details>
+<details class="arg-d"><summary><span>A parità di velocità, una frequenza più alta corrisponde a una lunghezza d&#x27;onda più corta.<small>Vero o falso?</small></span></summary><div><p class="arg-giusta"><b>Vero.</b></p><p>λ = v/ν.</p></div></details>
+<details class="arg-d"><summary><span>L&#x27;energia di un&#x27;onda è proporzionale all&#x27;ampiezza.<small>Vero o falso?</small></span></summary><div><p class="arg-giusta"><b>Falso.</b></p><p>È proporzionale al quadrato dell&#x27;ampiezza.</p></div></details>
+<details class="arg-d"><summary><span>Grandezze delle onde<small>Scheda di ripasso</small></span></summary><div><p>Periodo T (s); frequenza ν = 1/T (Hz).<br>Pulsazione ω = 2π/T = 2πν.<br>Lunghezza d&#x27;onda λ = vT.<br>v = λν.<br>Onda armonica: S = A sen 2π(t/T – x/λ).<br>Intensità: energia per unità di tempo e di area (W/m²).</p></div></details>
+<details class="arg-d"><summary><span>Oscillatore armonico<small>Scheda di ripasso</small></span></summary><div><p>F = –kx; ω = √(k/m).<br>S(t) = A sen(ωt + φ).<br>v massima all&#x27;equilibrio, nulla agli estremi.<br>E = ½mω²A² ∝ A².<br>Smorzato: A diminuisce (attrito).<br>Forzato: risonanza se ν = ν₀.</p></div></details>
+<details class="arg-d"><summary><span>Tipi di onde e principi<small>Scheda di ripasso</small></span></summary><div><p>Trasversali: vibrazione ⊥ propagazione (corda, luce).<br>Longitudinali: vibrazione ∥ propagazione (suono nei fluidi).<br>Superfici d&#x27;onda: punti in fase (sfere, piani).<br>Onda sferica: A ∝ 1/r.<br>Huygens: ogni punto è sorgente di onde.<br>Malus: l&#x27;energia viaggia lungo i raggi.</p></div></details>
+<details class="arg-d"><summary><span>Descrivi l&#x27;oscillatore armonico e la propagazione di un&#x27;onda meccanica.<small>Domanda aperta</small></span></summary><div><p>Che cosa non deve mancare nella risposta:</p><ul><li>Natura dell&#x27;onda: propagazione di perturbazione ed energia</li><li>Onde trasversali e longitudinali</li><li>Oscillatore armonico: frequenza, periodo, pulsazione, energia</li><li>Lunghezza d&#x27;onda, velocità e relazione v = λν</li><li>Equazione dell&#x27;onda armonica</li><li>Onde sferiche e principio di Huygens</li></ul></div></details>
+</section>
+<nav class="arg-vicini" aria-label="Capitoli vicini">
+<a href="tensione-superficiale.html"><small>Capitolo precedente</small>Fenomeni di superficie: tensione superficiale, capillarità, Laplace</a>
+<a class="dopo" href="interferenza-doppler.html"><small>Capitolo successivo</small>Sovrapposizione, interferenza ed effetto Doppler</a>
+</nav><p class="arg-tutti"><a class="arg-link" href="index.html">Tutti i capitoli di Fisica</a></p>
+</div>
+</section>
+</main>
+
+<footer class="piede">
+  <svg class="piede-onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="filo-c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B8CFF" stop-opacity="0"/><stop offset=".35" stop-color="#3DF5A6"/><stop offset=".7" stop-color="#FF4D9D"/><stop offset="1" stop-color="#FF4D9D" stop-opacity="0"/></linearGradient></defs>
+    <path class="onda-fondo" d="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z"><animate attributeName="d" dur="21s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z;M0,40 C230,66 440,34 720,54 C1000,74 1230,30 1440,26 L1440,90 L0,90 Z;M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z"/></path>
+    <path class="onda-filo" stroke="url(#filo-c)" d="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40"><animate attributeName="d" dur="21s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40;M0,40 C230,66 440,34 720,54 C1000,74 1230,30 1440,26;M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40"/></path>
+  </svg>
+  <div class="wrap piede-in">
+    <div class="piede-marchio">
+      <a class="logo" href="../../index.html" aria-label="Cortex, pagina iniziale">
+        <img src="../../assets/cortex-simbolo.png" alt="" width="36" height="36">
+        <span class="logo-testo"><b>Cortex</b></span>
+      </a>
+      <p>Materiale di studio preparato da studenti per studenti.</p>
+      <nav class="piede-anni" id="piede-anni" data-radice="../../" aria-label="Anni di corso"></nav>
+    </div>
+    <div class="piede-note">
+      <p>Non sostituisce libri di testo, lezioni e indicazioni dei docenti.</p>
+      <p>I progressi restano salvati nel browser che usi, senza bisogno di un account. <a class="piede-sposta" href="../../progressi.html">Spostali su un altro dispositivo</a>.</p>
+      <p class="piede-legale"><a href="../../semestre-filtro.html">Semestre Filtro</a><a href="../../chi-siamo.html">Chi siamo</a><a href="../../sostieni.html">Sostieni</a><a href="../../privacy.html">Privacy e cookie</a><a href="../../contatti.html">Contatti</a><!--cortex:argomenti--><a href="../../argomenti/index.html">Indice degli argomenti</a><!--/cortex:argomenti--></p>
+    </div>
+  </div>
+  <p class="piede-scritta" aria-hidden="true">Cortex</p>
+</footer>
+
+<!--cortex:statistiche--><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script><!--/cortex:statistiche-->
+<script src="../../catalogo.js?v=93a8995c"></script>
+<script src="../../assets/pagina.js?v=de81010f"></script>
+<!--cortex:profilo--><script defer src="../../assets/avatar.js?v=5482dbe0"></script><script defer src="../../assets/profilo.js?v=0631ab5b"></script><!--/cortex:profilo-->
+</body>
+</html>

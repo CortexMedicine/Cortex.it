@@ -1,0 +1,209 @@
+/* Cortex · Corsa in corsia: la cornice del minigioco e la sua pagina. Il gioco vero e' in corsa.js. */
+
+/* ---------- il riquadro del gioco (anche nella pagina 404) ---------- */
+.cg{max-width:980px;margin:0 auto}
+.cg-campo{position:relative;border-radius:22px;overflow:hidden;background:#0B1020;box-shadow:0 0 0 1px var(--bordo-2),0 24px 60px -30px rgba(91,140,255,.55)}
+.cg-tela{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cg-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:baseline;gap:10px;padding:10px 14px;pointer-events:none;font-family:var(--f-mono);color:#EEF3FF;text-shadow:0 1px 0 #05070D,0 0 6px #05070D}
+.cg-metri{font-family:var(--f-display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cg-anno{font-size:.78rem;opacity:.92}
+.cg-effetti{margin-left:auto;font-size:.78rem;color:#FFE08A;text-align:right}
+.cg-banda{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);margin:0;padding:8px 16px;border-radius:14px;background:rgba(5,7,13,.84);border:1px solid rgba(255,255,255,.18);text-align:center;pointer-events:none;max-width:92%}
+.cg-banda[hidden]{display:none}
+/* la corsa guidata: che cosa premere, in mezzo al campo */
+.cg-guida{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);margin:0;padding:9px 16px;border-radius:14px;background:rgba(5,7,13,.92);border:2px solid #3DF5A6;color:var(--ink);font-weight:700;font-size:.95rem;line-height:1.3;text-align:center;pointer-events:none;width:max-content;max-width:92%;animation:cg-batti 1s ease-in-out infinite}
+.cg-guida[hidden]{display:none}
+@keyframes cg-batti{50%{border-color:rgba(61,245,166,.2)}}
+@media (prefers-reduced-motion:reduce){.cg-guida{animation:none}}
+.cg-edizione{position:absolute;right:12px;top:10px;padding:3px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(226,66,79,.3);color:var(--ink);font-size:.74rem;font-weight:600}
+.cg-edizione[hidden]{display:none}
+.cg-boss{position:absolute;right:12px;top:34px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;font-family:var(--f-mono);font-size:.74rem;color:#EEF3FF;text-shadow:0 1px 0 #05070D,0 0 6px #05070D}
+.cg-boss[hidden]{display:none}
+.cg-aiuto{position:absolute;left:0;right:0;bottom:0;margin:0;padding:5px 12px 6px;text-align:center;font-size:.8rem;line-height:1.25;color:#EEF3FF;background:rgba(5,7,13,.62);pointer-events:none}
+.cg-aiuto[hidden]{display:none}
+.cg-boss b{display:block;width:120px;height:6px;border-radius:99px;background:rgba(5,7,13,.72);box-shadow:0 0 0 1px rgba(255,255,255,.28);overflow:hidden}
+.cg-boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FF4D9D,#FFC94D)}
+.cg-banda b{display:block;font-family:var(--f-display);font-weight:800;font-size:1.05rem;white-space:nowrap}
+.cg-banda span{display:block;font-size:.8rem;color:var(--ink-2)}
+.cg-velo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 18px;text-align:center;background:rgba(5,7,13,.8)}
+.cg-velo[hidden]{display:none}
+.cg-titolo{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(1.25rem,3.4vw,1.8rem);letter-spacing:-.02em;color:var(--ink)}
+.cg-testo{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.45;max-width:48ch}
+.cg-testo b{color:var(--ink)}
+.cg-nota{margin:0;color:var(--ink-2);font-size:.8rem;line-height:1.4;max-width:54ch}
+.cg-azioni{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.cg .btn-grad{padding:11px 22px;width:auto;flex:none}
+.cg-sec{padding:10px 16px;border-radius:999px;border:1px solid var(--bordo-2);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .2s}
+.cg-sec:hover{background:rgba(255,255,255,.13)}
+.cg-sec[hidden]{display:none}
+a.cg-sec{text-decoration:none;display:inline-flex;align-items:center}
+.cg .btn-grad[disabled],.cg-sec[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.cg-link{display:flex;gap:6px;width:min(100%,460px)}
+.cg-link[hidden]{display:none}
+.cg-link input{flex:1;min-width:0;padding:8px 12px;border-radius:12px;border:1px solid var(--bordo-2);background:#0B1020;color:var(--ink);font:inherit;font-size:.82rem}
+/* la domanda salvavita e la schermata finale chiedono piu' spazio del campo: finche' sono aperte il riquadro si allunga */
+.cg-alto .cg-campo{min-height:340px}
+.cg-quiz{justify-content:flex-start;padding-top:18px;overflow:auto}
+/* la laurea: la pergamena chiede ancora piu' spazio */
+.cg-altissimo .cg-campo{min-height:620px}
+.cg-laurea{justify-content:flex-start;padding-top:16px;overflow:auto;background:rgba(5,7,13,.93)}
+.cg-pergamena{display:block;width:min(100%,600px);height:auto;border-radius:10px;box-shadow:0 0 0 1px var(--bordo-2)}
+.cg-nome{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:.84rem;color:var(--ink-2)}
+.cg-nome input{width:min(100%,260px);padding:8px 12px;border-radius:12px;border:1px solid var(--bordo-2);background:#0B1020;color:var(--ink);font:inherit;font-size:.9rem}
+.cg-nome input:focus-visible{outline:2px solid var(--fitc);outline-offset:2px}
+.cg-occhiello{margin:0;font-size:.78rem;font-weight:700;color:#FFE08A}
+.cg-domanda{margin:0;font-weight:600;font-size:1rem;line-height:1.4;max-width:62ch;color:var(--ink)}
+.cg-opzioni{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,660px)}
+.cg-opzioni button{padding:10px 12px;border-radius:14px;border:1px solid var(--bordo-2);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:.9rem;line-height:1.3;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.cg-opzioni button:hover:not([disabled]){background:rgba(255,255,255,.13)}
+.cg-opzioni button:focus-visible,.cg-sec:focus-visible,.cg-tasti button:focus-visible,.cg-suoni:focus-visible,.cg-musica:focus-visible,.cg-pillola:focus-visible,.cg-tondo:focus-visible{outline:2px solid var(--fitc);outline-offset:2px}
+.cg-opzioni button.giusta{border-color:#3DF5A6;background:rgba(61,245,166,.16)}
+.cg-opzioni button.scelta.altra{border-color:#FF6B81;background:rgba(255,107,129,.16)}
+.cg-tempo{width:min(100%,660px);height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.cg-tempo i{display:block;height:100%;width:100%;background:var(--fluo)}
+.cg-spiega{margin:0;font-size:.86rem;line-height:1.4;color:var(--ink-2);max-width:62ch}
+.cg-spiega[hidden]{display:none}
+/* sul telefono i due comandi stanno sotto il campo, grandi */
+.cg-tasti{display:none;gap:10px;margin-top:10px}
+.cg-tasti button{flex:1;padding:17px 10px;border-radius:18px;border:1px solid var(--bordo-2);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cg-tasti button:active{background:rgba(255,255,255,.2)}
+@media (pointer:coarse){.cg-tasti{display:flex}}
+.cg-sotto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:10px;color:var(--ink-2);font-size:.86rem}
+.cg-audio{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.cg-suoni,.cg-musica,.cg-pillola{padding:5px 12px;border-radius:999px;border:1px solid var(--bordo-2);background:transparent;color:var(--ink-2);font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.cg-musica[aria-pressed="true"],.cg-suoni[aria-pressed="true"]{color:var(--ink);border-color:rgba(61,245,166,.55);background:rgba(61,245,166,.1)}
+@media (max-width:560px){
+  .cg-opzioni{grid-template-columns:1fr}
+  .cg-alto .cg-campo{min-height:440px}
+  .cg-metri{font-size:1.1rem}
+  .cg-anno{font-size:.7rem}
+  .cg-hud{padding:8px 10px;gap:7px}
+  .cg-boss{right:9px;top:28px;font-size:.68rem}
+  .cg-guida{font-size:.82rem;padding:7px 11px;top:34%}
+  .cg-edizione{right:8px;top:7px;font-size:.66rem;padding:2px 8px}
+  .cg-tre .cg-campo{min-height:246px}
+  .cg-altissimo .cg-campo{min-height:560px}
+  .cg-boss b{width:92px}
+  .cg-aiuto{padding:1px 6px 2px;font-size:.64rem;line-height:1.1}
+  .cg-banda span{font-size:.74rem;line-height:1.3}
+  .cg-testo{font-size:.84rem;line-height:1.35}
+  .cg-velo{gap:6px;padding:10px 12px}
+  .cg-inizio .cg-titolo,.cg-pausa .cg-titolo{font-size:1.05rem}
+  .cg-inizio .cg-titolo{display:none}                      /* il nome del gioco e' gia' scritto sopra il campo */
+  .cg-azioni{gap:6px}
+  .cg .btn-grad{padding:10px 20px}
+  .cg-sec{padding:9px 13px;font-size:.86rem}
+  .cg-nota{font-size:.74rem;line-height:1.3}
+}
+
+/* ---------- a schermo intero (schermo.js) ----------
+   Il campo prende tutto lo schermo: niente riga sotto (musica e suoni stanno nella schermata della pausa), in alto a destra pausa e uscita.
+   Sul telefono (cx-tocco) si gioca in orizzontale, con il campo diviso in due meta' (sinistra: giu', destra: salto).
+   Se la finestra resta verticale (cx-ruota) il campo gira di 90 gradi. */
+.cg.cx-pieno{display:flex;flex-direction:column;max-width:none;padding:var(--cx-st,0) var(--cx-sr,0) var(--cx-sb,0) var(--cx-sl,0)}
+.cg.cx-pieno .cg-campo{flex:1 1 auto;min-height:0!important;display:flex;align-items:center;border-radius:0;box-shadow:none}
+.cg.cx-pieno .cg-tela{flex:none}
+.cg.cx-pieno .cg-tasti{display:none}
+.cg.cx-pieno .cg-sotto{display:none}
+.cg-solo-pieno{display:none}
+.cg.cx-pieno .cg-solo-pieno{display:inline-block}
+.cg.cx-pieno .cg-inizio .cg-titolo{display:block}
+.cg.cx-pieno .cg-opzioni{grid-template-columns:1fr 1fr}
+/* le schermate (inizio, fine, pausa) restano in mezzo; se non ci stanno si scorrono, partendo dall'alto */
+.cg.cx-pieno .cg-velo{overflow-y:auto;overscroll-behavior:contain}
+.cg.cx-pieno .cg-inizio,.cg.cx-pieno .cg-fine,.cg.cx-pieno .cg-pausa{justify-content:flex-start}
+.cg.cx-pieno .cg-inizio::before,.cg.cx-pieno .cg-inizio::after,.cg.cx-pieno .cg-fine::before,.cg.cx-pieno .cg-fine::after,.cg.cx-pieno .cg-pausa::before,.cg.cx-pieno .cg-pausa::after{content:'';flex:none;margin:auto 0}
+.cg.cx-pieno .cg-immagine{position:fixed;inset:0}
+.cg.cx-pieno .cg-immagine img{max-height:calc(var(--cx-h,100vh) - 190px)}
+.cg.cx-pieno.cx-ruota .cg-immagine img{max-height:calc(var(--cx-w,100vw) - 190px)}
+/* il campo girato: largo quanto la finestra e' alta, alto quanto e' larga, dentro i margini sicuri (tacca, barra in basso) */
+.cg.cx-pieno.cx-ruota .cg-campo{position:fixed;left:0;top:0;padding:0;width:calc(var(--cx-h) - var(--cx-st) - var(--cx-sb));height:calc(var(--cx-w) - var(--cx-sl) - var(--cx-sr));transform-origin:0 0;transform:translate(calc(var(--cx-w) - var(--cx-sr)),var(--cx-st)) rotate(90deg)}
+/* le due meta' del campo: si vedono solo durante la corsa (le schermate e i loro pulsanti stanno sopra) */
+.cg-zona{display:none;position:absolute;top:0;bottom:0;width:50%;align-items:center;justify-content:center;padding-bottom:12%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:none}
+.cg-zona-giu{left:0}
+.cg-zona-su{right:0}
+.cg.cx-pieno.cx-tocco.cg-in-corsa .cg-zona{display:flex}
+.cg-zona span{padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(5,7,13,.72);color:var(--ink);font-weight:700;font-size:.86rem;opacity:0;transition:opacity .45s;pointer-events:none}
+.cg.cg-zone-aiuto .cg-zona span{opacity:1}
+.cg.cg-zone-aiuto .cg-zona-giu{box-shadow:inset -1px 0 0 rgba(255,255,255,.22)}
+/* in alto a destra: pausa (solo mentre si corre) e uscita */
+.cg-angolo{display:none;position:absolute;top:8px;right:8px;z-index:3;gap:8px}
+.cg.cx-pieno .cg-angolo{display:flex}
+.cg-tondo{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(5,7,13,.62);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cg-tondo svg{width:16px;height:16px}
+.cg-tondo:active{background:rgba(255,255,255,.18)}
+.cg-angolo .cg-ferma{display:none}
+.cg.cg-in-corsa .cg-angolo .cg-ferma{display:grid}
+/* (cio' che sta in alto a destra nel campo lascia posto ai due pulsanti) */
+.cg.cx-pieno .cg-hud{padding-right:110px}
+.cg.cx-pieno .cg-boss{right:106px}
+.cg.cx-pieno .cg-edizione{right:106px}
+@media (prefers-reduced-motion:reduce){.cg-zona span{transition:none}}
+
+/* ---------- la pagina del gioco ---------- */
+.cr-testa{padding:128px 0 6px}
+.cr-briciole{margin:-6px 0 8px;font-size:.88rem;color:var(--muted)}
+.cr-briciole a{display:inline-block;padding:6px 0;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--bordo-2);text-underline-offset:4px}
+.cr-briciole a:hover{color:var(--ink)}
+.cr-testa h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.02;letter-spacing:-.035em}
+.cr-testa p{margin:12px 0 0;max-width:58ch;color:var(--ink-2);font-size:1.02rem;line-height:1.5}
+.cr-corpo{padding:22px 0 70px}
+.cr-come{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:980px;margin:26px auto 0}
+.cr-come div{padding:15px 17px;border-radius:18px;border:1px solid var(--bordo);background:rgba(255,255,255,.03)}
+.cr-come h2{margin:0 0 6px;font-family:var(--f-display);font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.cr-come p{margin:0;color:var(--ink-2);font-size:.9rem;line-height:1.5}
+.cr-come .cr-azione{margin-top:10px}
+.cr-lista{margin:0;padding:0 0 0 18px;display:grid;gap:7px;color:var(--ink-2);font-size:.9rem;line-height:1.5}
+.cr-lista li::marker{color:var(--muted)}
+.cr-lista b{color:var(--ink);font-weight:600}
+.cr-bonus{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.cr-bonus li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin:0;color:var(--ink-2);font-size:.9rem;line-height:1.4}
+.cr-bonus canvas{width:30px;height:30px;image-rendering:pixelated;image-rendering:crisp-edges}
+.cr-bonus b{color:var(--ink);font-weight:600}
+.cr-bottone{padding:7px 14px;border-radius:999px;border:1px solid var(--bordo-2);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;transition:background .2s}
+.cr-bottone:hover{background:rgba(255,255,255,.13)}
+.cr-bottone:focus-visible{outline:2px solid var(--fitc);outline-offset:2px}
+.cr-bottone[hidden]{display:none}
+/* accanto a «Rifai la corsa guidata»: il tutorial in video (lo apre profilo.js) */
+.cr-come .cr-azione{display:flex;flex-wrap:wrap;gap:8px}
+.cr-tutorial{display:inline-flex;align-items:center;gap:7px}
+.cr-tutorial svg{width:12px;height:12px;flex:none;color:var(--fitc)}
+.cr-nota{max-width:980px;margin:18px auto 0;color:var(--muted);font-size:.86rem;line-height:1.5}
+.cr-nota a{color:var(--ink-2)}
+.cr-missioni{max-width:980px;margin:30px auto 0}
+.cr-vite{max-width:980px;margin:0 auto 16px}
+/* il riquadro dell'immagine (cartolina, pergamena): l'immagine intera, i pulsanti sotto */
+.cg-immagine{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:16px;background:rgba(3,5,10,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cg-immagine-in{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(560px,100%);max-height:100%}
+.cg-immagine img{display:block;max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);width:auto;height:auto;border-radius:14px;box-shadow:0 30px 80px -30px #000;-webkit-touch-callout:default;user-select:auto}
+.cg-immagine-nota{margin:0;max-width:44ch;text-align:center;color:var(--ink-2,#B4BED3);font-size:.86rem;line-height:1.45}
+.cg-immagine-azioni{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cg-immagine-azioni .btn-grad{width:auto}
+.cg-immagine-azioni [hidden]{display:none}
+/* ---------- l'album dei boss ---------- */
+.cr-album{max-width:980px;margin:34px auto 0}
+.cr-album:empty{display:none}
+.ab-testa{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+.ab-testa h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;letter-spacing:-.015em}
+.ab-testa p{margin:0;color:var(--ink-2);font-size:.9rem}
+.ab-griglia{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ab-carta{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px;border-radius:16px;border:1px solid var(--bordo);background:rgba(255,255,255,.03)}
+.ab-carta canvas{display:block;width:100%;height:auto;aspect-ratio:112/84;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:10px;background:#0B1020;margin-bottom:6px}
+.ab-carta b{font-family:var(--f-display);font-weight:700;font-size:.95rem;letter-spacing:-.01em;color:var(--ink-2)}
+.ab-carta.presa{border-color:rgba(61,245,166,.4)}
+.ab-carta.presa b,.ab-carta.vista b{color:var(--ink)}
+.ab-grado{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.ab-carta.presa .ab-grado{color:#3DF5A6}
+.ab-carta p{margin:4px 0 0;color:var(--ink-2);font-size:.8rem;line-height:1.4}
+.ab-carta:not(.presa):not(.vista) p{color:var(--muted)}
+@media (max-width:900px){.ab-griglia{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.ab-griglia{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ab-carta{padding:8px 9px 10px}}
+/* lo spazio per un annuncio sta ben lontano dal campo di gioco (almeno 150 pixel, come chiede AdSense) e resta nascosto finche' e' vuoto */
+.cr-annuncio{max-width:980px;margin:190px auto 0}
+.cr-annuncio[hidden]{display:none}
+@media (max-width:900px){.cr-testa{padding-top:112px}.cr-come{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- nella pagina "non trovata" ---------- */
+.pagina-404 .errore-testa{min-height:0;padding-bottom:34px}
+.errore-corsa{padding:6px 0 70px}
+.errore-corsa h2{max-width:980px;margin:0 auto 12px;font-family:var(--f-display);font-weight:700;font-size:1.2rem;letter-spacing:-.01em}

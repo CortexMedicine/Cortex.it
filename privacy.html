@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy e cookie · Cortex</title>
-<meta name="description" content="Come Cortex tratta i dati di chi visita il sito: nessun account, nessun cookie di profilazione, progressi salvati solo nel tuo browser.">
+<meta name="description" content="Come Cortex tratta i dati di chi visita il sito: nessun account, progressi salvati solo nel tuo browser, cookie pubblicitari di Google solo con il tuo consenso.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Privacy e cookie · Cortex">
-<meta property="og:description" content="Nessun account, nessun cookie di profilazione: i progressi restano nel tuo browser.">
+<meta property="og:description" content="Nessun account, progressi salvati nel tuo browser, cookie pubblicitari solo con il tuo consenso.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05070D">
 <link rel="icon" href="assets/cortex-32.png" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/stile.css?v=db753b53">
+<link rel="stylesheet" href="assets/stile.css?v=74bb7d2a">
 <!--cortex:testa-->
 <link rel="canonical" href="https://www.cortexmed.it/privacy.html">
 <meta property="og:url" content="https://www.cortexmed.it/privacy.html">
@@ -30,6 +30,7 @@
 <meta name="google-adsense-account" content="ca-pub-4799258583643482">
 <!--/cortex:testa-->
 <script>document.documentElement.classList.add('js')</script>
+<!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
 </head>
 <body class="pagina-legale">
 <div class="scorrimento" aria-hidden="true"><i id="barra-scroll"></i></div>
@@ -44,20 +45,22 @@
     </a>
     <nav class="nav-link" aria-label="Sezioni">
       <a href="index.html#percorso" class="solo-largo">Anni e corsi</a>
-      <a href="semestre-filtro.html">Semestre Filtro</a>
       <a href="come-funziona.html">Come funziona</a>
+      <a href="semestre-filtro.html">Semestre Filtro</a>
       <a href="contatti.html">Contatti</a>
       <a href="sostieni.html" class="nav-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni</a>
     </nav>
     <a class="nav-cerca" href="index.html#cerca" aria-label="Cerca una materia o un argomento">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </a>
+    <a class="nav-giochi" href="giochi.html" data-cx-se="nuovo" aria-label="Sala giochi" title="Sala giochi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7h9.6a4.4 4.4 0 0 1 4.3 5.4l-.9 3.9a2.5 2.5 0 0 1-4.3 1.1L14 15.4h-4l-1.9 2a2.5 2.5 0 0 1-4.3-1.1l-.9-3.9A4.4 4.4 0 0 1 7.2 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.6v3M6.5 11.1h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.6" cy="10.2" r="1.2" fill="currentColor"/><circle cx="17.4" cy="12.4" r="1.2" fill="currentColor"/></svg></a>
     <a class="btn-grad piccolo nav-cta" href="index.html#percorso">I corsi</a>
     <details class="menu-tel">
       <summary aria-label="Apri il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></summary>
       <nav class="menu-tel-voci" aria-label="Sezioni">
         <a href="index.html#percorso">Anni e corsi</a>
         <a href="semestre-filtro.html">Semestre Filtro</a>
+        <a href="giochi.html" data-cx-se="nuovo">Sala giochi</a>
         <a href="come-funziona.html">Come funziona</a>
         <a href="contatti.html">Contatti</a>
         <a href="sostieni.html" class="voce-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni Cortex</a>
@@ -71,20 +74,20 @@
     <div class="wrap guida-in">
       <p class="occhiello rivela"><span>Informativa</span>Privacy e cookie</p>
       <h1 class="rivela" style="--r:1">I tuoi dati su <em>Cortex</em></h1>
-      <p class="lead rivela" style="--r:2">In breve: non devi creare un account, non ti chiediamo nessun dato e non usiamo cookie per profilarti. I tuoi progressi restano solo nel browser che usi.</p>
+      <p class="lead rivela" style="--r:2">In breve: non devi creare un account e non ti chiediamo nessun dato. I tuoi progressi restano solo nel browser che usi. Per coprire i costi il sito può mostrare annunci di Google, che usano cookie pubblicitari solo con il tuo consenso.</p>
     </div>
   </section>
 
   <section class="legale" id="testo">
     <div class="wrap legale-in">
-      <p class="nota-agg">Ultimo aggiornamento: 26 novembre 2026</p>
+      <p class="nota-agg">Ultimo aggiornamento: 6 dicembre 2026</p>
 
       <h2>Chi è il titolare del trattamento</h2>
       <p>Il sito www.cortexmed.it («Cortex») è curato da <strong><!--cortex:titolare-->Mattia La Ragione<!--/cortex:titolare--></strong>, che è il titolare del trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 («GDPR»).</p>
       <p>Per qualsiasi domanda sulla privacy puoi scrivere a <!--cortex:email--><a href="mailto:cortexmed01@gmail.com">cortexmed01@gmail.com</a><!--/cortex:email-->.</p>
 
       <h2>Quali dati raccogliamo</h2>
-      <p>Cortex non ha account, moduli di iscrizione o commenti: non ti chiediamo nome, email o altri dati. Gli unici dati trattati sono quelli che passano in automatico quando visiti un sito web:</p>
+      <p>Cortex non ha account, moduli di iscrizione o commenti: non ti chiediamo nome, email o altri dati. Gli unici dati trattati sono quelli che passano in automatico quando visiti un sito web, oltre a quelli degli annunci descritti più sotto:</p>
       <ul>
         <li><strong>Dati tecnici di navigazione.</strong> Il sito è ospitato da GitHub Pages (GitHub, Inc.). Come ogni server web, i server di GitHub ricevono l'indirizzo IP del tuo dispositivo e alcune informazioni sul browser, e possono conservarli nei loro registri per motivi di sicurezza e per il funzionamento del servizio.</li>
         <li><strong>Caratteri tipografici.</strong> I caratteri del sito vengono scaricati da Google Fonts (Google). Per inviarli, i server di Google ricevono l'indirizzo IP del tuo dispositivo. Google Fonts non usa cookie.</li>
@@ -94,35 +97,55 @@
       <h2>Donazioni</h2>
       <p>Se scegli di fare una donazione dalla pagina <a href="sostieni.html">Sostieni Cortex</a>, il pagamento avviene interamente sul sito di Ko-fi o di PayPal: Cortex non riceve né vede i dati della tua carta o del tuo conto. Questi servizi mi comunicano soltanto ciò che serve a registrare la donazione, cioè l'importo e, se lo indichi, il tuo nome, la tua email e il messaggio che lasci. Li uso solo per ringraziarti o risponderti e non li cedo a nessuno. Il trattamento dei dati di pagamento è regolato dalle informative di Ko-fi e di PayPal.</p>
 
+      <h2>Annunci pubblicitari</h2>
+      <p>Per coprire i costi, Cortex usa <strong>Google AdSense</strong>, il servizio pubblicitario di Google Ireland Limited (Gordon House, Barrow Street, Dublino 4, Irlanda). Quando gli annunci sono attivi:</p>
+      <ul>
+        <li>fornitori terzi, tra cui Google, usano cookie per mostrare annunci basati sulle visite precedenti a questo sito o ad altri siti;</li>
+        <li>i cookie pubblicitari permettono a Google e ai suoi partner di mostrare annunci basati sulle visite a questo sito e ad altri siti su Internet;</li>
+        <li>alla prima visita dall'Unione europea, dal resto dello Spazio economico europeo, dal Regno Unito o dalla Svizzera compare un messaggio di Google per il consenso, gestito con una piattaforma certificata per il Transparency and Consent Framework di IAB Europe: i cookie pubblicitari e la personalizzazione degli annunci si usano solo se dai il consenso. Il messaggio elenca tutti i fornitori pubblicitari coinvolti e permette di scegliere quali finalità accettare;</li>
+        <li>puoi cambiare la tua scelta quando vuoi dal pulsante «Impostazioni privacy e cookie» che compare in fondo alle pagine con gli annunci;</li>
+        <li>puoi disattivare la pubblicità personalizzata anche dalle <a href="https://adssettings.google.com" rel="noopener">Impostazioni annunci di Google</a>; per i cookie degli altri fornitori puoi usare <a href="https://www.youronlinechoices.com/it/" rel="noopener">www.youronlinechoices.com</a> o <a href="https://www.aboutads.info/choices" rel="noopener">www.aboutads.info</a>.</li>
+      </ul>
+      <p>Come Google usa le informazioni dei siti che mostrano i suoi annunci è spiegato nella pagina <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Come Google utilizza le informazioni dei siti o delle app che utilizzano i nostri servizi</a>. Finché gli annunci non sono attivi, Cortex non usa nessun cookie pubblicitario.</p>
+
       <h2>Cosa resta nel tuo browser</h2>
       <p>Per funzionare senza account, Cortex salva alcune informazioni nella memoria del tuo browser (localStorage e sessionStorage):</p>
       <ul>
         <li>i progressi di studio di ogni corso (risposte date, flashcard da rivedere, risultati delle simulazioni);</li>
+        <li>il tuo profilo: l'avatar, l'exp (e quella persa se l'avatar di «Accudisci» muore), gli oggetti sbloccati, le missioni del giorno e i dati che scegli di scrivere sul tesserino, se li scrivi: nome, matricola, anno di corso, università, corso di laurea e specialità dei sogni;</li>
+        <li>il minigioco «Corsa in corsia»: il tuo record, i boss battuti, le corse fatte oggi, la laurea con il nome che scrivi sulla pergamena e la scelta di musica e suoni;</li>
+        <li>gli altri giochi della sala giochi («La torre della sessione», «Mitosi», «Sopravvivi alla laurea»): record, partita in corso, corsi scelti, finali e bilanci trovati;</li>
+        <li>«Accudisci il tuo avatar», nella pagina Profilo: le misure dell'avatar (sazietà, igiene, riposo, sapere, umore), gli oggetti in magazzino, quanta exp è già diventata oggetti, la stanza aperta per ultima, il momento della prima cura e, se l'avatar muore, la data del decesso;</li>
+        <li>le vite dei giochi: quante ne hai e quante ne hai usate oggi;</li>
+        <li>la versione di Cortex che usi (quella classica, solo studio, oppure quella con avatar e giochi), se e quando l'hai sbloccata e se hai già visto la pagina che la presenta;</li>
+        <li>quali tutorial dei giochi e quali novità hai già visto, per non mostrarteli ogni volta;</li>
         <li>le tue preferenze, per esempio il tema chiaro o scuro;</li>
         <li>dati temporanei per riprendere un esercizio dopo il ricaricamento della pagina.</li>
       </ul>
-      <p>Queste informazioni restano sul tuo dispositivo, non vengono mai inviate a noi o ad altri e servono solo a far funzionare il sito. Puoi cancellarle quando vuoi dalle impostazioni del browser (cancellando i dati del sito cortexmed.it): perderai però i progressi salvati.</p>
+      <p>Queste informazioni restano sul tuo dispositivo, non vengono mai inviate a noi o ad altri e servono solo a far funzionare il sito. Puoi cancellarle quando vuoi dalle impostazioni del browser (cancellando i dati del sito cortexmed.it): perderai però i progressi e il profilo salvati.</p>
 
       <h2>Cookie</h2>
-      <p>Oggi Cortex <strong>non usa cookie di profilazione né cookie pubblicitari</strong>. La memoria del browser descritta sopra è strettamente necessaria per offrirti il servizio che chiedi, quindi non richiede il tuo consenso.</p>
-      <p>In futuro il sito potrà mostrare annunci pubblicitari, che servono a coprire i costi. Prima di allora questa pagina verrà aggiornata e ti verrà chiesto il consenso, con un apposito avviso, per qualsiasi cookie non strettamente necessario.</p>
+      <p>La memoria del browser descritta sopra è strettamente necessaria per offrirti il servizio che chiedi, quindi non richiede il tuo consenso.</p>
+      <p>I cookie pubblicitari di Google e dei suoi partner, descritti in «Annunci pubblicitari», non sono necessari: si usano solo se dai il consenso, che puoi negare o ritirare quando vuoi senza perdere nulla del sito. Cortex non usa altri cookie di profilazione.</p>
 
       <h2>Perché trattiamo questi dati</h2>
       <p>I dati tecnici e le statistiche anonime servono a far funzionare il sito, a proteggerlo da abusi e a capire come migliorarlo. La base giuridica è il legittimo interesse del titolare (art. 6, par. 1, lett. f del GDPR) a offrire un servizio sicuro e funzionante.</p>
+      <p>Per i cookie pubblicitari e gli annunci personalizzati la base giuridica è il tuo consenso (art. 6, par. 1, lett. a del GDPR e art. 122 del Codice in materia di protezione dei dati personali), che puoi ritirare in qualsiasi momento.</p>
 
       <h2>Chi altro tratta i dati</h2>
       <p>GitHub, Google e Cloudflare trattano i dati descritti sopra per fornire i loro servizi. Sono società con sede negli Stati Uniti: il trasferimento dei dati avviene sulla base del quadro UE-USA per la protezione dei dati personali (EU-U.S. Data Privacy Framework), a cui aderiscono, e delle loro clausole contrattuali. Le loro informative sono disponibili sui rispettivi siti.</p>
+      <p>Quando gli annunci sono attivi, i dati per la pubblicità sono trattati da Google e dai partner pubblicitari elencati nel messaggio di consenso, ciascuno secondo la propria informativa.</p>
       <p>Non vendiamo né cediamo dati a nessuno.</p>
 
       <h2>Per quanto tempo</h2>
-      <p>I registri tecnici sono conservati dai fornitori per il tempo previsto dalle loro politiche. Le statistiche sono solo aggregate. I dati nel tuo browser restano finché non li cancelli tu.</p>
+      <p>I registri tecnici sono conservati dai fornitori per il tempo previsto dalle loro politiche. Le statistiche sono solo aggregate. I dati nel tuo browser restano finché non li cancelli tu. La durata dei cookie pubblicitari è indicata da Google e dai partner nel messaggio di consenso.</p>
 
       <h2>I tuoi diritti</h2>
       <p>Hai diritto di chiedere l'accesso ai tuoi dati, la loro rettifica o cancellazione, la limitazione del trattamento e di opporti al trattamento (artt. 15–22 del GDPR). Per esercitarli scrivi all'indirizzo indicato sopra.</p>
       <p>Se ritieni che il trattamento violi la normativa, puoi presentare un reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" rel="noopener">www.garanteprivacy.it</a>).</p>
 
       <h2>Modifiche</h2>
-      <p>Questa informativa può cambiare, per esempio quando verranno introdotti gli annunci pubblicitari. La data dell'ultimo aggiornamento è indicata in cima alla pagina.</p>
+      <p>Questa informativa può cambiare, per esempio se cambiano i servizi usati dal sito. La data dell'ultimo aggiornamento è indicata in cima alla pagina.</p>
     </div>
   </section>
 </main>
@@ -146,7 +169,7 @@
     <div class="piede-note">
       <p>Non sostituisce libri di testo, lezioni e indicazioni dei docenti.</p>
       <p>I progressi restano salvati nel browser che usi, senza bisogno di un account. <a class="piede-sposta" href="progressi.html">Spostali su un altro dispositivo</a>.</p>
-      <p class="piede-legale"><a href="semestre-filtro.html">Semestre Filtro</a><a href="chi-siamo.html">Chi siamo</a><a href="sostieni.html">Sostieni</a><a href="privacy.html" aria-current="page">Privacy e cookie</a><a href="contatti.html">Contatti</a></p>
+      <p class="piede-legale"><a href="semestre-filtro.html">Semestre Filtro</a><a href="chi-siamo.html">Chi siamo</a><a href="sostieni.html">Sostieni</a><a href="privacy.html" aria-current="page">Privacy e cookie</a><a href="contatti.html">Contatti</a><!--cortex:argomenti--><a href="argomenti/index.html">Indice degli argomenti</a><!--/cortex:argomenti--></p>
     </div>
   </div>
   <p class="piede-scritta" aria-hidden="true">Cortex</p>
@@ -155,5 +178,6 @@
 <!--cortex:statistiche--><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script><!--/cortex:statistiche-->
 <script src="catalogo.js?v=93a8995c"></script>
 <script src="assets/pagina.js?v=de81010f"></script>
+<!--cortex:profilo--><script defer src="assets/avatar.js?v=5482dbe0"></script><script defer src="assets/profilo.js?v=22a8a3f2"></script><!--/cortex:profilo-->
 </body>
 </html>

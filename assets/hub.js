@@ -371,7 +371,7 @@ function disegnaRiprendi(){
     : 'Studio iniziato';
   elRiprendi.innerHTML = `<a class="riprendi-card" href="${esc(c.href)}" style="--c:${esc(c.colore)}">
     <span class="rip-anello">${anello(p,72)}<span class="rip-pct">${p.pctVisti}%</span></span>
-    <span class="rip-testo"><span class="rip-occhiello">Riprendi da dove eri rimasto</span><span class="rip-titolo">${esc(c.titolo)}</span><span class="rip-det">${dettaglio}${p.ultimo?' · ultimo studio '+quando(p.ultimo):''}</span></span>
+    <span class="rip-testo"><span class="rip-occhiello">Riprendi lo studio</span><span class="rip-titolo">${esc(c.titolo)}</span><span class="rip-det">${dettaglio}${p.ultimo?' · ultimo studio '+quando(p.ultimo):''}</span></span>
     <span class="btn-grad">Continua ${FRECCIA}</span></a>
     <p class="rip-nota">Studi anche su un altro dispositivo? <a href="progressi.html">Sposta i progressi</a></p>`;
   elRiprendi.hidden = false;

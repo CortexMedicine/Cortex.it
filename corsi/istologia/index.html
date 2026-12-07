@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}[data-claude]{display:none!important}
+<!doctype html><html lang="it"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}[data-claude]{display:none!important}
 </style><meta name="description" content="Cellula, epiteli, connettivi, osso, sangue, muscolo e tessuto nervoso, con gametogenesi e sviluppo embrionale.">
 <link rel="icon" href="../../assets/cortex-32.png" type="image/png">
 <link rel="apple-touch-icon" href="../../assets/cortex-180.png">
@@ -30,9 +30,10 @@
 @media (max-width:640px){.rm-dove .rm-lungo{display:none}}
 @media (prefers-reduced-motion:reduce){.rm-back,.rm-back svg{transition:none}}
 </style>
+<title>Istologia · Cortex</title><!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
 </head><body>
 <nav class="rm-nav" aria-label="Cortex"><div class="rm-nav-in"><a class="rm-back" href="../../index.html#anno-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutti i corsi</a><a class="rm-prog" href="../../materie/istologia.html">Programma</a><span class="rm-dove">I anno<span class="rm-lungo"> · 2° semestre</span></span></div></nav>
-<title>Istologia · Cortex</title>
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,6 +185,11 @@ main{padding-block:28px 72px}
 .rv-btn .n{min-width:2.1em;text-align:center;border-radius:999px;padding:.12em .5em;background:var(--prim);color:var(--btn-ink);font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:.8rem}
 .rv-btn:disabled .n{background:var(--vetro-2);color:var(--muted)}
 .rv-stat{margin-left:auto;color:var(--muted);font-size:.88rem}
+#rv-oggi{background:var(--fluo);background-size:180% 100%;border-color:transparent;color:var(--btn-ink)}
+#rv-oggi:hover:not(:disabled){background-position:100% 0}
+#rv-oggi .n{background:rgba(4,6,12,.2);color:var(--btn-ink)}
+#rv-oggi:disabled{background:var(--vetro);border-color:var(--bordo-2);color:inherit}
+#rv-oggi:disabled .n{background:var(--vetro-2);color:var(--muted)}
 .rv-stat strong{color:var(--ink);font-family:var(--f-display);font-variant-numeric:tabular-nums}
 
 /* ---------- studio: elenco a sinistra, esercizi a destra ---------- */
@@ -204,6 +210,10 @@ main{padding-block:28px 72px}
 .part-code{color:var(--pink)}
 .part-title{font-family:var(--f-display);font-size:1.35rem;font-weight:700;line-height:1.2;letter-spacing:-.02em}
 .part-stat{color:var(--muted);white-space:nowrap;text-align:right}
+/* sugli schermi stretti l'elenco dei capitoli non allarga la pagina: le colonne si restringono, i titoli lunghi vanno a capo e la padronanza scende sotto il titolo */
+.tray>*,.part>*{min-width:0}
+.part-title{overflow-wrap:anywhere}
+@media (max-width:380px){.part-head{flex-wrap:wrap;row-gap:2px}.part-stat{order:3;flex-basis:100%;padding-left:30px;text-align:left}}
 .cb{width:18px;height:18px;accent-color:var(--prim);flex:none;margin:0;cursor:pointer}
 .slides{display:grid;gap:10px}
 .slide{display:grid;grid-template-columns:68px minmax(0,1fr);min-height:76px;border:1px solid var(--bordo);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),var(--card);overflow:hidden;box-shadow:var(--ombra);transition:border-color .25s,box-shadow .25s,transform .4s var(--molla)}
@@ -4852,7 +4862,7 @@ function loadLocal(){try{const raw=localStorage.getItem(LS);if(!raw)return false
  if(o.prog&&typeof o.prog==='object')for(const k in o.prog){if(validKey(k)&&o.prog[k]&&typeof o.prog[k]==='object')PROG[k]=o.prog[k];}
  if(o.meta&&Array.isArray(o.meta.exams))META.exams=o.meta.exams.filter(e=>e&&e.id);
  if(Array.isArray(o.sel))SEL=new Set(o.sel.filter(k=>SECBY.has(k)));
- if(Array.isArray(o.exp))EXP=new Set(o.exp.filter(k=>CHBY.has(k)));
+ /* all'apertura i capitoli sono tutti chiusi (quelli aperti l'ultima volta non si riaprono): i paragrafi compaiono toccando il capitolo */
  if(o.opts&&typeof o.opts==='object')for(const k in OPTS){if(k in o.opts&&typeof o.opts[k]===typeof OPTS[k])OPTS[k]=o.opts[k];}
  if(o.drafts&&typeof o.drafts==='object')DRAFTS=o.drafts;
  return !!o.sel;}catch(e){return false;}}
@@ -5033,7 +5043,9 @@ function updateMbar(){const bar=$('#mbar');const show=CUR==='studio'&&!SESS&&SEL
 function renderReview(){const host=$('#review');
  const wrong=ITEMS.filter(it=>(it.k==='m'||it.k==='v')&&lastWrong(it));const due=ITEMS.filter(it=>it.k==='f'&&isDue(it));const seen=ITEMS.filter(it=>PROG[it.id]).length;
  const btn=(id,label,n,fn)=>h('button',{class:'rv-btn',type:'button',id,disabled:!n||null,onclick:fn},label,h('span',{class:'n',text:n}));
+ const piano=todayPlan();
  put(host,h('div',{class:'rv'},h('span',{class:'mono eyebrow',text:'Ripasso di oggi'}),
+  btn('rv-oggi','Comincia il ripasso',piano.length,()=>startMix(piano,'Ripasso di oggi')),
   btn('rv-err','Errori da rivedere',wrong.length,()=>startQuiz(wrong,'Errori da rivedere')),
   btn('rv-due','Flashcard in scadenza',due.length,()=>startFlash(due,'Flashcard in scadenza')),
   h('span',{class:'rv-stat'},h('strong',{text:seen}),' elementi visti su '+ITEMS.length)));}
@@ -5066,7 +5078,9 @@ function sessTop(label,frac,counter,extra){return h('div',{class:'sess-top'},
  h('button',{class:'btn sm ghost',type:'button',id:'sx-end',onclick:endEarly,text:'Termina'}),
  h('div',{class:'sess-meta'},h('span',{class:'mono',text:label}),h('div',{class:'progress'},h('i',{style:'width:'+Math.round(Math.max(0,Math.min(1,frac))*100)+'%'}))),
  counter?h('span',{class:'mono counter',text:counter}):null,extra||null);}
-function endEarly(){const s=SESS;if(!s)return;
+/* un esercizio finito: lo si dice alla pagina (profilo.js conta quelli completati fino in fondo; una volta sola per sessione) */
+function esercizioFatto(tipo,fatte,tot){const s=SESS;if(!s||s.contato)return;s.contato=1;try{window.dispatchEvent(new CustomEvent('cortex:esercizio',{detail:{tipo,fatte,tot,completo:tot>0&&fatte>=tot}}));}catch(e){}}
+function endEarly(){const s=SESS;if(!s)return;if(s.type==='mix'){if(s.list.some(e=>e.ans!=null||e.rate!=null))renderMixEnd();else exitSession();return;}
  if(s.type==='quiz'){if(s.list.some(e=>e.ans!=null))renderQuizEnd();else exitSession();}
  else if(s.type==='flash'){if(s.list.some(e=>e.rate!=null))renderFlashEnd();else exitSession();}
  else if(s.type==='open'){commitOpen();if(s.list.some(e=>e.done))renderOpenEnd();else exitSession();}
@@ -5090,20 +5104,20 @@ function renderQuiz(){const s=SESS,e=s.list[s.i],it=e.it,n=s.list.length;const b
   h('article',{class:'qcard'},h('p',{class:'mono eyebrow',text:crumbs(it)}),it.k==='v'?h('p',{class:'mono kind',text:'Vero o falso?'}):null,q,opts,ex,
    h('div',{class:'actions'},next,h('span',{class:'hint mono',text:it.k==='m'?'Tasti 1–'+texts.length+' per rispondere · Invio per proseguire':'Tasti V o F per rispondere · Invio per proseguire'}))));
  s.ui={opts,ex,next};scrollTop();focusEl(q);}
-function answerQuiz(pos){const s=SESS;if(!s||s.type!=='quiz')return;const e=s.list[s.i];if(e.ans!=null)return;const it=e.it;
+function answerQuiz(pos){const s=SESS;if(!s||(s.type!=='quiz'&&s.type!=='mix'))return;const e=s.list[s.i];if(e.ans!=null)return;const it=e.it;
  const val=e.perm[pos];e.ans=val;e.ok=it.k==='m'?val===0:val===it.a;if(e.ok)s.ok++;else s.ko++;recordMV(it,e.ok);
  const correctPos=it.k==='m'?e.perm.indexOf(0):e.perm.indexOf(it.a);markOptions(s.ui.opts,correctPos,pos);
  put(s.ui.ex,h('p',{class:'mono verdict '+(e.ok?'ok':'ko'),text:e.ok?'Risposta esatta':'Risposta errata'}),h('p',{class:'pre',text:it.e}));
  s.ui.ex.hidden=false;s.ui.next.hidden=false;focusEl(s.ui.next);
  const cnt=document.querySelectorAll('#sess .sess-top .counter');if(cnt[1])cnt[1].textContent='✓ '+s.ok+'  ✗ '+s.ko;}
-function nextQuiz(){const s=SESS;if(s.i+1<s.list.length){s.i++;renderQuiz();}else renderQuizEnd();}
+function nextQuiz(){const s=SESS;if(s.type==='mix')return nextMix();if(s.i+1<s.list.length){s.i++;renderQuiz();}else renderQuizEnd();}
 function bySection(list,okOf){const m=new Map();list.forEach(e=>{const sct=e.it.sec;const o=m.get(sct)||{s:sct,n:0,ok:0};o.n++;if(okOf(e))o.ok++;m.set(sct,o);});return [...m.values()];}
 function brkList(rows,labelOf){return h('ul',{class:'brk'},rows.map(r=>h('li',{},h('span',{text:labelOf(r)}),h('span',{class:'bar'},h('i',{style:'width:'+Math.round(r.ok/r.n*100)+'%'})),h('span',{class:'num mono',text:r.ok+'/'+r.n}))));}
 function revItem(it,state,lines){const dot=h('span',{class:'dot'+(state==='ok'?'':state==='ko'?' ko':' na')});
  return h('details',{class:'rev'},h('summary',{},dot,h('span',{text:it.q})),h('div',{class:'rev-b'},lines));}
 function correctText(it){return it.k==='m'?it.o[0]:(it.a?'Vero':'Falso');}
 function answerText(it,val){return it.k==='m'?it.o[val]:(val?'Vero':'Falso');}
-function renderQuizEnd(){const s=SESS;const done=s.list.filter(e=>e.ans!=null);const ok=done.filter(e=>e.ok).length;const wrong=done.filter(e=>!e.ok);
+function renderQuizEnd(){const s=SESS;const done=s.list.filter(e=>e.ans!=null);esercizioFatto('quiz',done.length,s.list.length);const ok=done.filter(e=>e.ok).length;const wrong=done.filter(e=>!e.ok);
  const box=$('#sess');
  const rows=bySection(done,e=>e.ok);
  put(box,sessTop(s.label,1,done.length+' / '+s.list.length),
@@ -5132,17 +5146,47 @@ function renderFlash(){const s=SESS,e=s.list[s.i],it=e.it,n=s.list.length;const 
  fill();
  put(box,sessTop(s.label,s.i/n,(s.i+1)+' / '+n),card);scrollTop();focusEl(q);}
 function nextLabel(b){const nb=Math.min(5,Math.max(b,1)+1);const d=BOX_DAYS[nb];return d===1?'domani':'tra '+d+' giorni';}
-function rateFlash(v){const s=SESS;if(!s||s.type!=='flash')return;const e=s.list[s.i];if(!e.shown)return;const it=e.it;const r=PROG[it.id]||{};let b=r.b||0,d;const td=today();
+function rateFlash(v){const s=SESS;if(!s||(s.type!=='flash'&&s.type!=='mix'))return;const e=s.list[s.i];if(!e.shown)return;const it=e.it;const r=PROG[it.id]||{};let b=r.b||0,d;const td=today();
  if(v===0){b=1;d=td;}else if(v===1){b=Math.max(1,b);d=td+1;}else{b=Math.min(5,Math.max(b,1)+1);d=td+BOX_DAYS[b];}
- recSet(it.id,{b,d});e.rate=v;
+ recSet(it.id,{b,d});e.rate=v;if(s.type==='mix')return nextMix();
  if(s.i+1<s.list.length){s.i++;renderFlash();}else renderFlashEnd();}
-function renderFlashEnd(){const s=SESS;const rated=s.list.filter(e=>e.rate!=null);const c=[0,0,0];rated.forEach(e=>c[e.rate]++);
+function renderFlashEnd(){const s=SESS;const rated=s.list.filter(e=>e.rate!=null);esercizioFatto('flash',rated.length,s.list.length);const c=[0,0,0];rated.forEach(e=>c[e.rate]++);
  const hard=[...new Set(rated.filter(e=>e.rate===0).map(e=>e.it))];const box=$('#sess');
  put(box,sessTop(s.label,1,rated.length+' carte'),
   h('article',{class:'qcard'},h('p',{class:'mono eyebrow',text:'Sessione conclusa'}),
    h('div',{class:'result-head'},h('p',{class:'big',text:c[2],tabindex:'-1',id:'res-big'},h('small',{text:' sapute'})),h('p',{class:'muted',text:c[1]+' incerte · '+c[0]+' non sapute'})),
    hard.length?h('div',{class:'review-list'},h('h3',{text:'Carte difficili',style:'font-size:1.1rem'}),hard.map(it=>revItem(it,'ko',[h('p',{class:'pre',text:it.b}),h('p',{class:'mono eyebrow',text:crumbs(it)})]))):null,
    h('div',{class:'actions'},hard.length?h('button',{class:'btn primary',type:'button',onclick:()=>startFlash(hard,'Carte difficili · '+s.label),text:'Ripassa le difficili ('+hard.length+')'}):null,
+    h('button',{class:'btn ghost',type:'button',onclick:exitSession,text:'Torna alla selezione'}))));
+ scrollTop();focusEl($('#res-big'));}
+
+/* ---------- ripasso di oggi: flashcard in scadenza, errori da rivedere e qualche domanda nuova dei capitoli gia' aperti, alternati ---------- */
+const RIPASSO={flash:6,errori:6,nuove:4,tot:14};
+function todayPlan(){
+ const due=ITEMS.filter(it=>it.k==='f'&&isDue(it)).sort((a,b)=>PROG[a.id].d-PROG[b.id].d).slice(0,RIPASSO.flash);
+ const wrong=ITEMS.filter(it=>(it.k==='m'||it.k==='v')&&lastWrong(it)).sort((a,b)=>(PROG[a.id].t||0)-(PROG[b.id].t||0)).slice(0,RIPASSO.errori);
+ const aperti=new Set();ITEMS.forEach(it=>{if(PROG[it.id])aperti.add(it.ch);});
+ const nuove=shuffle(ITEMS.filter(it=>(it.k==='m'||it.k==='v'||it.k==='f')&&!PROG[it.id]&&aperti.has(it.ch))).slice(0,Math.max(RIPASSO.nuove,RIPASSO.tot-due.length-wrong.length));
+ const out=[],code=[due,wrong,nuove];
+ while(out.length<RIPASSO.tot&&code.some(q=>q.length))code.forEach(q=>{if(q.length&&out.length<RIPASSO.tot)out.push(q.shift());});
+ return out;}
+function startMix(items,label){if(!items.length)return;SESS={type:'mix',label,i:0,ok:0,ko:0,list:items.map(it=>it.k==='f'?{it,shown:false,rate:null,again:false}:{it,perm:it.k==='m'?shuffle(it.o.map((_,i)=>i)):[1,0],ans:null,ok:null})};showSession();renderMix();}
+function renderMix(){const e=SESS.list[SESS.i];if(e.it.k==='f')renderFlash();else renderQuiz();}
+function nextMix(){const s=SESS;if(s.i+1<s.list.length){s.i++;renderMix();}else renderMixEnd();}
+function renderMixEnd(){const s=SESS;
+ const q=s.list.filter(e=>e.it.k!=='f'&&e.ans!=null),f=s.list.filter(e=>e.it.k==='f'&&e.rate!=null);
+ const ok=q.filter(e=>e.ok).length,wrong=q.filter(e=>!e.ok),c=[0,0,0];f.forEach(e=>c[e.rate]++);
+ const hard=f.filter(e=>e.rate===0).map(e=>e.it),fatte=q.length+f.length,resto=todayPlan().length;esercizioFatto('ripasso',fatte,s.list.length);
+ const righe=[q.length?pl(ok,'domanda giusta','domande giuste')+' su '+q.length:'',f.length?pl(c[2],'flashcard saputa','flashcard sapute')+' su '+f.length:''].filter(Boolean);
+ const box=$('#sess');
+ put(box,sessTop(s.label,1,fatte+' / '+s.list.length),
+  h('article',{class:'qcard'},h('p',{class:'mono eyebrow',text:'Ripasso concluso'}),
+   h('div',{class:'result-head'},h('p',{class:'big',text:ok+c[2],tabindex:'-1',id:'res-big'},h('small',{text:' / '+fatte})),h('p',{class:'muted',text:righe.join(' · ')+(fatte<s.list.length?' · '+(s.list.length-fatte)+' non svolte':'')})),
+   wrong.length||hard.length?h('div',{class:'review-list'},h('h3',{text:'Da rivedere',style:'font-size:1.1rem'}),
+    wrong.map(e=>revItem(e.it,'ko',[h('p',{class:'ans-line ko',text:'Tua risposta: '+answerText(e.it,e.ans)}),h('p',{class:'ans-line ok',text:'Risposta giusta: '+correctText(e.it)}),h('p',{class:'pre',text:e.it.e}),h('p',{class:'mono eyebrow',text:crumbs(e.it)})])),
+    hard.map(it=>revItem(it,'ko',[h('p',{class:'pre',text:it.b}),h('p',{class:'mono eyebrow',text:crumbs(it)})]))):null,
+   (()=>{const t=wrong.length||hard.length?'Le domande sbagliate e le flashcard non sapute tornano nei prossimi ripassi.':fatte<s.list.length?'Le voci non svolte restano per il prossimo ripasso.':!resto?'Per oggi il ripasso di questo corso è fatto.':'';return t?h('p',{class:'muted',text:t}):null;})(),
+   h('div',{class:'actions'},resto?h('button',{class:'btn primary',type:'button',onclick:()=>startMix(todayPlan(),s.label),text:'Ripassa ancora ('+resto+')'}):null,
     h('button',{class:'btn ghost',type:'button',onclick:exitSession,text:'Torna alla selezione'}))));
  scrollTop();focusEl($('#res-big'));}
 
@@ -5169,7 +5213,7 @@ function renderOpen(){const s=SESS,e=s.list[s.i],it=e.it,n=s.list.length;const b
    h('p',{class:'tip',text:'Parti dalla descrizione morfologica, passa all’origine embrionale e chiudi con la funzione e i correlati clinici.'}),
    ta,h('div',{class:'actions'},showBtn,aiBtn),ai,kpBox,h('div',{class:'actions'},nextBtn)));
  scrollTop();focusEl(q);}
-function renderOpenEnd(){const s=SESS;const done=s.list.filter(e=>e.done);if(!done.length){exitSession();return;}const box=$('#sess');
+function renderOpenEnd(){const s=SESS;const done=s.list.filter(e=>e.done);if(!done.length){exitSession();return;}esercizioFatto('open',done.length,s.list.length);const box=$('#sess');
  const avg=done.length?done.reduce((a,e)=>a+e.checked.size/e.it.kp.length,0)/done.length:0;
  put(box,sessTop(s.label,1,done.length+' / '+s.list.length),
   h('article',{class:'qcard'},h('p',{class:'mono eyebrow',text:'Interrogazione conclusa'}),
@@ -5246,7 +5290,7 @@ function renderCase(){const s=SESS,c=s.c,n=s.steps.length;const box=$('#sess');
 function answerCase(pos){const s=SESS;if(!s||s.type!=='case'||s.i<0)return;const e=s.steps[s.i];if(e.ans!=null)return;e.ans=e.perm[pos];e.ok=e.ans===0;if(e.ok)s.ok++;
  markOptions(s.ui.opts,e.perm.indexOf(0),pos);
  put(s.ui.ex,h('p',{class:'mono verdict '+(e.ok?'ok':'ko'),text:e.ok?'Risposta esatta':'Risposta errata'}),h('p',{class:'pre',text:e.st.e}));s.ui.ex.hidden=false;s.ui.next.hidden=false;focusEl(s.ui.next);}
-function renderCaseEnd(){const s=SESS,c=s.c,n=s.steps.length;const prev=PROG[c.id]||{};recSet(c.id,{best:Math.max(prev.best||0,s.ok),n,last:s.ok});
+function renderCaseEnd(){const s=SESS,c=s.c,n=s.steps.length;esercizioFatto('case',n,n);const prev=PROG[c.id]||{};recSet(c.id,{best:Math.max(prev.best||0,s.ok),n,last:s.ok});
  const box=$('#sess');
  put(box,sessTop('Caso clinico · '+c.t,1,n+' / '+n),
   h('article',{class:'qcard'},h('p',{class:'mono eyebrow',text:'Caso concluso'}),h('h2',{class:'case-t',text:c.t}),
@@ -5280,7 +5324,7 @@ function renderCmp(){const s=SESS,x=s.x,e=s.list[s.i],n=s.list.length;const box=
 function answerCmp(i){const s=SESS;if(!s||s.type!=='cmp')return;const e=s.list[s.i];if(e.ans!=null)return;e.ans=i;const ok=i===e.cat;if(ok)s.ok++;
  [...s.ui.cats.children].forEach((b,j)=>{b.disabled=true;if(j===e.cat)b.classList.add('is-ok');else if(j===i)b.classList.add('is-ko');});
  put(s.ui.ex,h('p',{class:'mono verdict '+(ok?'ok':'ko'),text:ok?'Categoria esatta':'Categoria errata'}),h('p',{text:'Categoria: '+s.x.cats[e.cat]}));s.ui.ex.hidden=false;s.ui.next.hidden=false;focusEl(s.ui.next);}
-function renderCmpEnd(){const s=SESS,x=s.x,n=s.list.length;const prev=PROG[x.id]||{};recSet(x.id,{best:Math.max(prev.best||0,s.ok),n,last:s.ok});const box=$('#sess');
+function renderCmpEnd(){const s=SESS,x=s.x,n=s.list.length;esercizioFatto('cmp',n,n);const prev=PROG[x.id]||{};recSet(x.id,{best:Math.max(prev.best||0,s.ok),n,last:s.ok});const box=$('#sess');
  const cols=x.cats.map((c,ci)=>h('div',{class:'cmp-col'},h('h3',{text:c}),h('ul',{},x.items.filter(it=>it[1]===ci).map(it=>{const e=s.list.find(z=>z.t===it[0]);const wrong=e&&e.ans!==ci;
   return h('li',{class:wrong?'wrong':null},it[0],wrong?h('small',{text:'Avevi scelto: '+x.cats[e.ans]}):null);}))));
  put(box,sessTop('Confronto · '+x.t,1,n+' / '+n),
@@ -5349,7 +5393,7 @@ function submitExam(){const s=SESS;if(!s||s.type!=='exam'||s.done)return;s.done=
  let ok=0;s.list.forEach(e=>{const it=e.it;e.ok=e.ans!=null&&(it.k==='m'?e.ans===0:e.ans===it.a);if(e.ok)ok++;if(e.ans!=null)recordMV(it,e.ok);});
  const n=s.list.length;const voto=Math.round(ok/n*30);s.ok=ok;s.voto=voto;
  META.exams.push({id:Date.now(),n,ok,voto,scope:s.scope});if(META.exams.length>60)META.exams=META.exams.slice(-60);markDirty('meta');
- s.filter='ko';renderExamResult();}
+ s.filter='ko';esercizioFatto('exam',s.list.filter(e=>e.ans!=null).length,n);renderExamResult();}
 function renderExamResult(){const s=SESS,n=s.list.length;const box=$('#sess');const pass=s.voto>=18;
  const byCh=new Map();s.list.forEach(e=>{const o=byCh.get(e.it.ch)||{c:e.it.ch,n:0,ok:0};o.n++;if(e.ok)o.ok++;byCh.set(e.it.ch,o);});
  const rows=[...byCh.values()].sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n);
@@ -5393,11 +5437,11 @@ document.addEventListener('keydown',ev=>{const s=SESS;if(!s||$('#v-sessione').hi
  if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'||t.tagName==='SELECT'))return;if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
  const k=ev.key;const isNext=k==='Enter'||k==='ArrowRight';
  const digit=/^[1-9]$/.test(k)?(+k-1):-1;const letter=/^[a-hA-H]$/.test(k)?'abcdefgh'.indexOf(k.toLowerCase()):-1;
- if(s.type==='quiz'){const e=s.list[s.i];if(!e)return;
+ if(s.type==='quiz'||(s.type==='mix'&&s.list[s.i]&&s.list[s.i].it.k!=='f')){const e=s.list[s.i];if(!e)return;
   if(e.ans==null){let pos=-1;if(e.it.k==='v'){if(k==='v'||k==='V'||k==='1')pos=0;else if(k==='f'||k==='F'||k==='2')pos=1;}else{pos=digit>=0?digit:letter;}
    if(pos>=0&&pos<e.perm.length){ev.preventDefault();answerQuiz(pos);}}
   else if(isNext&&!(k==='Enter'&&t===s.ui.next)){ev.preventDefault();nextQuiz();}}
- else if(s.type==='flash'){const e=s.list[s.i];if(!e)return;
+ else if(s.type==='flash'||s.type==='mix'){const e=s.list[s.i];if(!e)return;
   if(!e.shown&&(k===' '||k==='Enter')&&!(t&&t.id==='f-show')){ev.preventDefault();const b=$('#f-show');if(b)b.click();}
   else if(e.shown&&digit>=0&&digit<3){ev.preventDefault();rateFlash(digit);}}
  else if(s.type==='case'&&s.i>=0){const e=s.steps[s.i];if(e.ans==null){const pos=digit>=0?digit:letter;if(pos>=0&&pos<e.perm.length){ev.preventDefault();answerCase(pos);}}else if(isNext&&!(k==='Enter'&&t===s.ui.next)){ev.preventDefault();s.ui.next.click();}}
@@ -5411,7 +5455,7 @@ document.addEventListener('keydown',ev=>{const s=SESS;if(!s||$('#v-sessione').hi
 
 /* ---------- boot ---------- */
 const hadSel=loadLocal();
-if(!hadSel&&CHS.length){SEL=new Set(CHS[0].sec.map(s=>s.key));EXP.add(CHS[0].id);}
+if(!hadSel&&CHS.length){SEL=new Set(CHS[0].sec.map(s=>s.key));}
 buildTree();
 $('#tray-q').addEventListener('input',ev=>applyFilter(ev.target.value));
 $('#sel-all').addEventListener('click',()=>toggleSecs(SECS,true));
@@ -5813,4 +5857,5 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('samp
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script>
+<!--cortex:profilo--><script defer src="../../assets/avatar.js?v=5482dbe0"></script><script defer src="../../assets/profilo.js?v=22a8a3f2"></script><!--/cortex:profilo-->
 </body></html>

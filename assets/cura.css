@@ -1,0 +1,199 @@
+/* Cortex: «Accudisci il tuo avatar» (pagina Profilo). In alto titolo e bonus; la stanza in pixel con l'avatar; cinque bottoni,
+   uno per bisogno, che fanno anche da stanze; sotto, quello che si puo' fare nella stanza scelta. Le regole stanno in «Come funziona». */
+.cu{position:relative;display:grid;gap:12px;padding:20px;border-radius:30px;border:1px solid var(--bordo-2);background:radial-gradient(620px 300px at 100% 0%,rgba(61,245,166,.07),transparent 70%),linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 60%),rgba(11,16,30,.72)}
+.cu-testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
+.cu-titolo{min-width:0;flex:1 1 240px}
+.cu-titolo h2{font-family:var(--f-display);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.6rem);line-height:1.1;letter-spacing:-.03em}
+.cu-titolo p{margin:5px 0 0;color:var(--ink-2);font-size:.95rem;line-height:1.45}
+
+/* ---- il bonus: quanto vale l'exp adesso ---- */
+.cu-bonus{--c:#5B8CFF;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 12px;flex:0 1 270px;min-width:230px;padding:10px 14px;border-radius:18px;border:1px solid color-mix(in oklab,var(--c) 40%,transparent);background:color-mix(in oklab,var(--c) 9%,rgba(5,7,13,.6))}
+.cu-bonus-x{grid-row:1/3;font:600 1.3rem/1 var(--f-mono);color:var(--c);white-space:nowrap}
+.cu-bonus-barra{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.cu-bonus-barra i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .8s var(--morbido),background-color .4s}
+.cu-bonus-t{display:grid;font-size:.76rem;line-height:1.3;color:var(--ink-2)}
+.cu-bonus-t>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-bonus-t>span:first-child{color:var(--ink)}
+.cu-bonus.attesa .cu-bonus-barra{opacity:.4}
+.cu-bonus.lampo{animation:cu-lampo-bonus 1.2s ease-out}
+@keyframes cu-lampo-bonus{0%{box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---- la scena: la stanza e' una tela in pixel art (cura.js, STANZE_PX) dietro l'avatar; qui solo il colore di riserva del muro ---- */
+.cu-scena{position:relative;height:clamp(236px,24vw,288px);border-radius:22px;overflow:hidden;border:1px solid var(--bordo);background:var(--muro,#0F1424);isolation:isolate}
+.cu-fondo{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.cu-scena:not(.con-fondo) .cu-fondo{display:none}
+.cu-scena.bersaglio{outline:2px dashed rgba(255,255,255,.28);outline-offset:-8px}
+.cu-scena.sopra{outline-color:var(--fitc)}
+.cu-scena[data-stanza="mensa"]{--muro:#33251D}
+.cu-scena[data-stanza="spogliatoio"]{--muro:#22505B}
+.cu-scena[data-stanza="guardia"]{--muro:#2A2448}
+.cu-scena[data-stanza="relax"]{--muro:#3A2440}
+.cu-scena[data-stanza="biblioteca"]{--muro:#1A2A36}
+
+/* ---- l'avatar, i segni sopra (sporco, sonno) e il buio della guardia ---- */
+.cu-paziente,.cu-segni{position:absolute;left:50%;bottom:-2px;width:min(214px,58%);aspect-ratio:1;transform:translateX(-50%)}
+.cu-paziente{z-index:1;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cu-paziente:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.cu-figura{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:cu-respiro 3.8s ease-in-out infinite}
+.cu-figura .cxa{display:block;width:100%;height:100%}
+.cu-paziente:active .cu-figura{transform:scale(.97)}
+.cu-scena.dorme .cu-figura{animation-duration:6.5s}
+.cu-buio{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(46% 52% at 88% 24%,rgba(70,84,190,.26),transparent 62%),rgba(3,4,14,.78);opacity:0;transition:opacity .7s}
+.cu-scena.buio .cu-buio{opacity:1}
+.cu-segni{z-index:3;pointer-events:none}
+/* le animazioni degli oggetti: pezzi in pixel art sopra l'avatar, nel suo stesso riquadro (45-animazioni.js) */
+.cu-anim{position:absolute;left:50%;bottom:-2px;width:min(214px,58%);aspect-ratio:1;transform:translateX(-50%);z-index:3;pointer-events:none}
+.cu-pezzo{position:absolute;display:block}
+.cu-pezzo svg{display:block;width:100%;height:100%}
+.cu-getto{position:absolute;display:block;transform-origin:50% 0;opacity:.88;background:repeating-linear-gradient(to bottom,#E6F8FF 0 3px,#8FD8FF 3px 7px,transparent 7px 12px,#BFEBFF 12px 15px,transparent 15px 24px);background-size:100% 24px}
+.cu-sporco{position:absolute;background:#6E4B2A;box-shadow:2px 2px 0 #3E2914;opacity:.92}
+.cu-puzza{position:absolute;left:14%;top:12%;width:72%;height:34%}
+.cu-puzza i{position:absolute;bottom:0;width:12px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 34'%3E%3Cpath d='M6 34c-5-4 5-8 0-12s5-8 0-12 3-6 0-10' fill='none' stroke='%239BD35A' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat;animation:cu-puzza 2.6s ease-in-out infinite;opacity:0}
+.cu-puzza i:nth-child(1){left:0}.cu-puzza i:nth-child(2){left:46%;animation-delay:.8s}.cu-puzza i:nth-child(3){right:0;animation-delay:1.6s}
+.cu-scena.buio .cu-sporco,.cu-scena.buio .cu-puzza{opacity:.3}
+.cu-zzz{position:absolute;right:2%;top:8%;width:60px;height:70px}
+.cu-zzz i{position:absolute;left:0;bottom:0;font:700 1.25rem var(--f-mono);font-style:normal;color:#D2B6FF;text-shadow:0 0 12px rgba(176,107,255,.8);opacity:0;animation:cu-zzz 3s ease-in infinite}
+.cu-zzz i:nth-child(2){animation-delay:1s;font-size:1rem}
+.cu-zzz i:nth-child(3){animation-delay:2s;font-size:.8rem}
+
+/* ---- il fumetto e quello che vola ---- */
+.cu-fumetto{position:absolute;z-index:4;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:min(88%,360px);margin:0;padding:8px 13px;border-radius:8px;border:2px solid #0D1120;background:#F2F5FF;color:#0B1020;font:600 .88rem/1.38 var(--f-testo);text-align:center;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.cu-fumetto::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;margin-left:-6px;background:#F2F5FF;border-right:2px solid #0D1120;border-bottom:2px solid #0D1120;transform:rotate(45deg)}
+.cu-fumetto.nuovo{animation:cu-fumetto .3s var(--molla)}
+.cu-volo{position:absolute;inset:0;z-index:5;pointer-events:none}
+.cu-piu{position:absolute;left:calc(50% + min(158px,31%));top:calc(40% + var(--i) * 24px);transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(3,6,14,.78);color:var(--c);font:600 .84rem var(--f-mono);white-space:nowrap;animation:cu-piu 1.7s var(--morbido) forwards}
+.cu-cuore{position:absolute;left:calc(50% + (var(--i) - 1) * 42px - 14px);top:30%;width:28px;height:28px;opacity:0;animation:cu-cuore 1.4s ease-out forwards;animation-delay:calc(var(--i) * .12s)}
+.cu-cuore svg,.cu-volante svg{width:100%;height:100%;display:block}
+.cu-volante{position:fixed;z-index:120;display:block;pointer-events:none}
+.cu-trascina{width:52px;height:52px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+
+/* ---- i cinque bisogni: ognuno con la sua barra; il bottone apre la sua stanza ---- */
+.cu-bisogni{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;border-radius:21px;border:1px solid var(--bordo);background:rgba(3,5,12,.45)}
+.cu-tab{--c:#5B8CFF;position:relative;min-width:0;display:grid;justify-items:center;gap:6px;padding:9px 8px 10px;border-radius:16px;border:1.5px solid transparent;background:transparent;color:var(--ink-2);font:600 .86rem var(--f-testo);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background-color .2s,color .2s,transform .2s var(--molla)}
+.cu-tab:hover{color:var(--ink);background:rgba(255,255,255,.045);transform:translateY(-1px)}
+.cu-tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cu-tab[aria-current="page"]{color:var(--ink);border-color:color-mix(in oklab,var(--c) 70%,transparent);background:color-mix(in oklab,var(--c) 16%,rgba(5,7,13,.5))}
+.cu-tab-ico{width:36px;height:36px;border-radius:12px;background:rgba(0,0,0,.28);display:grid;place-items:center}
+.cu-tab-ico svg{width:30px;height:30px;display:block}
+.cu-tab-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu-tab-barra{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.cu-tab-barra i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width .8s var(--morbido),background-color .3s}
+/* serve adesso: la barra diventa rossa e un pallino pulsa nell'angolo */
+.cu-tab.serve .cu-tab-barra i{background:#FF6B81}
+.cu-tab.serve::after{content:"!";position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#FF6B81;color:#14060A;font:800 .72rem/1 var(--f-testo);box-shadow:0 0 0 2px var(--bg),0 0 10px rgba(255,107,129,.8);animation:cu-pulsa 1.6s ease-in-out infinite}
+/* oggetti nuovi in quella stanza: un puntino rosa */
+.cu-tab.ha-nuovi::before{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--tritc);box-shadow:0 0 8px var(--tritc)}
+.cu-tab.serve.ha-nuovi::before{display:none}
+.cu-tab.lampo{animation:cu-lampo 1s ease-out}
+.cu-tab[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+
+/* ---- la stanza scelta: oggetti, luce o studio ---- */
+.cu-pannello{--c:#5B8CFF;--i:0;--fondo:color-mix(in oklab,var(--c) 9%,#0B101E);position:relative;display:grid;gap:10px;margin-top:6px;padding:12px 12px 14px;border-radius:20px;border:1px solid color-mix(in oklab,var(--c) 40%,transparent);background:var(--fondo);outline:none}
+.cu-pannello::before{content:"";position:absolute;top:-8px;left:calc(6px + var(--i) * ((100% - 28px) / 5 + 4px) + (100% - 28px) / 10 - 7px);width:14px;height:14px;transform:rotate(45deg);background:var(--fondo);border-left:1px solid color-mix(in oklab,var(--c) 40%,transparent);border-top:1px solid color-mix(in oklab,var(--c) 40%,transparent);border-top-left-radius:3px;transition:left .25s var(--morbido)}
+.cu-pannello.cu-pan-morto{padding:0;border:0;background:none;margin-top:0}
+.cu-pannello.cu-pan-morto::before{display:none}
+.cu-pan-testa{display:flex;align-items:center;gap:8px;min-width:0;font-size:.86rem;color:var(--ink-2)}
+.cu-pan-ico{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:8px;background:color-mix(in oklab,var(--c) 22%,transparent)}
+.cu-pan-ico svg{width:20px;height:20px;display:block}
+.cu-pan-testa b{color:var(--ink);font-weight:700}
+.cu-pan-quanti{margin-left:auto;font-variant-numeric:tabular-nums}
+.cu-oggetti{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cu-oggetti li{margin:0}
+.cu-ogg{position:relative;width:100%;height:100%;display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:rgba(3,5,12,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);color:var(--ink);text-align:center;font:inherit;cursor:pointer;touch-action:manipulation;transition:border-color .2s,background-color .2s,transform .15s}
+.cu-ogg:hover{border-color:color-mix(in oklab,var(--c) 55%,transparent);background:color-mix(in oklab,var(--c) 12%,rgba(3,5,12,.42))}
+.cu-ogg:active{transform:scale(.96)}
+.cu-ogg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cu-ogg-ico{width:52px;height:52px;border-radius:14px;background:rgba(0,0,0,.3);display:grid;place-items:center}
+.cu-ogg-ico svg{width:44px;height:44px;display:block;-webkit-user-drag:none}
+.cu-ogg-t{font:600 .84rem/1.25 var(--f-testo)}
+.cu-ogg-n{position:absolute;top:7px;right:7px;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.08);font:500 .72rem var(--f-mono);color:var(--ink-2)}
+.cu-ogg-nuovo{position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:999px;background:var(--fluo);color:var(--btn-ink);font-size:.62rem;font-weight:800}
+.cu-aiuto{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}
+.cu-piccolo{margin:0;color:var(--muted);font-size:.78rem;line-height:1.45}
+.cu-azioni{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cu-vuoto,.cu-studio,.cu-guardia{padding:2px 2px 0}
+.cu-vuoto p,.cu-studio p,.cu-guardia p{margin:0;color:var(--ink-2);font-size:.92rem;line-height:1.5}
+.cu-vuoto b,.cu-studio b{color:var(--ink)}
+.cu-guardia{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.cu-luce{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:16px;border:1px solid rgba(176,107,255,.42);background:rgba(176,107,255,.1);color:var(--ink);font:600 .92rem var(--f-testo);cursor:pointer;transition:background .2s}
+.cu-luce:hover{background:rgba(176,107,255,.18)}
+.cu-luce:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cu-interruttore{width:34px;height:46px;border-radius:8px;background:#E9EAF4;box-shadow:inset 0 -3px 0 #B9BCD3,0 0 0 2px #0D1120;display:grid;place-items:center}
+.cu-interruttore i{width:12px;height:22px;border-radius:4px;background:linear-gradient(180deg,#FFFFFF 0 45%,#B9BCD3 45%);box-shadow:0 0 0 2px #0D1120;transition:transform .25s var(--molla)}
+.cu-luce.spenta .cu-interruttore i{transform:scaleY(-1)}
+
+/* ---- sotto: il prossimo oggetto e le regole ---- */
+.cu-piede{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 20px;padding-top:4px}
+.cu-prossimo{display:grid;gap:6px;flex:1 1 220px;max-width:340px;font-size:.84rem;color:var(--ink-2)}
+.cu-prossimo b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cu-prossimo-barra{height:5px;border-radius:99px;background:var(--vetro-2);overflow:hidden}
+.cu-prossimo-barra i{display:block;height:100%;border-radius:99px;background:var(--fluo);transition:width .8s var(--morbido)}
+.cu-come{flex:1 1 260px;min-width:0}
+.cu-come summary{width:fit-content;margin-left:auto;padding:6px 12px;border-radius:999px;border:1px solid var(--bordo);color:var(--ink-2);font-weight:600;font-size:.84rem;cursor:pointer;list-style:none;transition:color .2s,border-color .2s}
+.cu-come summary::-webkit-details-marker{display:none}
+.cu-come summary::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.cu-come[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.cu-come summary:hover{color:var(--ink);border-color:var(--bordo-2)}
+.cu-come summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cu-come ul{margin:10px 0 0;padding:12px 14px 12px 30px;border-radius:16px;border:1px solid var(--bordo);background:rgba(5,7,13,.45);display:grid;gap:6px}
+.cu-come li{margin:0;color:var(--ink-2);font-size:.86rem;line-height:1.5}
+.cu-come[open]{flex-basis:100%}
+
+/* ---- allarmi e morte ---- */
+.cu-stato[hidden]{display:none}
+.cu-allarme,.cu-avvertenza{margin:0;padding:12px 14px;border-radius:16px;font-size:.9rem;line-height:1.5;color:var(--ink-2)}
+.cu-allarme{border:1px solid rgba(255,107,129,.55);background:rgba(255,107,129,.1);box-shadow:inset 3px 0 0 #FF6B81}
+.cu-allarme b{color:#FFB3BF}
+.cu-avvertenza{border:1px solid rgba(255,181,71,.4);background:rgba(255,181,71,.07)}
+.cu-scena.morto .cu-figura{filter:grayscale(1) brightness(.72);animation:none}
+.cu-scena.morto .cu-paziente{cursor:default}
+.cu-scena.morto::after{content:"";position:absolute;inset:0;z-index:2;background:rgba(4,6,14,.42);pointer-events:none}
+.cu-aureola{position:absolute;left:50%;top:3%;width:30%;height:7%;transform:translateX(-50%);border:3px solid #FFD45A;border-radius:50%;box-shadow:0 0 12px rgba(255,212,90,.55),inset 0 0 6px rgba(255,212,90,.4);animation:cu-aureola 3s ease-in-out infinite}
+.cu-morto{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;padding:16px 18px;border-radius:18px;border:1px solid var(--bordo-2);background:rgba(255,255,255,.035)}
+.cu-morto-ico svg{width:56px;height:56px;display:block}
+.cu-morto h3{margin:0 0 8px;font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.cu-morto dl{margin:0 0 10px;display:grid;gap:6px}
+.cu-morto dl div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:baseline}
+.cu-morto dt{font:500 .74rem var(--f-mono);color:var(--muted)}
+.cu-morto dd{margin:0;color:var(--ink);font-size:.9rem}
+.cu-morto .cu-piccolo{margin-bottom:12px}
+.cu-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+@keyframes cu-aureola{50%{transform:translateX(-50%) translateY(-3px)}}
+@keyframes cu-respiro{50%{transform:scaleY(1.014)}}
+@keyframes cu-pulsa{50%{opacity:.35}}
+@keyframes cu-fumetto{from{transform:translateX(-50%) scale(.86);opacity:0}}
+@keyframes cu-piu{0%{opacity:0;transform:translate(-50%,10px)}14%{opacity:1;transform:translate(-50%,0)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px)}}
+@keyframes cu-cuore{0%{opacity:0;transform:translateY(12px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-64px) scale(1.1)}}
+@keyframes cu-zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(28px,-52px)}}
+@keyframes cu-puzza{0%{opacity:0;transform:translateY(8px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes cu-lampo{0%{background:color-mix(in oklab,var(--c) 30%,transparent)}100%{background:var(--vetro)}}
+
+@media (max-width:600px){
+  .cu{padding:14px;border-radius:24px;gap:10px}
+  .cu-bonus{flex-basis:100%;min-width:0}
+  .cu-scena{height:228px}
+  .cu-bisogni{gap:4px}
+  .cu-tab{gap:4px;padding:7px 3px 8px;border-radius:13px;font-size:.7rem}
+  .cu-tab-ico{width:30px;height:30px;border-radius:10px}
+  .cu-tab-ico svg{width:25px;height:25px}
+  .cu-tab-barra{height:5px}
+  .cu-tab.serve::after{width:16px;height:16px;top:-5px;right:-4px;font-size:.66rem}
+  .cu-tab.ha-nuovi::before{top:5px;right:5px}
+  .cu-oggetti{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+  .cu-pannello{padding:10px 10px 12px}
+  .cu-ogg{padding:10px 6px 8px}
+  .cu-ogg-ico{width:46px;height:46px}
+  .cu-ogg-ico svg{width:40px;height:40px}
+  .cu-ogg-t{font-size:.78rem}
+  .cu-guardia{grid-template-columns:minmax(0,1fr)}
+  .cu-morto{grid-template-columns:minmax(0,1fr)}
+  .cu-morto dl div{grid-template-columns:minmax(0,1fr);gap:0}
+  .cu-prossimo{max-width:none}
+  .cu-come summary{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .cu-figura,.cu-tab.serve::after,.cu-aureola,.cu-bonus.lampo,.cu-fumetto.nuovo,.cu-tab.lampo{animation:none}
+  .cu-zzz{display:flex;gap:2px;align-items:flex-end;width:auto;height:auto}
+  .cu-zzz i,.cu-puzza i{position:static;opacity:1;animation:none}
+  .cu-puzza{display:flex;justify-content:space-between}
+}

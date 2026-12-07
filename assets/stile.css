@@ -852,3 +852,18 @@ a.nav-cerca{text-decoration:none}
 .piede-note a.piede-sposta:hover{color:var(--ink)}
 /* con cinque voci la barra non ci sta sotto i 900 px: da lì in giù le voci passano nel menu ☰ */
 @media (max-width:900px){.nav-link{display:none}.menu-tel{display:block}}
+/* fra 901 e 1080 pixel il menu in alto ha sei voci (c'e' anche la Sala giochi): un po' piu' strette, cosi' stanno nella barra accanto all'avatar */
+@media (min-width:901px) and (max-width:1080px){.nav-link{gap:0}.nav-link a{padding:9px 9px;font-size:.88rem}}
+
+/* ---------- nuovo Cortex (avatar e giochi): in barra ci sono anche l'interruttore e l'avatar, cosi' sotto i 1000 pixel le voci passano nel menu a tendina ---------- */
+@media (max-width:1000px){html.cx-nuovo .nav-link{display:none}html.cx-nuovo .menu-tel{display:block}}
+
+/* ---------- «Sala giochi» nel nuovo Cortex: un'icona (un joystick) accanto all'avatar ----------
+   Sul telefono non c'e': la voce resta nel menu a tendina. Nel Cortex classico la nasconde data-cx-se="nuovo" */
+.nav-giochi{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);text-decoration:none;transition:background .25s,color .25s,transform .45s var(--molla)}
+.nav-giochi svg{width:23px;height:23px}
+.nav-giochi:hover,.nav-giochi[aria-current]{background:var(--vetro-2);color:var(--ink)}
+.nav-giochi:hover{transform:rotate(-12deg)}
+.nav-giochi:focus-visible{outline:2px solid #3DF5A6;outline-offset:2px}
+@media (max-width:720px){.nav-giochi{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-giochi{transition:none}.nav-giochi:hover{transform:none}}

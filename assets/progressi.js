@@ -1,7 +1,9 @@
 /* Cortex: sposta i progressi da un dispositivo all'altro (per esempio dal telefono al computer), senza account.
    I corsi salvano i progressi nel browser (localStorage). Qui si crea un file con quelli di tutti i corsi
    e, sull'altro dispositivo, lo si carica: i progressi vengono uniti, per ogni domanda vince la risposta piu' recente.
-   Il file non passa da nessun server: resta tra i dispositivi di chi lo usa. */
+   Il file non passa da nessun server: resta tra i dispositivi di chi lo usa.
+   Nel file viaggia anche il profilo (avatar, nome, exp e oggetti sbloccati, gestiti da profilo.js): sull'altro
+   dispositivo si unisce a quello che c'e', senza contare due volte la stessa exp. */
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
@@ -9,6 +11,8 @@ const CORSI = ((window.CATALOGO || {}).corsi || []).filter(c => c.href && c.prog
 const TOCCO = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 const fmt = n => Number(n).toLocaleString('it-IT');
 const plur = (n, uno, tanti) => fmt(n) + ' ' + (n === 1 ? uno : tanti);
+// profilo.js viene caricato dopo questo file: lo cerco al momento dell'uso
+const profiloApi = () => window.CortexProfilo || null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function leggi(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function oggetto(raw){ try{ const o = JSON.parse(raw); return o && typeof o === 'object' ? o : null; }catch(e){ return null; } }
@@ -77,8 +81,11 @@ btnCrea.addEventListener('click', async () => {
   const dati = {};
   v.forEach(x => { dati[x.c.progressi.chiave] = x.o; });
   const pacco = {app: 'cortex', tipo: 'progressi', versione: 1, creato: new Date().toISOString(), dati};
+  const PROFILO = profiloApi();
+  const profilo = PROFILO ? PROFILO.esporta() : null;
+  if(profilo) pacco.profilo = profilo;
   const file = new File([JSON.stringify(pacco)], nomeFile(), {type: 'application/json'});
-  const quanti = plur(v.length, 'corso', 'corsi');
+  const quanti = plur(v.length, 'corso', 'corsi') + (profilo ? ' e il tuo profilo' : '');
   // sul telefono: condivisione (WhatsApp, email, Drive...); sul computer: download
   if(TOCCO && navigator.canShare && navigator.share){
     let puo = false;
@@ -124,9 +131,9 @@ function unisci(locale, arrivo){
   ['sel', 'exp', 'opts', 'drafts'].forEach(k => { if(out[k] == null && arrivo[k] != null) out[k] = arrivo[k]; });
   return out;
 }
-let inArrivo = null;
+let inArrivo = null, profiloInArrivo = null;
 function annulla(){
-  inArrivo = null;
+  inArrivo = null; profiloInArrivo = null;
   elAnteprima.hidden = true;
   elAnteprima.innerHTML = '';
   inFile.value = '';
@@ -154,13 +161,14 @@ inFile.addEventListener('change', () => {
       return;
     }
     inArrivo = voci;
+    profiloInArrivo = pacco.profilo && typeof pacco.profilo === 'object' ? pacco.profilo : null;
     const quando = pacco.creato ? new Date(pacco.creato) : null;
     const data = quando && !isNaN(quando) ? ' creato il ' + quando.toLocaleDateString('it-IT', {day: 'numeric', month: 'long'}) +
       ' alle ' + quando.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '';
-    elAnteprima.innerHTML = '<p class="sp-ant-t">File' + esc(data) + ': progressi di <b>' + plur(voci.length, 'corso', 'corsi') + '</b></p>' +
+    elAnteprima.innerHTML = '<p class="sp-ant-t">File' + esc(data) + ': progressi di <b>' + plur(voci.length, 'corso', 'corsi') + '</b>' + (profiloInArrivo && profiloApi() ? ' e profilo' : '') + '</p>' +
       '<ul class="sp-lista">' + voci.map(x => '<li><span class="sp-orb" style="--c:' + esc(x.c.colore || '#5B8CFF') + '">' + esc(x.c.sigla || '') +
         '</span><span>' + esc(x.c.titolo) + '<small>' + riassunto(x.n) + '</small></span></li>').join('') + '</ul>' +
-      '<p class="sp-nota">I progressi del file si aggiungono a quelli di questo dispositivo: non si perde niente. Se hai risposto alla stessa domanda su tutti e due, vale la risposta più recente.</p>' +
+      '<p class="sp-nota">I progressi del file si aggiungono a quelli di questo dispositivo: non si perde niente. Se hai risposto alla stessa domanda su tutti e due, vale la risposta più recente.' + (profiloInArrivo && profiloApi() ? ' Anche l\'exp si somma, e resta l\'avatar modificato per ultimo.' : '') + '</p>' +
       '<div class="sp-azioni"><button type="button" class="btn-grad" id="unisci">Unisci i progressi</button><button type="button" class="btn-vetro" id="annulla">Annulla</button></div>';
     elAnteprima.hidden = false;
     $('#annulla').addEventListener('click', annulla);
@@ -172,18 +180,25 @@ inFile.addEventListener('change', () => {
 function applica(){
   if(!inArrivo) return;
   const fatti = [], falliti = [];
+  const PROFILO = profiloApi(), profilo = profiloInArrivo;
   inArrivo.forEach(({c, o}) => {
     const k = c.progressi.chiave;
     try{
-      localStorage.setItem(k, JSON.stringify(unisci(oggetto(leggi(k)), o)));
+      const prima = oggetto(leggi(k)), dopo = unisci(prima, o);
+      localStorage.setItem(k, JSON.stringify(dopo));
       fatti.push(c);
+      // file senza profilo (creato prima che esistesse l'exp): i progressi che porta valgono la loro exp
+      if(PROFILO && !profilo){ try{ PROFILO.accreditaImport(k, prima, dopo); }catch(e){} }
     }catch(e){ falliti.push(c); }
   });
+  let profiloUnito = false;
+  if(PROFILO && profilo && fatti.length){ try{ profiloUnito = PROFILO.unisci(profilo); }catch(e){} }
+  if(PROFILO){ try{ PROFILO.controllaSpille(); }catch(e){} }
   annulla();
   disegnaStato();
   let html = '';
   if(fatti.length){
-    html += '<b>Fatto!</b> Ho unito i progressi di ' + plur(fatti.length, 'corso', 'corsi') + '. Apri un corso per continuare da dove eri rimasto:' +
+    html += '<b>Fatto!</b> Ho unito i progressi di ' + plur(fatti.length, 'corso', 'corsi') + (profiloUnito ? ' e il tuo profilo' : '') + '. Apri un corso per continuare da dove eri rimasto:' +
       '<span class="sp-vai">' + fatti.map(c => '<a href="' + esc(c.href) + '">' + esc(c.titolo) + '</a>').join('') + '</span>';
   }
   if(falliti.length){
