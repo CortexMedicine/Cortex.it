@@ -366,7 +366,7 @@
   }
   /* ---------- la camera: quante volte ingrandire ogni regione (numeri interi, cosi' i pixel restano pixel) ---------- */
   const CAMERA = { testa: [100, 160, 3], collo: [126, 160, 3], torace: [200, 160, 2], addome: [296, 160, 2], pelvi: [368, 160, 2],
-    braccia: [262, 160, 2], gambe: [500, 160, 2], schiena: [236, 160, 1], cute: [320, 160, 1] };
+    braccia: [262, 182, 2], gambe: [500, 160, 2], schiena: [236, 160, 1], cute: [320, 160, 1] };
   // { z: ingrandimento, x, y: l'angolo in alto a sinistra di cio' che si vede, in unita' della scena }
   function inquadra(p, r) {
     const c = CAMERA[r], m = misure(p);
@@ -398,16 +398,31 @@
      Ogni pezzo ha un nome che dice come si muove: '' fermo, 'premi', 'batti', 'colpo', 'vibra', 'lente'. */
   const GUANTO = '#79B4E6', GUANTO2 = '#5E97CB', MANICA = '#EEF2F7', MANICA2 = '#C9D2DD';
   const manica = (x, y, w) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="300" rx="9" fill="${MANICA}"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="7" rx="3" fill="${MANICA2}"/>`;
+  // pezzi di guanto: un dito (capsula da un punto a un altro), il dorso o il pugno, il polsino, le dita piegate del pugno
+  const dito = (x1, y1, x2, y2, w) => { const L = Math.hypot(x2 - x1, y2 - y1), g = Math.atan2(x1 - x2, y2 - y1) * 180 / Math.PI;
+    return `<rect x="${-w / 2}" y="${-w / 2}" width="${w}" height="${(L + w).toFixed(1)}" rx="${w / 2}" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1" transform="translate(${x1} ${y1}) rotate(${g.toFixed(1)})"/>`; };
+  const dorso = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1"/>`;
+  const polsino = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="8" rx="3" fill="${GUANTO2}"/>`;
+  const piegate = (x, y, w, n) => `<path d="${Array.from({ length: n }, (_, i) => `M${x},${y + i * 7} h${w}`).join(' ')}" fill="none" stroke="${GUANTO2}" stroke-width="1"/>`;
+  // la mano che indica: il polpastrello dell'indice in (tx, ty); il dito sta sul lato del pugno (mai al centro), il pollice fuori a sinistra
+  const indica = (tx, ty) => `${dorso(tx - 7, ty + 18, 27, 27, 9)}${dito(tx, ty + 26, tx, ty + 4, 8)}${dito(tx - 5, ty + 41, tx - 9, ty + 26, 7)}${piegate(tx + 7, ty + 25, 10, 3)}${polsino(tx - 6, ty + 42, 25)}`;
+  // il pugno che stringe un manico (centro in cx, cy, ruotato di g gradi): dita piegate, pollice lungo il manico, polsino
+  const stringe = (cx, cy, g) => `<g transform="rotate(${g} ${cx} ${cy})">${dorso(cx - 13, cy - 12, 26, 26, 9)}${piegate(cx - 3, cy - 6, 13, 3)}${dito(cx - 9, cy + 6, cx - 8, cy - 14, 7)}${polsino(cx - 12, cy + 11, 24)}</g>`;
   const ARNESI = {
-    mano: [['', manica(0, 44, 36)], ['premi', `<ellipse cx="0" cy="24" rx="18" ry="22" fill="${GUANTO}"/>${[-13, -4.5, 4.5, 13].map((x, i) => `<rect x="${x - 4}" y="${[-2, -7, -6, -1][i]}" width="8" height="26" rx="4" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1"/>`).join('')}<rect x="-30" y="12" width="9" height="22" rx="4.5" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1" transform="rotate(-40 -26 22)"/>`]],
-    dito: [['', `${manica(-46, 30, 30)}<ellipse cx="-38" cy="14" rx="16" ry="18" fill="${GUANTO2}"/><rect x="-34" y="-4" width="58" height="8" rx="4" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1"/>`],
-      ['batti', `${manica(16, 58, 32)}<ellipse cx="12" cy="40" rx="16" ry="17" fill="${GUANTO}"/><rect x="-3" y="6" width="8" height="30" rx="4" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1"/>`]],
+    // palpazione: la mano aperta vista dal dorso, le dita in su, il pollice attaccato al palmo
+    mano: [['', manica(0, 46, 34)], ['premi', `${dito(-14, 34, -26, 15, 9)}${dito(-12, 22, -12.5, 2, 8)}${dito(-4, 22, -4, -3, 8)}${dito(4, 22, 4.5, -1, 8)}${dito(12, 22, 13, 5, 7)}${dorso(-17, 12, 34, 33, 10)}${polsino(-16, 41, 32)}`]],
+    // percussione: la sinistra appoggiata con il medio steso sotto il punto, la destra che batte con il medio
+    dito: [['', `${manica(-41, 19, 24)}${dito(-28, -14, -14, -19, 6)}${dito(-28, -7, -6, -10, 7)}${dito(-28, 8, -6, 12, 7)}${dito(-30, 0, 14, 0, 8)}${dito(-28, 14, -17, 24, 7)}${dorso(-50, -15, 26, 31, 9)}${polsino(-52, 13, 22)}`],
+      ['batti', `${manica(8, 52, 28)}${indica(1, 4)}`]],
+    // auscultazione: indice e medio sopra la membrana, il pollice di lato
     fonendo: [['', `<path d="M10,12 C40,40 4,90 30,320" fill="none" stroke="#232733" stroke-width="4.5"/><circle r="11" fill="#C7D0DA" stroke="#7D8896" stroke-width="2.4"/><circle r="6.5" fill="#E5EAF0"/><rect x="5" y="5" width="9" height="9" rx="2" fill="#9AA6B4" transform="rotate(45 9 9)"/>
-      ${manica(26, 74, 30)}<ellipse cx="22" cy="40" rx="15" ry="18" fill="${GUANTO}"/><rect x="2" y="6" width="8" height="26" rx="4" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1" transform="rotate(-24 6 20)"/>`]],
-    luce: [['', `<rect x="8" y="20" width="9" height="48" rx="4" fill="#D7DDE5" stroke="#8C98A6" stroke-width="1.2" transform="rotate(-24 12 22)"/>${manica(36, 84, 30)}<ellipse cx="30" cy="62" rx="14" ry="16" fill="${GUANTO}"/>`]],
-    martello: [['colpo', `<path d="M6,10 L34,128" stroke="#B8C1CC" stroke-width="5" stroke-linecap="round"/><path d="M-9,2 L14,-6 L12,16Z" fill="#E2574C" stroke="#A63A31" stroke-width="1.2" stroke-linejoin="round"/>${manica(40, 146, 30)}<ellipse cx="36" cy="124" rx="14" ry="16" fill="${GUANTO}"/>`]],
-    diapason: [['', `${manica(2, 82, 30)}`], ['vibra', `<path d="M-5,-2 L-5,26 Q-5,34 0,34 Q5,34 5,26 L5,-2" fill="none" stroke="#C9D2DC" stroke-width="3.4"/><path d="M0,34 L0,62" stroke="#C9D2DC" stroke-width="4"/>`], ['', `<ellipse cx="2" cy="66" rx="14" ry="15" fill="${GUANTO}"/>`]],
-    neuro: [['', manica(4, 58, 34)], ['premi', `<ellipse cx="4" cy="38" rx="17" ry="18" fill="${GUANTO}"/><rect x="-4" y="-2" width="8" height="36" rx="4" fill="${GUANTO}" stroke="${GUANTO2}" stroke-width="1"/><ellipse cx="14" cy="30" rx="8" ry="6" fill="${GUANTO2}"/>`]],
+      ${manica(24, 47, 28)}${dito(9, 36, -1, 22, 7)}${dorso(9, 17, 27, 29, 9)}${dito(13, 22, 3, 5, 7)}${dito(21, 20, 11, 2, 7)}${piegate(22, 30, 10, 2)}${polsino(11, 42, 26)}`]],
+    // la pila stretta nel pugno, la luce davanti
+    luce: [['', `<rect x="8" y="20" width="9" height="48" rx="4" fill="#D7DDE5" stroke="#8C98A6" stroke-width="1.2" transform="rotate(-24 12 22)"/>${manica(32, 70, 28)}${stringe(28, 56, -24)}`]],
+    martello: [['colpo', `<path d="M6,10 L34,128" stroke="#B8C1CC" stroke-width="5" stroke-linecap="round"/><path d="M-9,2 L14,-6 L12,16Z" fill="#E2574C" stroke="#A63A31" stroke-width="1.2" stroke-linejoin="round"/>${manica(38, 140, 28)}${stringe(34, 126, -14)}`]],
+    diapason: [['', `${manica(2, 84, 28)}`], ['vibra', `<path d="M-5,-2 L-5,26 Q-5,34 0,34 Q5,34 5,26 L5,-2" fill="none" stroke="#C9D2DC" stroke-width="3.4"/><path d="M0,34 L0,62" stroke="#C9D2DC" stroke-width="4"/>`], ['', stringe(1, 70, 0)]],
+    // esame neurologico: l'indice teso, le altre dita piegate nel pugno
+    neuro: [['', manica(6, 46, 28)], ['premi', indica(0, -2)]],
     occhio: [['lente', `<circle r="22" fill="rgba(220,240,255,.16)" stroke="#DDE3EA" stroke-width="4"/><path d="M-10,-12 a16,16 0 0 1 14,-4" stroke="#FFFFFF" stroke-width="2.4" fill="none" opacity=".7"/><path d="M16,16 L40,58" stroke="#2B3346" stroke-width="7" stroke-linecap="round"/>`]],
     parola: []
   };
