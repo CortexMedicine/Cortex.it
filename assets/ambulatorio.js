@@ -2,7 +2,8 @@
    «Ambulatorio»: un turno da medico di base. Entrano tre pazienti, uno alla volta: raccontano che cosa hanno, rispondono alle domande
    dell'anamnesi, poi si sdraiano sul lettino. Si fa l'esame obiettivo in prima persona: prima quello generale (parametri vitali),
    poi le manovre regione per regione, con un tempo limitato. Alla fine si scrive la ricetta: diagnosi, esami, terapia; il voto e' in trentesimi.
-   I pazienti sono in ambulatorio-pazienti.js (window.CortexPazienti): ognuno appartiene a un corso e a un capitolo dei corsi di Cortex.
+   I pazienti: l'elenco leggero e' in ambulatorio-indice.js, quelli interi in assets/pazienti/<corso>.js (si scaricano quando servono);
+   ognuno appartiene a un corso e a un capitolo dei corsi di Cortex.
    Si gioca con i pazienti di tutti i corsi, di un anno o dei corsi scelti. Ogni turno nuovo costa una vita; riprendere un turno e' gratis. */
 (function () {
   'use strict';
@@ -1342,6 +1343,8 @@
   const icona = s => `<svg class="am-ico" viewBox="0 0 24 24" aria-hidden="true">${ICONE[s] || ICONE.occhio}</svg>`;
   const genere = (t, p) => String(t).replace(/@/g, p.s === 'f' ? 'a' : 'o');
   const valido = p => p && p.id && p.c && p.nome && (p.s === 'm' || p.s === 'f') && +p.eta > 0 && typeof p.motivo === 'string' && Array.isArray(p.dx) && p.dx.length >= 3 && Array.isArray(p.es) && p.es.some(x => /^\+/.test(x)) && Array.isArray(p.tx) && p.tx.length >= 2 && p.eo && typeof p.eo === 'object';
+  // le voci dell'indice hanno solo quello che serve prima della visita
+  const daIndice = p => p && p.id && p.c && p.nome && (p.s === 'm' || p.s === 'f') && +p.eta > 0;
   const vitali = (p, eta) => {
     const v = p.pv || {}, [sis, dia] = String(v.pa || '120/80').split('/').map(Number), bimbo = eta < 13;
     const fcMax = eta < 2 ? 160 : eta < 6 ? 130 : eta < 13 ? 115 : 100, fcMin = eta < 13 ? 70 : 50, frMax = eta < 2 ? 40 : eta < 6 ? 30 : eta < 13 ? 25 : 20;
@@ -1359,8 +1362,14 @@
   function monta(el) {
     el.innerHTML = '<div class="am"><p class="am-attesa">Apro l\'ambulatorio…</p></div>';
     const radice = el.firstChild, $ = q => radice.querySelector(q), $$ = q => [...radice.querySelectorAll(q)];
-    const PAZ = (window.CortexPazienti || []).filter(valido), CONTROLLI = window.CortexControlli || {};
-    let corsi = [], fonte = { modo: 'tutti', anno: null, corsi: [] }, tur = null, v = null, timer = null, scrive = null, occupato = false, ctl = null;
+    // l'indice (ambulatorio-indice.js) ha tutti i pazienti, ma solo nome, eta', aspetto e diagnosi in breve: basta per la sala d'attesa,
+    // la scelta dei corsi e lo schedario. I pazienti interi stanno in un file per corso (assets/pazienti/<corso>.js) e si scaricano
+    // solo quando un paziente di quel corso entra in visita o torna al controllo.
+    const IND = window.CortexIndicePazienti || {}, PAZ = (Array.isArray(IND.p) ? IND.p : []).filter(daIndice), DI = {}, PIENI = {}, presi = {};
+    PAZ.forEach(p => { DI[p.id] = p; });
+    window.CortexPazienti = window.CortexPazienti || [];
+    const CONTROLLI = window.CortexControlli = window.CortexControlli || {};
+    let corsi = [], fonte = { modo: 'tutti', anno: null, corsi: [] }, tur = null, v = null, timer = null, scrive = null, occupato = false, ctl = null, attende = 0;
     const corsoDi = slug => corsi.find(c => c.slug === slug) || { slug, titolo: slug, anno: 0, colore: '#5B8CFF' };
     const conPazienti = () => corsi.filter(c => PAZ.some(p => p.c === c.slug));
     const pool = () => PAZ.filter(p => fonte.modo === 'tutti' || (fonte.modo === 'anno' ? corsoDi(p.c).anno === fonte.anno : fonte.corsi.indexOf(p.c) >= 0));
@@ -1375,7 +1384,7 @@
     }
     // chi aspetta in sala d'attesa: i pazienti del turno lasciato a meta', oppure tre di oggi
     function inAttesa(sospeso) {
-      let l = sospeso ? sospeso.ids.slice(+sospeso.i || 0).map(id => PAZ.find(p => p.id === id)).filter(Boolean) : [];
+      let l = sospeso ? sospeso.ids.slice(+sospeso.i || 0).map(id => DI[id]).filter(Boolean) : [];
       if (l.length < 3) { const rnd = G.casuale(G.semeDa('attesa ' + G.oggi())), tutti = pool().length ? pool() : PAZ; l = l.concat(G.mescola(tutti.slice(), rnd).filter(p => l.indexOf(p) < 0)); }
       return l.slice(0, 3).map(p => ({ p, a: aspetto(p) }));
     }
@@ -1388,14 +1397,14 @@
 
     /* ---------- la scelta: da quali corsi vengono i pazienti ---------- */
     function scelta(errore) {
-      ferma(); v = null; tur = null; palco.ferma();
+      ferma(); v = null; tur = null; palco.ferma(); attende++;
       const s = leggi(), cc = conPazienti(), anni = [];
       cc.forEach(c => { if (anni.indexOf(c.anno) < 0) anni.push(c.anno); }); anni.sort((a, b) => a - b);
       if (s.fonte && typeof s.fonte === 'object') { fonte.modo = ['tutti', 'anno', 'corsi'].indexOf(s.fonte.modo) >= 0 ? s.fonte.modo : 'tutti'; fonte.anno = anni.indexOf(+s.fonte.anno) >= 0 ? +s.fonte.anno : null; fonte.corsi = (Array.isArray(s.fonte.corsi) ? s.fonte.corsi : []).filter(x => cc.some(c => c.slug === x)); }
       if (fonte.anno == null) fonte.anno = anni.length ? anni[0] : null;
-      const sospeso = s.turno && Array.isArray(s.turno.ids) && s.turno.ids.length && +s.turno.i < s.turno.ids.length && s.turno.ids.every(id => PAZ.some(p => p.id === id)) ? s.turno : null;
-      const visti = Object.keys(s.voti).filter(id => PAZ.some(p => p.id === id)).length;
-      const daControllare = s.controlli && Array.isArray(s.controlli.ids) && s.controlli.ids.length && s.controlli.ids.every(id => PAZ.some(p => p.id === id) && CONTROLLI[id]) ? s.controlli.ids : null;
+      const sospeso = s.turno && Array.isArray(s.turno.ids) && s.turno.ids.length && +s.turno.i < s.turno.ids.length && s.turno.ids.every(id => DI[id]) ? s.turno : null;
+      const visti = Object.keys(s.voti).filter(id => DI[id]).length;
+      const daControllare = s.controlli && Array.isArray(s.controlli.ids) && s.controlli.ids.length && s.controlli.ids.every(id => DI[id] && DI[id].k) ? s.controlli.ids : null;
       const car = carriera(s);
       radice.innerHTML = `<div class="am-scelta gi-pannello">
         <div class="am-attesa-scena"></div>
@@ -1432,7 +1441,7 @@
         ${anni.map(a => cc.filter(c => c.anno === a).map(c => `<div class="am-schedario-corso" style="--tinta:${esc(c.colore || '#5B8CFF')}"><h3>${esc(c.titolo)}</h3><ul>${PAZ.filter(p => p.c === c.slug).map(p => {
           const voto = s.voti[p.id];
           if (voto == null) return '<li class="am-scheda"><b>?</b><span>Mai in visita</span></li>';
-          return `<li class="am-scheda vista${lodi[p.id] ? ' lode' : +voto < 18 ? ' no' : ''}"><b>${esc(p.nome)}</b><span>${esc((p.breve && p.breve.dx) || pulito(p.dx[0]))}</span><em>${lodi[p.id] ? '30 e lode' : +voto < 18 ? 'da rifare' : voto + '/30'}</em></li>`;
+          return `<li class="am-scheda vista${lodi[p.id] ? ' lode' : +voto < 18 ? ' no' : ''}"><b>${esc(p.nome)}</b><span>${esc(p.b || '')}</span><em>${lodi[p.id] ? '30 e lode' : +voto < 18 ? 'da rifare' : voto + '/30'}</em></li>`;
         }).join('')}</ul></div>`).join('')).join('')}
       </details>`;
     }
@@ -1456,20 +1465,49 @@
       lista.forEach(p => { if (presi.length < n && presi.indexOf(p) < 0) presi.push(p); });
       return G.mescola(presi).map(p => p.id);
     }
-    function apri() {
+    // il turno si salva subito: se i file dei pazienti non arrivano, resta da riprendere (gratis)
+    function apri(bottone) {
       const ids = pesca(TURNO); if (!ids.length) return;
       if (!G.vita('ambulatorio')) { G.senzaVite(radice, () => scelta()); return; }
       salvaFonte();
       tur = { ids, i: 0, esiti: [] };
       cambia((s, di) => { s.turno = { ids, i: 0, esiti: [] }; di.turni = (+di.turni || 0) + 1; });
-      visita();
+      prepara(ids, visita, bottone);
     }
-    function riprendi() {
+    function riprendi(bottone) {
       const t = leggi().turno; if (!t) return scelta();
       tur = { ids: t.ids.slice(), i: +t.i || 0, esiti: Array.isArray(t.esiti) ? t.esiti.slice() : [] };
-      visita();
+      prepara(tur.ids, visita, bottone);
     }
-    const paziente = id => PAZ.find(p => p.id === id);
+
+    /* ---------- i pazienti interi: un file per corso, scaricato quando serve ---------- */
+    const paziente = id => PIENI[id];
+    // prende i pazienti arrivati con i file dei corsi (window.CortexPazienti)
+    const accogli = () => window.CortexPazienti.forEach(p => { if (p && DI[p.id] && !PIENI[p.id] && valido(p)) PIENI[p.id] = p; });
+    function scarica(slug) {
+      if (!presi[slug]) presi[slug] = new Promise((ok, ko) => {
+        if ((window.CortexCorsiCaricati || {})[slug]) return ok();
+        const el = document.createElement('script'), ver = (IND.v || {})[slug];
+        el.src = new URL('assets/pazienti/' + slug + '.js' + (ver ? '?v=' + ver : ''), G.BASE).href;
+        el.onload = () => ((window.CortexCorsiCaricati || {})[slug] ? ok() : ko(new Error(slug)));
+        el.onerror = () => { el.remove(); ko(new Error(slug)); };
+        document.head.appendChild(el);
+      }).then(accogli, e => { delete presi[slug]; throw e; });
+      return presi[slug];
+    }
+    // i corsi ancora da scaricare per questi pazienti
+    const mancano = ids => { const l = []; ids.forEach(id => { const q = DI[id]; if (q && !PIENI[id] && l.indexOf(q.c) < 0) l.push(q.c); }); return l; };
+    const carica = ids => Promise.all(mancano(ids).map(scarica));
+    // se i pazienti sono gia' qui si va avanti subito; se no il bottone premuto aspetta i file
+    function prepara(ids, poi, bottone) {
+      if (!mancano(ids).length) return poi();
+      const giro = ++attende;
+      $$('button').forEach(b => { b.disabled = true; });
+      if (bottone) { bottone.setAttribute('aria-busy', 'true'); bottone.textContent = 'Arrivano i pazienti…'; }
+      carica(ids).then(() => { if (giro === attende) poi(); }, () => { if (giro === attende) scelta('Non riesco a scaricare le cartelle dei pazienti: controlla la connessione e riprova.'); });
+    }
+    // per le prove: subito se i pazienti sono gia' qui, se no dopo averli scaricati
+    const quando = (ids, f) => (mancano(ids).length ? carica(ids).then(f) : (f(), Promise.resolve()));
 
     /* ---------- la visita ---------- */
     function visita() {
@@ -1947,8 +1985,8 @@
       const cb = t.closest('[data-ctl]'); if (cb && !cb.disabled) { rispondiCtl(cb); return; }
       const fa = t.closest('[data-fa]'); if (!fa || fa.disabled) return;
       const che = fa.getAttribute('data-fa');
-      if (che === 'apri') apri();
-      else if (che === 'riprendi') riprendi();
+      if (che === 'apri') apri(fa);
+      else if (che === 'riprendi') riprendi(fa);
       else if (che === 'lettino') { v.fase = 'esame'; disegna(); G.scorri($('.am-gioco'), 90); }
       else if (che === 'generale') generale();
       else if (che === 'concludi') { if (occupato) return; v.fase = 'ricetta'; disegna(); G.scorri($('.am-gioco'), 90); }
@@ -1957,9 +1995,9 @@
       else if (che === 'cartella') cartella();
       else if (che === 'vista') { if (!occupato) { v.zoom = false; camera(); } }
       else if (che === 'aiuto') suggerisci();
-      else if (che === 'ancora') { if (!pool().length) return scelta(); apri(); }
+      else if (che === 'ancora') { if (!pool().length) return scelta(); apri(fa); }
       else if (che === 'cambia') scelta();
-      else if (che === 'controlli') { const s = leggi(); controlli(s.controlli && s.controlli.ids); }
+      else if (che === 'controlli') { const s = leggi(), ids = s.controlli && Array.isArray(s.controlli.ids) ? s.controlli.ids : []; prepara(ids, () => controlli(ids), fa); }
       else if (che === 'ctl-avanti') { if (ctl) { ctl.i++; controllo(); } }
       else if (che === 'ctl-fine') { if (ctl) fineControlli(); }
     });
@@ -1968,16 +2006,19 @@
     G.conCatalogo().then(() => {
       corsi = ((window.CATALOGO || {}).corsi || []).filter(c => c && c.slug && c.titolo).map(c => ({ slug: c.slug, titolo: c.titolo, anno: +c.anno || 0, colore: c.colore, sigla: c.sigla }));
       if (!PAZ.length) { radice.innerHTML = '<p class="am-attesa">Non trovo i pazienti: ricarica la pagina.</p>'; return; }
-      scelta();
+      accogli(); scelta();
     });
     // per le prove automatiche
     el.__ambulatorio = {
       stato: () => (v ? { fase: v.fase, paziente: v.p.id, minuti: v.minuti, gen: v.gen, regione: v.regione, fatte: Object.keys(v.fatte), pulite: Object.keys(v.pulite), esito: v.esito, turno: tur ? { i: tur.i, n: tur.ids.length, ids: tur.ids.slice() } : null } : { fase: radice.querySelector('.am-fine') ? 'fine' : 'scelta', fonte: JSON.parse(JSON.stringify(fonte)), pool: pool().length }),
-      pazienti: () => PAZ.map(p => p.id), entra: id => { tur = { ids: [id], i: 0, esiti: [] }; visita(); }, manovra, generale, scegliRegione,
+      pazienti: () => PAZ.map(p => p.id), entra: id => quando([id], () => { tur = { ids: [id], i: 0, esiti: [] }; visita(); }), manovra, generale, scegliRegione,
       // il livello bonus: finisce un turno con questi esiti ([{id, voto}]), poi le visite di controllo
-      finisci: esiti => { tur = { ids: esiti.map(x => x.id), i: esiti.length - 1, esiti: esiti.map(x => Object.assign({ lode: 0, dx: 1 }, x)) }; v = null; fineTurno(); },
+      finisci: esiti => quando(esiti.map(x => x.id), () => { tur = { ids: esiti.map(x => x.id), i: esiti.length - 1, esiti: esiti.map(x => Object.assign({ lode: 0, dx: 1 }, x)) }; v = null; fineTurno(); }),
       controllo: () => (ctl ? { i: ctl.i, n: ctl.ids.length, id: ctl.ids[ctl.i], punti: ctl.punti, r: Object.assign({}, ctl.r), giuste: { q1: ctl.ord.q1.findIndex(o => o.i === 0), q2: ctl.ord.q2.findIndex(o => o.i === 0) } } : null),
-      controlli: () => Object.keys(CONTROLLI),
+      controlli: () => PAZ.filter(p => p.k).map(p => p.id),
+      // scarica i file di tutti i corsi, uno dopo l'altro (le prove che leggono window.CortexPazienti)
+      tutti: () => { const cc = []; PAZ.forEach(p => { if (cc.indexOf(p.c) < 0) cc.push(p.c); }); return cc.reduce((pr, c) => pr.then(() => scarica(c)), Promise.resolve()).then(() => Object.keys(PIENI).length); },
+      corsiScaricati: () => Object.keys(presi),
       palco, disegni: { busto, corpo, aspetto, misure, tinte, inquadra, punto },
       valuta: () => (v ? valuta() : null), minigiochi: si => cambia(s => { s.mini = !!si; }), scegli: (tipo, i, su) => { if (!v) return; if (tipo === 'es') v.scelte.es[i] = su !== false; else v.scelte[tipo] = i; }, firma, fase: f => { v.fase = f; disegna(); }
     };
