@@ -19,6 +19,8 @@
   // un testo con il segno davanti: * reperto chiave, + reperto alterato ma non chiave, nessun segno: nella norma
   const segno = t => { const c = String(t || '').charAt(0); return c === '*' ? 'chiave' : c === '+' ? 'alterato' : 'norma'; };
   const pulito = t => String(t || '').replace(/^[*+~0]+/, '');
+  // fra le opzioni degli esami le parentesi non si mostrano: spesso anticipano il risultato (il testo intero torna nella correzione)
+  const senzaParentesi = t => String(t || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+([;,.:])/g, '$1').trim() || String(t || '');
 
   /* ---------- le regioni e le manovre dell'esame obiettivo ----------
      Ogni manovra: regione, strumento (per il disegno in prima persona), minuti, nome, reperto normale, punto del corpo dove si fa.
@@ -1694,7 +1696,7 @@
     }
     function ricetta() {
       const s = v.scelte, opz = (tipo, l, multi) => l.map((o, k) => {
-        const testo = (!multi && o.i === 0 && v.p.breve && v.p.breve[tipo]) || pulito(o.t), su = multi ? !!s.es[o.i] : s[tipo] === o.i, via = !!v.esclusi[tipo][o.i];
+        const testo = multi ? senzaParentesi(pulito(o.t)) : (o.i === 0 && v.p.breve && v.p.breve[tipo]) || pulito(o.t), su = multi ? !!s.es[o.i] : s[tipo] === o.i, via = !!v.esclusi[tipo][o.i];
         return `<label class="am-opz${su ? ' su' : ''}${via ? ' escluso' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="am-${tipo}" value="${o.i}" ${su ? 'checked' : ''} ${via ? 'disabled' : ''}><span>${esc(testo)}</span>${via ? '<em>escluso dal suggerimento</em>' : ''}</label>`;
       }).join('');
       const pronta = s.dx != null && s.tx != null && Object.keys(s.es).some(k => s.es[k]);
