@@ -575,7 +575,7 @@
   // la cellula piccola (pagina principale, profilo, fine sessione nei corsi): quanto e' pieno il piano di oggi. Ha gia' dentro colori e onda
   let quante = 0;
   function miniCellula(sit, testo) {                                          // testo: [in grande, in piccolo], al posto di «fatti, di quanti»
-    const t = testo || [migliaia(sit.f), 'di ' + migliaia(sit.n)];
+    const t = testo || [migliaia(sit.f), 'di ' + migliaia(sit.n)], lungo = String(t[0]).length, corpo = lungo > 4 ? 16 : lungo > 3 ? 19 : lungo > 2 ? 22 : 28;
     const i = 'agm' + ++quante, f = goccia(50, 50, 43, [.055, .075, .045, .08, .05], 2.1), p = sit.chiuso ? 1 : sit.w ? sit.wf / sit.w : 0, y = sit.chiuso ? -8 : 90 - p * 78;
     const fermo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), onda = 'M0,4 q12.5,-4 25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 V110 H0 Z';
     const muovi = d => fermo ? '' : '<animateTransform attributeName="transform" type="translate" from="0 0" to="' + d + ' 0" dur="5s" repeatCount="indefinite"/>';
@@ -583,7 +583,7 @@
       '<g clip-path="url(#' + i + 'c)"><rect width="100" height="100" fill="#0C1428"/><g transform="translate(0 ' + y.toFixed(1) + ')"><g opacity=".45" transform="translate(0 -3)"><path d="' + onda + '" fill="url(#' + i + 'g)">' + muovi(-50) + '</path></g><path d="' + onda + '" fill="url(#' + i + 'g)">' + muovi(-100) + '</path></g></g>' +
       '<path d="' + f + '" fill="none" stroke="url(#' + i + 'g)" stroke-width="3"/>' +
       (sit.chiuso ? '<path d="M33 51.5l12 12 23-25" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
-        : '<g fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:rgba(5,9,20,.55);stroke-width:3px;font-family:var(--f-display,Syne,system-ui,sans-serif)"><text x="50" y="' + (t[1] ? 55 : 60) + '" style="font-size:28px;font-weight:800">' + t[0] + '</text><text x="50" y="72" style="font:600 13px var(--f-testo,var(--f-body,system-ui,sans-serif))">' + t[1] + '</text></g>') + '</svg>';
+        : '<g fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:rgba(5,9,20,.55);stroke-width:3px;font-family:var(--f-display,Syne,system-ui,sans-serif)"><text x="50" y="' + (t[1] ? 55 : 60) + '" style="font-size:' + corpo + 'px;font-weight:800">' + t[0] + '</text><text x="50" y="72" style="font:600 13px var(--f-testo,var(--f-body,system-ui,sans-serif))">' + t[1] + '</text></g>') + '</svg>';
   }
 
   window.CortexAgenda = {

@@ -99,6 +99,7 @@
 .conti a b{flex:none;min-width:64px;font-family:var(--f-display);font-weight:800;font-size:1.65rem;line-height:1;letter-spacing:-.03em;text-align:center}
 .conti a b small{display:block;margin-top:5px;font-family:var(--f-testo);font-weight:500;font-size:.74rem;letter-spacing:0;color:var(--muted)}
 .conti .primo a b{min-width:88px;font-size:3.1rem;letter-spacing:-.05em}
+.conti .primo a b.tre{font-size:2.3rem}
 .conti a b.oggi,.conti .primo a b.oggi{font-size:1.5rem;letter-spacing:-.03em;background:var(--fluo);-webkit-background-clip:text;background-clip:text;color:transparent}
 .conti a span{min-width:0;padding-left:14px;border-left:3px solid var(--c);border-radius:2px}
 .conti strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
@@ -195,7 +196,8 @@
 .esame-conto{position:relative;display:grid;place-content:center;justify-items:center;width:118px;height:118px}
 .esame-conto svg{position:absolute;inset:0;overflow:visible}
 .esame-conto path{fill:color-mix(in srgb,var(--c) 16%,#080C17);stroke:var(--c);stroke-width:2;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 60%,transparent))}
-.esame-conto b{position:relative;font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.05em}
+.esame-conto b{position:relative;font-family:var(--f-display);font-weight:800;font-size:2.1rem;line-height:1;letter-spacing:-.05em}
+.esame-conto b.tre{font-size:1.5rem}
 .esame-conto small{position:relative;color:var(--ink-2);font-size:.82rem;font-weight:500}
 .esame h3{font-size:1.34rem;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
 .esame-testo>p{margin-top:5px;color:var(--ink-2);font-size:.95rem}
@@ -401,6 +403,8 @@
   .se-griglia{grid-template-columns:minmax(0,1fr) 340px;gap:20px}
   .esame{grid-template-columns:100px minmax(0,1fr);padding:18px}
   .esame-conto{width:100px;height:100px}
+  .esame-conto b{font-size:1.8rem}
+  .esame-conto b.tre{font-size:1.28rem}
   .esame-az{grid-column:2;display:flex;flex-wrap:wrap;margin-top:8px}
   .ag-spiega ol{grid-template-columns:1fr 1fr}
 }
@@ -436,7 +440,8 @@
   .vi-testa .btn-grad{width:100%}
   .esame{grid-template-columns:82px minmax(0,1fr);gap:6px 15px;padding:16px 15px;border-radius:26px;align-items:start}
   .esame-conto{width:82px;height:82px}
-  .esame-conto b{font-size:1.9rem}
+  .esame-conto b{font-size:1.46rem}
+  .esame-conto b.tre{font-size:1.06rem}
   .esame h3{font-size:1.18rem}
   .esame-az{grid-column:1/-1}
   .esame-az>*{flex:1}

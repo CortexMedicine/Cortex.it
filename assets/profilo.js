@@ -855,7 +855,7 @@
   /* ---------- l'Agenda nelle altre pagine ----------
      Il motore (agenda-motore.js) si carica solo quando serve: nei corsi se c'e' un piano attivo, nella pagina principale e nel profilo se
      l'Agenda e' usata. I due codici li scrive strumenti/aggiorna.py. */
-  const AGENDA_MOTORE_V = '7a46a008', AGENDA_CORSO_V = 'f4b0c6c0';
+  const AGENDA_MOTORE_V = '8a83eece', AGENDA_CORSO_V = 'f4b0c6c0';
   const inArrivo = {};
   function caricaFile(file, v) {
     if (!inArrivo[file]) inArrivo[file] = new Promise((ok, no) => {
