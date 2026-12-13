@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/stile.css?v=3ce46e10">
+<link rel="stylesheet" href="assets/stile.css?v=ea9b172c">
 <meta name="robots" content="noindex">
 <meta name="google-adsense-account" content="ca-pub-4799258583643482">
 <script>document.documentElement.classList.add('js')</script>
@@ -43,6 +43,7 @@
     </a>
     <nav class="nav-link" aria-label="Sezioni">
       <a href="index.html#percorso" class="solo-largo">Anni e corsi</a>
+      <a href="agenda.html">Agenda</a>
       <a href="come-funziona.html">Come funziona</a>
       <a href="semestre-filtro.html">Semestre Filtro</a>
       <a href="contatti.html">Contatti</a>
@@ -57,6 +58,7 @@
       <summary aria-label="Apri il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></summary>
       <nav class="menu-tel-voci" aria-label="Sezioni">
         <a href="index.html#percorso">Anni e corsi</a>
+        <a href="agenda.html">Agenda</a>
         <a href="semestre-filtro.html">Semestre Filtro</a>
         <a href="giochi.html" data-cx-se="nuovo">Sala giochi</a>
         <a href="come-funziona.html">Come funziona</a>
@@ -83,14 +85,14 @@
         <article class="sp-passo">
           <span class="sp-n" aria-hidden="true">1</span>
           <h2>Sul dispositivo da cui parti</h2>
-          <p>Crea il file con i progressi di tutti i corsi e il tuo profilo. Dal telefono puoi mandartelo subito, per esempio su WhatsApp o per email; dal computer finisce nella cartella Download.</p>
+          <p>Crea il file con i progressi di tutti i corsi, la tua Agenda e il tuo profilo. Dal telefono puoi mandartelo subito, per esempio su WhatsApp o per email; dal computer finisce nella cartella Download.</p>
           <button type="button" class="btn-grad" id="crea-file">Crea il file dei progressi</button>
           <p class="sp-esito" id="esito-crea" role="status" hidden></p>
         </article>
         <article class="sp-passo">
           <span class="sp-n" aria-hidden="true">2</span>
           <h2>Sull'altro dispositivo</h2>
-          <p>Apri questa pagina (<b>www.cortexmed.it/<wbr>progressi.html</b>, la trovi anche in fondo a ogni pagina di Cortex) e carica il file: progressi ed exp si uniscono a quelli che hai già.</p>
+          <p>Apri questa pagina (<b>www.cortexmed.it/<wbr>progressi.html</b>, la trovi anche in fondo a ogni pagina di Cortex) e carica il file: progressi, Agenda ed exp si uniscono a quelli che hai già.</p>
           <label class="btn-vetro sp-carica"><input type="file" id="carica-file" accept=".json,application/json">Carica il file dei progressi</label>
           <div class="sp-anteprima" id="anteprima" hidden></div>
           <p class="sp-esito" id="esito-carica" role="status" hidden></p>
@@ -99,7 +101,7 @@
 
       <h2>Buono a sapersi</h2>
       <ul>
-        <li>Il file contiene i progressi nei corsi (risposte date, flashcard, simulazioni) e il tuo profilo: avatar, exp e i dati che hai scritto sul tesserino (nome, matricola, anno, università…), se li hai scritti. Nient'altro.</li>
+        <li>Il file contiene i progressi nei corsi (risposte date, flashcard, simulazioni), la tua Agenda (esami, piano di ripasso e libretto con i voti) e il tuo profilo: avatar, exp e i dati che hai scritto sul tesserino (nome, matricola, anno, università…), se li hai scritti. Nient'altro.</li>
         <li>Non passa dai server di Cortex: resta tra i tuoi dispositivi.</li>
         <li>Puoi ripetere il passaggio tutte le volte che vuoi, in tutti e due i sensi: non si perde niente, e per ogni domanda vale la risposta più recente.</li>
         <li>In navigazione anonima i progressi non restano salvati: usa una finestra normale del browser.</li>
@@ -126,16 +128,17 @@
     <div class="piede-note">
       <p>Non sostituisce libri di testo, lezioni e indicazioni dei docenti.</p>
       <p>I progressi restano salvati nel browser che usi, senza bisogno di un account. <a class="piede-sposta" href="progressi.html">Spostali su un altro dispositivo</a>.</p>
-      <p class="piede-legale"><a href="semestre-filtro.html">Semestre Filtro</a><a href="chi-siamo.html">Chi siamo</a><a href="sostieni.html">Sostieni</a><a href="privacy.html">Privacy e cookie</a><a href="contatti.html">Contatti</a><!--cortex:argomenti--><a href="argomenti/index.html">Indice degli argomenti</a><!--/cortex:argomenti--></p>
+      <p class="piede-legale"><a href="agenda.html">Agenda</a><a href="semestre-filtro.html">Semestre Filtro</a><a href="chi-siamo.html">Chi siamo</a><a href="sostieni.html">Sostieni</a><a href="privacy.html">Privacy e cookie</a><a href="contatti.html">Contatti</a><!--cortex:argomenti--><a href="argomenti/index.html">Indice degli argomenti</a><!--/cortex:argomenti--></p>
     </div>
   </div>
   <p class="piede-scritta" aria-hidden="true">Cortex</p>
 </footer>
 
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script>
-<script src="catalogo.js?v=93a8995c"></script>
+<script src="catalogo.js?v=64a7db7f"></script>
 <script src="assets/pagina.js?v=de81010f"></script>
-<script src="assets/progressi.js?v=e534c900"></script>
-<!--cortex:profilo--><script defer src="assets/avatar.js?v=c9126bfa"></script><script defer src="assets/profilo.js?v=4a88ef58"></script><!--/cortex:profilo-->
+<script src="assets/agenda-motore.js?v=7a46a008"></script>
+<script src="assets/progressi.js?v=3222dd7a"></script>
+<!--cortex:profilo--><script defer src="assets/avatar.js?v=c9126bfa"></script><script defer src="assets/profilo.js?v=07c7c852"></script><!--/cortex:profilo-->
 </body>
 </html>

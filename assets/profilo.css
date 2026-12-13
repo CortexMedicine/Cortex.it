@@ -80,6 +80,10 @@
 .tessera-dati dd{margin:2px 0 0;font-family:var(--f-display);font-weight:700;font-size:1.02rem;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .tessera-dati dd small{font-family:var(--f-testo);font-weight:500;font-size:.72rem;color:var(--muted)}
 .tessera-dati dd.fatto{color:var(--fitc)}
+.tessera-dati div:has(dd a){position:relative}
+.tessera-dati dd a{color:inherit;text-decoration:none}
+.tessera-dati dd a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.tessera-dati div:has(dd a:hover){border-color:var(--fitc)}
 .tessera-codice{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;color:var(--muted);font-family:var(--f-mono);font-size:.66rem;letter-spacing:.14em}
 .tessera-codice #t-barre{display:flex;align-items:flex-end;gap:2px;height:22px;opacity:.75}
 .tessera-codice #t-barre i{display:block;width:2px;height:100%;background:currentColor;border-radius:1px}

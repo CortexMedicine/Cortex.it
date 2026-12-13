@@ -29,7 +29,8 @@
     apertaBase: 4, apertaPunti: 10, apertaRipetuta: 1,
     casoBase: 8, casoPunti: 12, casoRipetuto: 2,
     esamePerDomanda: 0.5, esameSuperato: 40, esame24: 20, esame27: 20, esameLode: 20,
-    obiettivo: 100, bonusObiettivo: 20, bonusSerie: 5, serieMax: 10
+    obiettivo: 100, bonusObiettivo: 20, bonusSerie: 5, serieMax: 10,
+    piano: 30                           // il piano di oggi dell'Agenda, chiuso tutto
   };
   const SPILLA_ESERCIZI = 100;          // esercizi fatti in un corso per avere la sua spilla
   // exp totale che serve per arrivare a un livello: 150, 450, 900, 1.500, 2.250 ...
@@ -148,15 +149,37 @@
   // malus = l'exp persa quando muore l'avatar di «Accudisci» (una voce per ogni morte, cosi' spostando i progressi non si conta due volte)
   const totale = p => Math.max(0, somma(p.retro) + somma(p.exp) - somma(p.malus));
   function expDelGiorno(p, g) { let n = 0; for (const d in p.giorni) n += +(p.giorni[d] && p.giorni[d][g]) || 0; return n; }
+  /* Chi ha un piano di ripasso nell'Agenda ha come obiettivo del giorno il piano, al posto dei 100 exp. Qui si legge soltanto quello che
+     l'Agenda (agenda-motore.js) tiene in "cortex-agenda-v1": gli esami, i giorni liberi e il registro dei giorni
+     ({n: previsti, f: fatti, c: piano chiuso} oppure {l: 1} se non c'era niente da fare). */
+  const K_AGENDA = 'cortex-agenda-v1';
+  let memoAgenda = { raw: null, s: null };
+  function agenda() {
+    const raw = leggiLS(K_AGENDA) || '';
+    if (memoAgenda.raw !== raw) { const s = oggetto(raw); memoAgenda = { raw, s: s && Array.isArray(s.esami) ? s : null }; }
+    return memoAgenda.s;
+  }
+  function pianoDel(g) { const s = agenda(), x = s && s.giorni && s.giorni[g]; return x && typeof x === 'object' ? x : null; }
+  function haPiano() { const s = agenda(), g = chiaveGiorno(adesso()); return !!s && s.esami.some(e => e && e.piano && !e.chiuso && e.data >= g); }
+  function pianoDiOggi() { const x = pianoDel(chiaveGiorno(adesso())); return x && x.n > 0 && haPiano() ? x : null; }
+  // i giorni liberi scelti nell'Agenda e il giorno dell'esame non interrompono la serie, anche se quel giorno Cortex non e' stato aperto
+  function giornoLibero(g) {
+    const s = agenda(); if (!s) return false;
+    const x = pianoDel(g); if (x) return !!x.l;
+    if (s.esami.some(e => e && e.piano && e.data === g)) return true;
+    if (!s.esami.some(e => e && e.piano && e.piano.da <= g && e.data > g)) return false;
+    const scelto = s.speciali && s.speciali[g];
+    return scelto === 0 || scelto !== 1 && Array.isArray(s.riposo) && s.riposo.indexOf(new Date(g + 'T12:00').getDay()) >= 0;
+  }
+  const giornoFatto = (p, g) => expDelGiorno(p, g) >= EXP.obiettivo || !!(pianoDel(g) || {}).c;
   // giorni di fila con l'obiettivo raggiunto; se oggi non e' ancora raggiunto, la serie di ieri resta "viva"
   function serie(p, ts) {
-    ts = ts || adesso();
-    const d = new Date(ts); d.setHours(12, 0, 0, 0);
-    let n = 0;
-    if (expDelGiorno(p, chiaveGiorno(d.getTime())) >= EXP.obiettivo) n = 1;
-    for (;;) {
+    const d = new Date(ts || adesso()); d.setHours(12, 0, 0, 0);
+    let n = giornoFatto(p, chiaveGiorno(d.getTime())) ? 1 : 0;
+    for (let i = 0; i < 4000; i++) {
       d.setDate(d.getDate() - 1);
-      if (expDelGiorno(p, chiaveGiorno(d.getTime())) >= EXP.obiettivo) n++; else break;
+      const g = chiaveGiorno(d.getTime());
+      if (giornoFatto(p, g)) n++; else if (!giornoLibero(g)) break;
     }
     return n;
   }
@@ -164,10 +187,11 @@
   function riassunto(p) {
     p = p || carica();
     const tot = totale(p), lv = livelloDa(tot), base = soglia(lv), prox = soglia(lv + 1);
-    const expOggi = expDelGiorno(p, chiaveGiorno(adesso())), s = serie(p);
+    const expOggi = expDelGiorno(p, chiaveGiorno(adesso())), s = serie(p), piano = pianoDiOggi();
     return {
       tot, livello: lv, titolo: titoloDi(lv), nelLivello: tot - base, perLivello: prox - base, frazione: Math.max(0, Math.min(1, (tot - base) / (prox - base))),
-      mancano: prox - tot, expOggi, obiettivo: EXP.obiettivo, obiettivoFatto: expOggi >= EXP.obiettivo, serie: s,
+      mancano: prox - tot, expOggi, obiettivo: EXP.obiettivo, obiettivoFatto: piano ? !!piano.c : expOggi >= EXP.obiettivo, serie: s,
+      piano: piano ? { n: piano.n, f: piano.f, chiuso: !!piano.c } : null, oggiConta: giornoFatto(p, chiaveGiorno(adesso())),
       record: Math.max(+p.record.serie || 0, s), giorni: giorniDiStudio(p), nome: p.nome || '', dati: Object.assign({}, p.dati), avatar: avatarDi(p), dev: p.dev
     };
   }
@@ -244,12 +268,14 @@
     if (delta > 0) {
       p.exp[p.dev] = (+p.exp[p.dev] || 0) + delta;
       mio[g] = (+mio[g] || 0) + delta;
-      // obiettivo del giorno: una volta al giorno, con un extra che cresce con la serie
-      if (primaGiorno < EXP.obiettivo && primaGiorno + delta >= EXP.obiettivo && !p.premiati[g]) {
-        p.premiati[g] = 1;
+      // obiettivo del giorno: una volta al giorno, con un extra che cresce con la serie. Con un piano dell'Agenda l'obiettivo e' chiudere il piano
+      if (opz.piano || !pianoDiOggi() && primaGiorno < EXP.obiettivo && primaGiorno + delta >= EXP.obiettivo) {
         serieOra = serie(p, ts);
-        bonus = Math.max(1, Math.round((EXP.bonusObiettivo + EXP.bonusSerie * Math.min(serieOra, EXP.serieMax)) * mc.molt));
-        p.exp[p.dev] += bonus; mio[g] += bonus;
+        if (!p.premiati[g]) {
+          p.premiati[g] = 1;
+          bonus = Math.max(1, Math.round((EXP.bonusObiettivo + EXP.bonusSerie * Math.min(serieOra, EXP.serieMax)) * mc.molt));
+          p.exp[p.dev] += bonus; mio[g] += bonus;
+        }
         if (serieOra > (+p.record.serie || 0)) p.record.serie = serieOra;
       }
       potaGiorni(mio);
@@ -262,10 +288,17 @@
     if (!delta && !nuovi.length) return null;
     memoSpille = null; salva(p);
     const tot = totale(p), lv = livelloDa(tot);
-    const esito = { delta, grezzo, molt: mc.molt, media: mc.media, bonus, voci, tot, livello: lv, primaLivello: primaLv, serie: serieOra, obiettivoRaggiunto: bonus > 0, nuoviOggetti: [], nuoveSpille: nuovi, missioni: opz.missioni || [], tutteLeMissioni: !!opz.tutte, silenzio: !!opz.silenzio, p };
+    const esito = { delta, grezzo, molt: mc.molt, media: mc.media, bonus, voci, tot, livello: lv, primaLivello: primaLv, serie: serieOra, obiettivoRaggiunto: bonus > 0, nuoviOggetti: [], nuoveSpille: nuovi, missioni: opz.missioni || [], tutteLeMissioni: !!opz.tutte, piano: !!opz.piano, silenzio: !!opz.silenzio, p };
     if (lv > primaLv) esito.nuoviOggetti = oggettiDeiLivelli(primaLv + 1, lv);
     emetti('exp', esito);
     return esito;
+  }
+  // il piano di oggi e' chiuso: lo chiamano la pagina dell'Agenda e agenda-corso.js. Si premia una volta al giorno
+  function premiaPiano() {
+    const x = pianoDiOggi(), p = carica(), k = 'piano:' + chiaveGiorno(adesso());
+    if (!x || !x.c || p.premiati[k]) return null;
+    p.premiati[k] = 1; salva(p);
+    return assegna([{ exp: EXP.piano, motivo: 'Piano di oggi' }], { piano: true });
   }
   function potaGiorni(mio) { const k = Object.keys(mio).sort(); while (k.length > 400) delete mio[k.shift()]; }
   function oggettiDeiLivelli(da, a) {
@@ -689,6 +722,7 @@
     ANNI, carica, riassunto, avatarDi, impostaAvatar, impostaNome, impostaDati, disponibile, trovaOggetto, oggettiDeiLivelli, spille, controllaSpille,
     esporta, unisci, accreditaImport, azzera, su, fmt, esc, pericoloCura, controllaCura, LIVELLI_PERSI, moltiplicatoreCura, moltiplicatoreDi, FASCE_CURA,
     MISS, missioni: statoMissioni, missioniDi, dalGioco,
+    premiaPiano, haPiano, caricaAgenda, giornoFatto: g => giornoFatto(carica(), g),
     // fino a che livello hai gia' visto gli oggetti nella pagina Profilo (per segnare quelli nuovi)
     livelloVisto(nuovo) {
       const p = carica();
@@ -818,6 +852,30 @@
     });
     return guidaInArrivo;
   }
+  /* ---------- l'Agenda nelle altre pagine ----------
+     Il motore (agenda-motore.js) si carica solo quando serve: nei corsi se c'e' un piano attivo, nella pagina principale e nel profilo se
+     l'Agenda e' usata. I due codici li scrive strumenti/aggiorna.py. */
+  const AGENDA_MOTORE_V = '7a46a008', AGENDA_CORSO_V = 'f4b0c6c0';
+  const inArrivo = {};
+  function caricaFile(file, v) {
+    if (!inArrivo[file]) inArrivo[file] = new Promise((ok, no) => {
+      const el = document.createElement('script'); el.src = RADICE + 'assets/' + file + '?v=' + v; el.async = true;
+      el.onload = ok; el.onerror = () => { delete inArrivo[file]; el.remove(); no(new Error(file)); };
+      document.head.appendChild(el);
+    });
+    return inArrivo[file];
+  }
+  function caricaAgenda() { return (window.CortexAgenda ? Promise.resolve() : caricaFile('agenda-motore.js', AGENDA_MOTORE_V)).then(() => window.CortexAgenda); }
+  // nei corsi: a fine sessione il riquadro «Piano di oggi», e il ritorno all'Agenda se la sessione e' partita da li'
+  function agendaNelCorso() { if (window.__cortexAgenda || haPiano()) caricaAgenda().then(() => caricaFile('agenda-corso.js', AGENDA_CORSO_V)).catch(() => {}); }
+  // la voce «Agenda» nei menu: le pagine degli argomenti sono piu' di mille e non ce l'hanno scritta
+  function vociAgenda() {
+    document.querySelectorAll('.nav-link, .menu-tel-voci').forEach(n => {
+      if (n.querySelector('a[href*="agenda.html"]')) return;
+      const a = document.createElement('a'); a.href = RADICE + 'agenda.html'; a.textContent = 'Agenda';
+      n.insertBefore(a, n.children[1] || null);
+    });
+  }
   const apriVideo = (nome, opz) => caricaGuida().then(G => G.apri(nome, opz)).catch(() => false);
   const apriNovita = opz => caricaGuida().then(G => G.novita(opz)).catch(() => false);
 
@@ -849,7 +907,9 @@
 /* nella barra dei corsi l'avatar non deve mandare a capo le altre voci: se lo spazio manca si accorcia l'etichetta dell'anno */
 .rm-nav-in .rm-back,.rm-nav-in .rm-prog{flex:none;white-space:nowrap}
 .rm-nav-in .rm-dove{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:400px){.rm-nav .rm-dove{display:none}.rm-nav-in .cxp-chip{margin-left:auto}}
+@media (max-width:480px){.rm-nav .rm-nav-in{gap:2px;padding-left:14px;padding-right:12px}html body .rm-nav-in .rm-prog{padding:6px 8px}.rm-nav-in:has(.cxp-chip) .rm-dove{display:none}.rm-nav-in .rm-dove+.cxp-chip{margin-left:auto}}
+@media (max-width:400px){.rm-nav .rm-dove{display:none}}
+@media (max-width:349px){.rm-nav-in .rm-prog:not(.rm-agenda){display:none}}
 @media (max-width:380px){.cxp-chip{width:54px}.cxp-xp b{font-size:9px}}
 .cxp-piu{position:fixed;z-index:400;pointer-events:none;padding:3px 10px;border-radius:999px;background:linear-gradient(100deg,#3DF5A6,#5B8CFF 60%,#FF4D9D);color:#04060C;font:700 12.5px/1.5 var(--f-mono,"IBM Plex Mono",ui-monospace,monospace);white-space:nowrap;box-shadow:0 8px 24px -8px rgba(91,140,255,.9);animation:cxp-sale 1.5s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes cxp-sale{0%{opacity:0;transform:translate(-50%,-8px) scale(.8)}18%{opacity:1;transform:translate(-50%,6px) scale(1)}70%{opacity:1;transform:translate(-50%,10px)}100%{opacity:0;transform:translate(-50%,18px)}}
@@ -1043,7 +1103,10 @@ html.cx-fun-arriva .cx-fun-faccia{animation:cx-fun-salta .7s var(--molla,cubic-b
       if (titolo) righe.push((e.missioni.length === 1 ? 'Missione compiuta: ' : 'Missioni compiute: ') + elenco(e.missioni) + ' (' + premio + ')');
       else { titolo = e.missioni.length === 1 ? 'Missione compiuta' : 'Missioni compiute'; e.missioni.forEach(t => righe.push(t)); righe.push(premio); }
     }
-    if (e.obiettivoRaggiunto) {
+    if (e.piano) {
+      const regalo = '+' + (e.delta + e.bonus) + ' exp' + (e.serie > 1 ? ' · ' + e.serie + ' giorni di fila' : '');
+      if (titolo) righe.push('Piano di oggi chiuso: ' + regalo); else { titolo = 'Piano di oggi chiuso'; righe.push(regalo); }
+    } else if (e.obiettivoRaggiunto) {
       const regalo = '+' + e.bonus + ' exp in regalo' + (e.serie > 1 ? ' · ' + e.serie + ' giorni di fila' : '');
       if (titolo) righe.push('Obiettivo di oggi raggiunto: ' + regalo);
       else { titolo = 'Obiettivo di oggi raggiunto'; righe.push(regalo); }
@@ -1110,7 +1173,9 @@ html.cx-fun-arriva .cx-fun-faccia{animation:cx-fun-salta .7s var(--molla,cubic-b
       ? '<b>+0 exp</b> questa volta'
       : `<b>+${fmt(sessione.exp)} exp</b> in questa sessione` + (sessione.molt !== 1 ? ` · ${volte(sessione.molt)} con «Accudisci»` : '');
     const prossimo = `Livello ${r.livello} · ${esc(r.titolo)} · mancano <b>${fmt(r.mancano)} exp</b> al livello ${r.livello + 1}`;
-    const oggi = r.obiettivoFatto
+    const oggi = r.piano                                           // il conto del piano lo mostra gia' agenda-corso.js, subito sotto
+      ? !r.serie ? 'Chiudi il piano di oggi: comincia la serie dei giorni di fila' : r.oggiConta ? `${r.serie} ${r.serie === 1 ? 'giorno' : 'giorni'} di fila` : `Serie di ${r.serie} ${r.serie === 1 ? 'giorno' : 'giorni'} da tenere viva`
+      : r.obiettivoFatto
       ? `<span class="cxp-ok">Obiettivo di oggi raggiunto</span>` + (r.serie > 1 ? ` · ${r.serie} giorni di fila` : '')
       : `Obiettivo di oggi: ${fmt(r.expOggi)} di ${r.obiettivo} exp` + (r.serie > 0 ? ` · serie di ${r.serie} ${r.serie === 1 ? 'giorno' : 'giorni'} da tenere viva` : '');
     const nota = zero ? 'Le domande già consolidate oggi non danno exp: prova quelle nuove o gli errori da rivedere.' : oggi;
@@ -1165,7 +1230,7 @@ html.cx-fun-arriva .cx-fun-faccia{animation:cx-fun-salta .7s var(--molla,cubic-b
   su('risposte', e => { if (inCorso) sessione.risposte += e.n; });      // quante risposte ha la sessione in corso (per la missione delle sessioni)
   window.addEventListener('storage', ev => {
     if (ev.key === K_MODO && (ev.newValue === 'nuovo') !== NUOVO) { location.reload(); return; }     // cambiato in un'altra scheda
-    if (ev.key === K) { disegnaChip(); disegnaMissioni(); if (document.querySelector('#sess .cxp-fine')) mettiFine(); } else if (Object.keys(GIOCHI).some(k => GIOCHI[k].chiave === ev.key)) disegnaMissioni();
+    if (ev.key === K || ev.key === K_AGENDA) { disegnaChip(); disegnaMissioni(); if (document.querySelector('#sess .cxp-fine')) mettiFine(); } else if (Object.keys(GIOCHI).some(k => GIOCHI[k].chiave === ev.key)) disegnaMissioni();
   });
   // tornando indietro da un'altra pagina il browser puo' rimettere questa com'era: l'avatar va aggiornato
   window.addEventListener('pageshow', ev => { if (ev.persisted) { disegnaChip(); disegnaMissioni(); } });
@@ -1359,6 +1424,7 @@ html.cx-fun-arriva .cx-fun-faccia{animation:cx-fun-salta .7s var(--molla,cubic-b
     if (suTutorial()) tutorial();
     if (apriGuida()) return;
     // anche nel classico spille e missioni si aggiornano (in silenzio): l'exp e' gia' pronta quando si accende il nuovo Cortex
+    if (inCorso) agendaNelCorso(); else vociAgenda();
     if (inCorso) { if (NUOVO) seguiCorso(); } else { controllaSpille(); premiGioco(); verificaMissioni(); }
     if (NUOVO) { disegnaChip(); disegnaMissioni(); }
     avvisoModo();

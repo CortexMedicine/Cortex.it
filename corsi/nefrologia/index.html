@@ -32,7 +32,7 @@
 </style>
 <title>Nefrologia e Urologia · Cortex</title><!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
 </head><body>
-<nav class="rm-nav" aria-label="Cortex"><div class="rm-nav-in"><a class="rm-back" href="../../index.html#anno-4-s1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutti i corsi</a><a class="rm-prog" href="../../materie/nefrologia.html">Programma</a><span class="rm-dove">IV anno<span class="rm-lungo"> · 1° semestre</span></span></div></nav>
+<nav class="rm-nav" aria-label="Cortex"><div class="rm-nav-in"><a class="rm-back" href="../../index.html#anno-4-s1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutti i corsi</a><a class="rm-prog" href="../../materie/nefrologia.html">Programma</a><a class="rm-prog rm-agenda" href="../../agenda.html?corso=nefrologia">Agenda</a><span class="rm-dove">IV anno<span class="rm-lungo"> · 1° semestre</span></span></div></nav>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2634,12 +2634,12 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('samp
   const perId = a => a.map(it => it.id), daId = a => a.map(id => BYID.get(id)).filter(Boolean);
   const elenco = [a => [perId(a[0]), a[1]], a => [daId(a[0]), a[1]]];
   const MODI = {
-    startQuiz: elenco, startFlash: elenco, startOpen: elenco,
+    startMix: elenco, startQuiz: elenco, startFlash: elenco, startOpen: elenco,
     startCase: [a => [a[0].id], a => [CASEBY.get(a[0])]],
     startCmp: [a => [a[0].id], a => [CMPBY.get(a[0])]]
   };
-  const CON_ELENCO = {startQuiz: 1, startFlash: 1, startOpen: 1};
-  const base = {startQuiz, startFlash, startOpen, startCase, startCmp};
+  const CON_ELENCO = {startMix: 1, startQuiz: 1, startFlash: 1, startOpen: 1};
+  const base = {startMix, startQuiz, startFlash, startOpen, startCase, startCmp};
   // le sessioni con un elenco di domande partono sempre senza doppioni
   const orig = {};
   Object.keys(base).forEach(nome => {
@@ -2652,19 +2652,22 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('samp
     let dati = null;
     try{ dati = MODI[nome][0](a); }catch(e){}
     if(!valido(dati)) return orig[nome](...a);
-    try{ sessionStorage.setItem(K, JSON.stringify({f: nome, a: dati})); }catch(e){ return orig[nome](...a); }
+    try{ sessionStorage.setItem(K, JSON.stringify({f: nome, a: dati, g: window.__cortexAgenda})); }catch(e){ return orig[nome](...a); }
     const da = SESS.from || CUR;
     if(typeof window.__cortexRicarica === 'function') window.__cortexRicarica(da);
     else { try{ history.replaceState(null, '', '#' + da); }catch(e){} location.reload(); }
   }
+  startMix = (...a) => avvia('startMix', a);
   startQuiz = (...a) => avvia('startQuiz', a);
   startFlash = (...a) => avvia('startFlash', a);
   startOpen = (...a) => avvia('startOpen', a);
   startCase = (...a) => avvia('startCase', a);
   startCmp = (...a) => avvia('startCmp', a);
-  // dopo il ricaricamento: riparte la sessione chiesta
+  // dopo il ricaricamento: riparte la sessione chiesta. Se l'ha chiesta l'Agenda (g), assets/agenda-corso.js alla fine riporta al piano di oggi
   let r = null;
   try{ r = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); }catch(e){}
+  if(r && r.g) window.__cortexAgenda = r.g;
+  window.__cortexSalva = saveLocal;        // agenda-corso.js salva subito l'ultima risposta, prima di dire a che punto e' il piano
   if(r && MODI[r.f]){
     setTimeout(() => {
       let a = null;
@@ -2931,6 +2934,7 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('samp
   var inRicarica = false;
   function ricarica(vista){
     if(inRicarica) return;
+    if(window.__cortexRitorno && window.__cortexRitorno()) return;        // sessione aperta dall'Agenda: si torna li'
     inRicarica = true;
     try{ sessionStorage.setItem('cortex-ricarica', '1'); }catch(e){}
     try{ history.replaceState(null, '', '#' + (vista || 'studio')); }catch(e){}
@@ -2992,5 +2996,5 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('samp
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script>
-<!--cortex:profilo--><script defer src="../../assets/avatar.js?v=c9126bfa"></script><script defer src="../../assets/profilo.js?v=4a88ef58"></script><!--/cortex:profilo-->
+<!--cortex:profilo--><script defer src="../../assets/avatar.js?v=c9126bfa"></script><script defer src="../../assets/profilo.js?v=07c7c852"></script><!--/cortex:profilo-->
 </body></html>

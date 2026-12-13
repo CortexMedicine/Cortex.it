@@ -361,10 +361,66 @@ function scegliSemestre(s){
 }
 elPannello.addEventListener('click', e=>{ const b = e.target.closest('[data-sem]'); if(b) scegliSemestre(+b.dataset.sem); });
 
+/* ---------- l'Agenda: con un piano attivo, al posto di «Riprendi lo studio» c'e' quello che resta da fare oggi ----------
+   Il motore (assets/agenda-motore.js, l'indirizzo e' in data-agenda) si carica solo se c'e' almeno un esame in calendario. */
+let AG = null, agInArrivo = false;
+function agendaUsata(){ try{ const s = JSON.parse(localStorage.getItem('cortex-agenda-v1') || 'null'); return !!(s && Array.isArray(s.esami) && s.esami.some(e=>!e.chiuso)); }catch(e){ return false; } }
+function caricaAgenda(){
+  if(agInArrivo || !agendaUsata()) return;
+  agInArrivo = true;
+  const pronta = ()=>{ AG = window.CortexAgenda || null; agInArrivo = false; if(!AG) return disegnaRiprendi(); AG.prepara().catch(()=>{}).then(()=>disegnaRiprendi()); };
+  if(window.CortexAgenda) return pronta();
+  const el = document.createElement('script'); el.src = elRiprendi.dataset.agenda; el.onload = pronta; el.onerror = ()=>{ el.remove(); pronta(); };
+  document.head.appendChild(el);
+}
+const traGiorni = n => n === 0 ? 'oggi' : n === 1 ? 'domani' : `tra ${n} giorni`;
+const siParte = c => ({r:'dal ripasso', s:'dalla simulazione', o:'dall\'interrogazione', g:'dalle figure'})[c.k] || 'da «' + c.t[0] + '»';
+function cartaOggi(){
+  const s = AG.leggi(), sit = AG.situazione(s), piani = AG.conPiano(s); if(!piani.length) return '';
+  const colore = AG.CORSI[piani[0].corsi[0]].c, esami = piani.slice(0,2).map(e=>`${esc(e.nome)} ${traGiorni(AG.mancano(e))}`).join(' · ') + (piani.length>2 ? ' · …' : '');
+  const oggiEsame = AG.inArrivo(s).find(e=>AG.mancano(e)===0), v = sit.prossimo, resta = sit.n - sit.f;
+  let titolo, det = '', via = false;
+  if(oggiEsame){ titolo = `In bocca al lupo per ${esc(oggiEsame.nome)}`; det = 'Oggi c\'è l\'esame: niente di nuovo da studiare'; }
+  else if(!sit.pronto){ titolo = 'Il piano di oggi'; det = 'Apri l\'Agenda per prepararlo'; }
+  else if(sit.libero){ titolo = 'Oggi riposo'; det = 'Il piano ne tiene già conto'; }
+  else if(!sit.n){ titolo = piani.every(e=>AG.numero(e.piano.da) > sit.g) ? 'Il piano è pronto' : 'Oggi niente da fare'; det = 'Se vuoi, puoi portarti avanti'; }
+  else if(sit.chiuso){ titolo = 'Per oggi hai finito'; det = `Fatti tutti e ${fmt(sit.n)}`; }
+  else{ via = true; titolo = sit.f ? (resta===1 ? 'Ne resta uno' : `Ne restano ${fmt(resta)}`) : `Oggi ${fmt(sit.n)} ${plur(sit.n,'esercizio','esercizi')}`; det = `Circa ${AG.aParole(sit.w-sit.wf)}${v ? ' · si parte ' + esc(siParte(v.c)) : ''}`; }
+  return `<div class="riprendi-card oggi-card" style="--c:${esc(colore)}">
+    <span class="oggi-cellula">${AG.miniCellula(sit.n ? sit : {n:0,f:0,w:0,wf:0,chiuso:sit.libero || !sit.n})}</span>
+    <span class="rip-testo"><span class="rip-occhiello">${esami}</span><a class="rip-titolo" href="agenda.html">${titolo}</a><span class="rip-det">${det}</span></span>
+    ${via ? `<button type="button" class="btn-grad" id="oggi-via">${sit.f ? 'Continua' : 'Comincia'} ${FRECCIA}</button>` : `<a class="btn-vetro" href="agenda.html">Apri l'Agenda</a>`}</div>`;
+}
+// senza un piano attivo: l'esame gia' passato di cui manca il voto, oppure il prossimo in calendario
+function esameInVista(){
+  const s = AG.leggi(), fatto = AG.daRegistrare(s).pop(), es = fatto || AG.inArrivo(s)[0]; if(!es) return null;
+  const n = AG.mancano(es), nome = esc(es.nome), colore = es.corsi.length ? AG.CORSI[es.corsi[0]].c : '#9DB2FF';
+  if(fatto) return {colore, cella:['?',''], occhiello:'Esame passato', frase:`Com'è andata ${nome}?`, det:'Segna il voto: la media si aggiorna', azione:'Segna il voto', href:'agenda.html'};
+  const v = {colore, cella:[n, n===1 ? 'giorno' : 'giorni'], occhiello:'Prossimo esame', frase: n ? `${nome} è ${traGiorni(n)}` : `Oggi c'è ${nome}`, det:'La data è in calendario', azione:'Apri l\'Agenda', href:'agenda.html'};
+  if(!n) return {...v, cella:['oggi',''], det:'In bocca al lupo'};
+  return es.corsi.length ? {...v, det:'Manca ancora il piano di ripasso', azione:'Prepara il piano', href:'agenda.html?prepara=' + es.corsi.map(encodeURIComponent).join(',')} : v;
+}
+const cartaEsame = v => `<div class="riprendi-card oggi-card" style="--c:${esc(v.colore)}">
+    <span class="oggi-cellula">${AG.miniCellula({n:0,f:0,w:0,wf:0}, v.cella)}</span>
+    <span class="rip-testo"><span class="rip-occhiello">${v.occhiello}</span><a class="rip-titolo" href="${esc(v.href)}">${v.frase}</a><span class="rip-det">${v.det}</span></span>
+    <a class="btn-grad" href="${esc(v.href)}">${v.azione} ${FRECCIA}</a></div>`;
+elRiprendi.addEventListener('click', e=>{ if(!e.target.closest('#oggi-via')) return; const v = AG.situazione().prossimo; if(v) AG.avvia(v); else location.href = 'agenda.html'; });
+
 /* ---------- riprendi, numeri e novita' ---------- */
 function disegnaRiprendi(){
-  const r = recente();
-  if(!r){ elRiprendi.hidden = true; elRiprendi.innerHTML = ''; return; }
+  const r = recente(), usata = agendaUsata(), oggi = usata && AG ? cartaOggi() : '', invito = $('#invito-agenda');
+  if(invito) invito.hidden = usata;
+  if(usata && !AG && agInArrivo) return;                                   // un istante: il motore dell'Agenda sta arrivando
+  elRiprendi.setAttribute('aria-label', oggi ? 'Il piano di oggi' : 'Riprendi lo studio');
+  const SPOSTA = 'Studi anche su un altro dispositivo? <a href="progressi.html">Sposta i progressi</a>';
+  const vista = usata && AG ? esameInVista() : null, nota = !vista ? SPOSTA : `${vista.frase}${/\?$/.test(vista.frase) ? '' : ':'} <a href="${esc(vista.href)}">${/\?$/.test(vista.frase) ? vista.azione : vista.azione.charAt(0).toLowerCase() + vista.azione.slice(1)}</a>`;
+  if(oggi){
+    const altro = r && !AG.conPiano(AG.leggi()).some(e=>e.corsi.includes(r.c.slug)) ? `Riprendi <a href="${esc(r.c.href)}">${esc(r.c.titolo)}</a> · ` : '';
+    elRiprendi.innerHTML = oggi + `<p class="rip-nota">${AG.daRegistrare(AG.leggi()).length ? nota : altro + SPOSTA}</p>`;
+    elRiprendi.hidden = false;
+    return;
+  }
+  if(!r){ elRiprendi.hidden = !vista; elRiprendi.innerHTML = vista ? cartaEsame(vista) : ''; return; }
   const {c,p} = r;
   const dettaglio = p.visti && p.tot
     ? `${fmt(p.visti)} di ${fmt(p.tot)} ${p.cosa} ${p.fatti}, ${fmt(p.consolidati)} ${plur(p.consolidati,p.cons[0],p.cons[1])}`
@@ -373,7 +429,7 @@ function disegnaRiprendi(){
     <span class="rip-anello">${anello(p,72)}<span class="rip-pct">${p.pctVisti}%</span></span>
     <span class="rip-testo"><span class="rip-occhiello">Riprendi lo studio</span><span class="rip-titolo">${esc(c.titolo)}</span><span class="rip-det">${dettaglio}${p.ultimo?' · ultimo studio '+quando(p.ultimo):''}</span></span>
     <span class="btn-grad">Continua ${FRECCIA}</span></a>
-    <p class="rip-nota">Studi anche su un altro dispositivo? <a href="progressi.html">Sposta i progressi</a></p>`;
+    <p class="rip-nota">${nota}</p>`;
   elRiprendi.hidden = false;
 }
 function disegnaNumeri(){
@@ -396,6 +452,8 @@ function contaSu(){
 }
 function disegnaNovita(){
   const el = $('#novita');
+  // finche' non la usi, la novita' e' l'Agenda; dopo, l'ultimo corso pubblicato
+  if(!agendaUsata()){ el.href = 'agenda.html'; el.innerHTML = `<span class="nv-et">${SCINTILLA}Nuovo</span><span class="nv-t">Agenda · cosa studiare oggi per l'esame</span>${FRECCIA}`; el.hidden = false; return; }
   const ultimo = CORSI.filter(c=>c.href).sort((a,b)=>(b.ordine||0)-(a.ordine||0))[0];
   if(!ultimo){ el.hidden = true; return; }
   el.href = ultimo.href;
@@ -807,7 +865,7 @@ function disegnaNastro(){
 }
 
 /* ---------- aggiornamenti: tornando indietro da un corso, o studiando in un'altra scheda ---------- */
-function aggiorna(){ disegnaRiprendi(); disegnaPannello(false); }
+function aggiorna(){ if(AG) AG.prepara().catch(()=>{}).then(()=>disegnaRiprendi()); else caricaAgenda(); disegnaRiprendi(); disegnaPannello(false); }
 window.addEventListener('pageshow', e=>{ if(e.persisted){ chiudiSpot(); aggiorna(); } });
 window.addEventListener('storage', aggiorna);
 
@@ -819,6 +877,7 @@ disegnaPiedeAnni();
 suScorrimento();
 disegnaNovita();
 disegnaNumeri();
+caricaAgenda();
 disegnaRiprendi();
 costruisciSentiero();
 disegnaSentiero();

@@ -66,7 +66,9 @@
       $('#t-barra').style.width = (r.frazione * 100).toFixed(1) + '%';
       $('#t-exp').innerHTML = `Mancano <b>${fmt(r.mancano)} exp</b> al livello ${r.livello + 1}`;
       const oggi = $('#t-oggi');
-      oggi.innerHTML = r.obiettivoFatto ? 'Fatto' : `${fmt(r.expOggi)}<small> / ${r.obiettivo}</small>`;
+      // con un piano nell'Agenda l'obiettivo di oggi e' il piano: si vede a che punto sei e il riquadro porta li'
+      oggi.innerHTML = r.piano ? `<a href="agenda.html">${r.piano.chiuso ? 'Fatto' : `${fmt(r.piano.f)}<small> / ${fmt(r.piano.n)}</small>`}</a>` : r.obiettivoFatto ? 'Fatto' : `${fmt(r.expOggi)}<small> / ${r.obiettivo}</small>`;
+      oggi.previousElementSibling.textContent = r.piano ? 'Piano di oggi' : 'Obiettivo di oggi';
       oggi.classList.toggle('fatto', r.obiettivoFatto);
       $('#t-serie').textContent = r.serie;
       $('#t-tot').textContent = fmt(r.tot);
@@ -336,6 +338,7 @@
         ['Caso clinico o confronto completato', 'fino a ' + (E.casoBase + E.casoPunti)],
         ['Simulazione da 30 domande superata', 'da ' + (15 + E.esameSuperato) + ' a ' + (15 + E.esameSuperato + E.esame24 + E.esame27 + E.esameLode)],
         ['Obiettivo del giorno: ' + E.obiettivo + ' exp', 'da ' + (E.bonusObiettivo + E.bonusSerie) + ' a ' + (E.bonusObiettivo + E.bonusSerie * E.serieMax)],
+        ['Piano di oggi chiuso nell\'Agenda: vale anche come obiettivo del giorno', E.piano],
         ['Missione del giorno (sono tre: due di studio, una in Corsa in corsia)', P.MISS.exp],
         ['Tutte e tre le missioni di oggi', P.MISS.tutte],
         ['Moltiplicatore di «Accudisci il tuo avatar»: dalla prima cura, la media delle cinque barre moltiplica tutta l\'exp', 'da ×0,5 a ×1,25']

@@ -3,7 +3,8 @@
    e, sull'altro dispositivo, lo si carica: i progressi vengono uniti, per ogni domanda vince la risposta piu' recente.
    Il file non passa da nessun server: resta tra i dispositivi di chi lo usa.
    Nel file viaggia anche il profilo (avatar, nome, exp e oggetti sbloccati, gestiti da profilo.js): sull'altro
-   dispositivo si unisce a quello che c'e', senza contare due volte la stessa exp. */
+   dispositivo si unisce a quello che c'e', senza contare due volte la stessa exp. E viaggia l'Agenda (esami, piano e
+   libretto, gestiti da agenda-motore.js): per ogni esame e ogni voto vince la modifica piu' recente. */
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
@@ -13,6 +14,11 @@ const fmt = n => Number(n).toLocaleString('it-IT');
 const plur = (n, uno, tanti) => fmt(n) + ' ' + (n === 1 ? uno : tanti);
 // profilo.js viene caricato dopo questo file: lo cerco al momento dell'uso
 const profiloApi = () => window.CortexProfilo || null;
+const AGENDA = window.CortexAgenda || null;
+const agendaQui = () => AGENDA ? AGENDA.esporta() : null;            // null se non c'e' ne' un esame ne' un voto
+const elencoDi = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1];
+// «i progressi di 3 corsi, l'Agenda e il profilo»
+const contenuto = (corsi, agenda, profilo) => elencoDi([corsi ? 'i progressi di ' + plur(corsi, 'corso', 'corsi') : '', agenda ? 'l\'Agenda' : '', profilo ? 'il profilo' : ''].filter(Boolean));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function leggi(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function oggetto(raw){ try{ const o = JSON.parse(raw); return o && typeof o === 'object' ? o : null; }catch(e){ return null; } }
@@ -53,11 +59,12 @@ function disegnaStato(){
   const v = qui();
   if(!elStato) return;
   if(!v.length){
-    elStato.innerHTML = 'Su questo dispositivo <b>non ci sono ancora progressi</b>. Se arrivi da un altro dispositivo, carica il suo file qui sotto.';
+    elStato.innerHTML = agendaQui() ? 'Su questo dispositivo c\'è la tua <b>Agenda</b>, ma ancora nessun progresso nei corsi.'
+      : 'Su questo dispositivo <b>non ci sono ancora progressi</b>. Se arrivi da un altro dispositivo, carica il suo file qui sotto.';
     return;
   }
   const tot = v.reduce((a, x) => ({voci: a.voci + x.n.voci, esami: a.esami + x.n.esami}), {voci: 0, esami: 0});
-  elStato.innerHTML = 'Su questo dispositivo hai progressi in <b>' + plur(v.length, 'corso', 'corsi') + '</b>: ' + riassunto(tot) + '.';
+  elStato.innerHTML = 'Su questo dispositivo hai progressi in <b>' + plur(v.length, 'corso', 'corsi') + '</b>: ' + riassunto(tot) + '.' + (agendaQui() ? ' C\'è anche la tua <b>Agenda</b>.' : '');
 }
 
 /* ---------- 1) crea il file ---------- */
@@ -73,8 +80,8 @@ function scarica(file){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 btnCrea.addEventListener('click', async () => {
-  const v = qui();
-  if(!v.length){
+  const v = qui(), agenda = agendaQui();
+  if(!v.length && !agenda){
     messaggio(esitoCrea, 'Su questo dispositivo non ci sono ancora progressi da spostare.', 'ko');
     return;
   }
@@ -84,8 +91,9 @@ btnCrea.addEventListener('click', async () => {
   const PROFILO = profiloApi();
   const profilo = PROFILO ? PROFILO.esporta() : null;
   if(profilo) pacco.profilo = profilo;
+  if(agenda) pacco.agenda = agenda;
   const file = new File([JSON.stringify(pacco)], nomeFile(), {type: 'application/json'});
-  const quanti = plur(v.length, 'corso', 'corsi') + (profilo ? ' e il tuo profilo' : '');
+  const cosa = contenuto(v.length, agenda, profilo);
   // sul telefono: condivisione (WhatsApp, email, Drive...); sul computer: download
   if(TOCCO && navigator.canShare && navigator.share){
     let puo = false;
@@ -93,7 +101,7 @@ btnCrea.addEventListener('click', async () => {
     if(puo){
       try{
         await navigator.share({files: [file], title: 'Progressi di Cortex'});
-        messaggio(esitoCrea, 'File inviato: contiene i progressi di ' + quanti + '. Ora aprilo sull\'altro dispositivo, da questa stessa pagina.', 'ok');
+        messaggio(esitoCrea, 'File inviato: contiene ' + cosa + '. Ora aprilo sull\'altro dispositivo, da questa stessa pagina.', 'ok');
         return;
       }catch(e){
         if(e && e.name === 'AbortError') return;   // condivisione annullata
@@ -101,7 +109,7 @@ btnCrea.addEventListener('click', async () => {
     }
   }
   scarica(file);
-  messaggio(esitoCrea, 'File salvato: <b>' + esc(file.name) + '</b>, con i progressi di ' + quanti + '. ' +
+  messaggio(esitoCrea, 'File salvato: <b>' + esc(file.name) + '</b>. Contiene ' + cosa + '. ' +
     (TOCCO ? 'Lo trovi nei download: mandalo all\'altro dispositivo, per esempio su WhatsApp o per email.'
            : 'Lo trovi nella cartella Download: mandalo all\'altro dispositivo, per esempio su WhatsApp o per email.'), 'ok');
 });
@@ -131,9 +139,9 @@ function unisci(locale, arrivo){
   ['sel', 'exp', 'opts', 'drafts'].forEach(k => { if(out[k] == null && arrivo[k] != null) out[k] = arrivo[k]; });
   return out;
 }
-let inArrivo = null, profiloInArrivo = null;
+let inArrivo = null, profiloInArrivo = null, agendaInArrivo = null;
 function annulla(){
-  inArrivo = null; profiloInArrivo = null;
+  inArrivo = null; profiloInArrivo = null; agendaInArrivo = null;
   elAnteprima.hidden = true;
   elAnteprima.innerHTML = '';
   inFile.value = '';
@@ -155,20 +163,21 @@ inFile.addEventListener('change', () => {
       .filter(x => x.o && typeof x.o === 'object')
       .map(x => Object.assign(x, {n: conta(x.o)}))
       .filter(x => x.n.voci || x.n.esami);
-    if(!voci.length){
+    const agenda = AGENDA && pacco.agenda && typeof pacco.agenda === 'object' && pacco.agenda.v === 1 ? pacco.agenda : null;
+    if(!voci.length && !agenda){
       annulla();
       messaggio(esitoCarica, 'Nel file non ci sono progressi dei corsi di Cortex.', 'ko');
       return;
     }
-    inArrivo = voci;
+    inArrivo = voci; agendaInArrivo = agenda;
     profiloInArrivo = pacco.profilo && typeof pacco.profilo === 'object' ? pacco.profilo : null;
     const quando = pacco.creato ? new Date(pacco.creato) : null;
     const data = quando && !isNaN(quando) ? ' creato il ' + quando.toLocaleDateString('it-IT', {day: 'numeric', month: 'long'}) +
       ' alle ' + quando.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '';
-    elAnteprima.innerHTML = '<p class="sp-ant-t">File' + esc(data) + ': progressi di <b>' + plur(voci.length, 'corso', 'corsi') + '</b>' + (profiloInArrivo && profiloApi() ? ' e profilo' : '') + '</p>' +
+    elAnteprima.innerHTML = '<p class="sp-ant-t">File' + esc(data) + ': <b>' + contenuto(voci.length, agenda, profiloInArrivo && profiloApi()) + '</b></p>' +
       '<ul class="sp-lista">' + voci.map(x => '<li><span class="sp-orb" style="--c:' + esc(x.c.colore || '#5B8CFF') + '">' + esc(x.c.sigla || '') +
         '</span><span>' + esc(x.c.titolo) + '<small>' + riassunto(x.n) + '</small></span></li>').join('') + '</ul>' +
-      '<p class="sp-nota">I progressi del file si aggiungono a quelli di questo dispositivo: non si perde niente. Se hai risposto alla stessa domanda su tutti e due, vale la risposta più recente.' + (profiloInArrivo && profiloApi() ? ' Anche l\'exp si somma, e resta l\'avatar modificato per ultimo.' : '') + '</p>' +
+      '<p class="sp-nota">I progressi del file si aggiungono a quelli di questo dispositivo: non si perde niente. Se hai risposto alla stessa domanda su tutti e due, vale la risposta più recente.' + (profiloInArrivo && profiloApi() ? ' Anche l\'exp si somma, e resta l\'avatar modificato per ultimo.' : '') + (agenda ? ' Gli esami e i voti dell\'Agenda si uniscono allo stesso modo.' : '') + '</p>' +
       '<div class="sp-azioni"><button type="button" class="btn-grad" id="unisci">Unisci i progressi</button><button type="button" class="btn-vetro" id="annulla">Annulla</button></div>';
     elAnteprima.hidden = false;
     $('#annulla').addEventListener('click', annulla);
@@ -180,7 +189,7 @@ inFile.addEventListener('change', () => {
 function applica(){
   if(!inArrivo) return;
   const fatti = [], falliti = [];
-  const PROFILO = profiloApi(), profilo = profiloInArrivo;
+  const PROFILO = profiloApi(), profilo = profiloInArrivo, agenda = agendaInArrivo;
   inArrivo.forEach(({c, o}) => {
     const k = c.progressi.chiave;
     try{
@@ -191,24 +200,25 @@ function applica(){
       if(PROFILO && !profilo){ try{ PROFILO.accreditaImport(k, prima, dopo); }catch(e){} }
     }catch(e){ falliti.push(c); }
   });
-  let profiloUnito = false;
-  if(PROFILO && profilo && fatti.length){ try{ profiloUnito = PROFILO.unisci(profilo); }catch(e){} }
+  let profiloUnito = false, agendaUnita = false;
+  if(agenda){ try{ agendaUnita = AGENDA.unisci(agenda); }catch(e){} }
+  if(PROFILO && profilo && (fatti.length || agendaUnita)){ try{ profiloUnito = PROFILO.unisci(profilo); }catch(e){} }
   if(PROFILO){ try{ PROFILO.controllaSpille(); }catch(e){} }
   annulla();
   disegnaStato();
   let html = '';
-  if(fatti.length){
-    html += '<b>Fatto!</b> Ho unito i progressi di ' + plur(fatti.length, 'corso', 'corsi') + (profiloUnito ? ' e il tuo profilo' : '') + '. Apri un corso per continuare da dove eri rimasto:' +
-      '<span class="sp-vai">' + fatti.map(c => '<a href="' + esc(c.href) + '">' + esc(c.titolo) + '</a>').join('') + '</span>';
+  if(fatti.length || agendaUnita){
+    html += '<b>Fatto!</b> Ho unito ' + contenuto(fatti.length, agendaUnita, profiloUnito) + '. ' + (fatti.length ? 'Apri un corso per continuare da dove eri rimasto:' : 'Apri l\'Agenda per continuare:') +
+      '<span class="sp-vai">' + (agendaUnita ? '<a href="agenda.html">Agenda</a>' : '') + fatti.map(c => '<a href="' + esc(c.href) + '">' + esc(c.titolo) + '</a>').join('') + '</span>';
   }
   if(falliti.length){
     html += (html ? '<br>' : '') + 'Non sono riuscito a salvare ' + falliti.map(c => esc(c.titolo)).join(', ') +
       ': il browser non ha spazio o blocca il salvataggio (per esempio in navigazione anonima).';
   }
-  messaggio(esitoCarica, html, fatti.length ? 'ok' : 'ko');
+  messaggio(esitoCarica, html, fatti.length || agendaUnita ? 'ok' : 'ko');
 }
 
 disegnaStato();
 // se i progressi cambiano in un'altra scheda (per esempio studiando), lo stato si aggiorna
-addEventListener('storage', e => { if(!e.key || /-allenamento-v1$|^ripasso/.test(e.key)) disegnaStato(); });
+addEventListener('storage', e => { if(!e.key || /-allenamento-v1$|^ripasso|^cortex-agenda/.test(e.key)) disegnaStato(); });
 })();
