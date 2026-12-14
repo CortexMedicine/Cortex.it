@@ -13,10 +13,10 @@
 
   const st = document.createElement('style');
   st.textContent = `
-.ag-fine{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 18px;margin:2px 0;padding:16px 18px;border-radius:22px;overflow:hidden;isolation:isolate;font-family:var(--f-body,system-ui,sans-serif);
-  background:radial-gradient(420px 200px at 0 0,rgba(61,245,166,.13),transparent 70%),radial-gradient(420px 220px at 100% 100%,rgba(255,77,157,.12),transparent 70%),var(--vetro,rgba(255,255,255,.04));border:1px solid var(--bordo-2,rgba(255,255,255,.15))}
-.ag-fine .ag-mini{width:88px;height:88px;display:block;overflow:visible;filter:drop-shadow(0 8px 22px rgba(91,140,255,.35))}
-.ag-fine h3{margin:0;font:700 1.12rem/1.25 var(--f-display,"Syne",system-ui,sans-serif);letter-spacing:-.01em;color:var(--ink,#EEF3FF)}
+.ag-fine{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 18px;margin:2px 0;padding:16px 18px;border-radius:22px;font-family:var(--f-body,system-ui,sans-serif);background:var(--vetro,rgba(255,255,255,.04));border:1px solid var(--bordo-2,rgba(255,255,255,.15))}
+.ag-fine .ag-mini{width:72px;height:72px;display:block}
+html[data-theme="light"] .ag-fine{--casella:#0B1020;--casella-testo:#EEF3FF}
+.ag-fine h3{margin:0;font:700 1.12rem/1.25 var(--f-display,"Syne",system-ui,sans-serif);font-variant-numeric:lining-nums;letter-spacing:-.01em;color:var(--ink,#EEF3FF)}
 .ag-fine p{margin:4px 0 0;color:var(--ink-2,#B4BED3);font-size:.92rem;line-height:1.45}
 .ag-fine p b{color:var(--ink,#EEF3FF);font-weight:600}
 .ag-az{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}
@@ -28,7 +28,7 @@
 .ag-nota{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 18px;padding:12px 16px;border-radius:16px;border:1px solid var(--bordo-2,rgba(255,255,255,.15));background:var(--vetro,rgba(255,255,255,.04));color:var(--ink-2,#B4BED3);font-size:.94rem}
 .ag-nota b{color:var(--ink,#EEF3FF)}
 .ag-nota a{margin-left:auto;color:var(--ink,#EEF3FF);font-weight:600;text-underline-offset:4px}
-@media (max-width:480px){.ag-fine{padding:14px;gap:4px 14px}.ag-fine .ag-mini{width:72px;height:72px}.ag-az .btn{width:100%}.ag-az a.ag-torna{margin:0 auto}.ag-nota a{margin-left:0}}
+@media (max-width:480px){.ag-fine{padding:14px;gap:4px 14px}.ag-fine .ag-mini{width:60px;height:60px}.ag-az .btn{width:100%}.ag-az a.ag-torna{margin:0 auto}.ag-nota a{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.ag-fine.chiuso .ag-mini{animation:none}}`;
   document.head.appendChild(st);
 
@@ -66,7 +66,7 @@
     const titolo = sit.chiuso || !sit.n ? 'Per oggi hai finito' : manca === 1 ? 'Ne resta uno' : 'Ne restano ' + manca;
     const testo = sit.chiuso || !sit.n ? (sit.n > 1 ? 'Fatti tutti e ' + sit.n + '. ' : '') + diFila() + (v ? 'Se vuoi, continua a portarti avanti.' : 'A domani.')
       : 'Circa ' + A.aParole(sit.w - sit.wf) + ' per chiudere il piano di oggi.' + (v ? ' Poi: ' + poi(v) + '.' : '');
-    el.innerHTML = A.miniCellula(sit) + '<div><h3>' + titolo + '</h3><p>' + testo + '</p></div><div class="ag-az">' +
+    el.innerHTML = A.miniCasella(sit) + '<div><h3>' + titolo + '</h3><p>' + testo + '</p></div><div class="ag-az">' +
       (v ? '<button type="button" class="btn primary" data-ag="avanti">' + (sit.chiuso ? 'Continua' : 'Avanti con il piano') + '</button><a class="ag-torna" href="' + esc(AGENDA) + '">' + (dallAgenda ? 'Torna all\'Agenda' : 'Apri l\'Agenda') + '</a>'
         : '<a class="btn primary" href="' + esc(AGENDA) + '">' + (dallAgenda ? 'Torna all\'Agenda' : 'Apri l\'Agenda') + '</a>') + '</div>';
     el.addEventListener('click', e => { if (e.target.closest('[data-ag="avanti"]')) avanti(); });

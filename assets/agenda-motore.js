@@ -565,32 +565,30 @@
   }
   const aParole = sec => tempo(sec).replace(/^1 h/, '1 ora').replace(/ h/, ' ore').replace(/^1 min$/, '1 minuto').replace(/min$/, 'minuti').replace(/(ora|ore) (\d)/, '$1 e $2');
   const migliaia = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  // una membrana morbida: punti su un cerchio, raggi un po' diversi, curve continue
-  function goccia(cx, cy, r, semi, fase) {
-    const n = 8, p = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = r * (1 + semi[i % semi.length] * Math.sin(i * 2.399 + fase)); p.push([cx + Math.cos(a) * k, cy + Math.sin(a) * k]); }
-    let d = 'M' + p[0].map(x => x.toFixed(1)).join(','); const q = i => p[(i + n) % n];
-    for (let i = 0; i < n; i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += ' C' + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(x => x.toFixed(1)).join(','); }
-    return d + 'Z';
-  }
-  // la cellula piccola (pagina principale, profilo, fine sessione nei corsi): quanto e' pieno il piano di oggi. Ha gia' dentro colori e onda
-  let quante = 0;
-  function miniCellula(sit, testo) {                                          // testo: [in grande, in piccolo], al posto di «fatti, di quanti»
-    const t = testo || [migliaia(sit.f), 'di ' + migliaia(sit.n)], lungo = String(t[0]).length, corpo = lungo > 4 ? 16 : lungo > 3 ? 19 : lungo > 2 ? 22 : 28;
-    const i = 'agm' + ++quante, f = goccia(50, 50, 43, [.055, .075, .045, .08, .05], 2.1), p = sit.chiuso ? 1 : sit.w ? sit.wf / sit.w : 0, y = sit.chiuso ? -8 : 90 - p * 78;
-    const fermo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), onda = 'M0,4 q12.5,-4 25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 V110 H0 Z';
-    const muovi = d => fermo ? '' : '<animateTransform attributeName="transform" type="translate" from="0 0" to="' + d + ' 0" dur="5s" repeatCount="indefinite"/>';
-    return '<svg class="ag-mini" viewBox="0 0 100 100" role="img" aria-label="' + (testo ? testo.join(' ').trim() : 'Piano di oggi: ' + sit.f + ' di ' + sit.n + ' fatti') + '"><defs><linearGradient id="' + i + 'g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3DF5A6"/><stop offset=".5" stop-color="#5B8CFF"/><stop offset="1" stop-color="#FF4D9D"/></linearGradient><clipPath id="' + i + 'c"><path d="' + f + '"/></clipPath></defs>' +
-      '<g clip-path="url(#' + i + 'c)"><rect width="100" height="100" fill="#0C1428"/><g transform="translate(0 ' + y.toFixed(1) + ')"><g opacity=".45" transform="translate(0 -3)"><path d="' + onda + '" fill="url(#' + i + 'g)">' + muovi(-50) + '</path></g><path d="' + onda + '" fill="url(#' + i + 'g)">' + muovi(-100) + '</path></g></g>' +
-      '<path d="' + f + '" fill="none" stroke="url(#' + i + 'g)" stroke-width="3"/>' +
-      (sit.chiuso ? '<path d="M33 51.5l12 12 23-25" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
-        : '<g fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:rgba(5,9,20,.55);stroke-width:3px;font-family:var(--f-display,Syne,system-ui,sans-serif)"><text x="50" y="' + (t[1] ? 55 : 60) + '" style="font-size:' + corpo + 'px;font-weight:800">' + t[0] + '</text><text x="50" y="72" style="font:600 13px var(--f-testo,var(--f-body,system-ui,sans-serif))">' + t[1] + '</text></g>') + '</svg>';
+  // la casella piccola (pagina principale e fine sessione nei corsi): e' quella di oggi nel calendario dell'Agenda, con la barra di quello che hai fatto.
+  // Verde con la spunta quando il piano e' finito, solo il bordo quando si riposa. Con testo, [in grande, in piccolo], e colore e' la casella di un esame.
+  // E' bianca con le scritte scure; dove lo sfondo e' chiaro la pagina cambia --casella e --casella-testo
+  const MESI3 = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  const CASELLA = 'var(--casella,#EEF3FF)', TESTO = 'var(--casella-testo,#05070D)'; let quante = 0;
+  function miniCasella(sit, testo, colore) {
+    const g = chiave(sit.g || oggi()).split('-'), fatto = !colore && !!(sit.n && sit.chiuso), riposo = !colore && !!sit.libero, barra = !colore && !fatto && !riposo && sit.n > 0, p = sit.w ? Math.min(1, sit.wf / sit.w) : 0, id = 'agm' + ++quante;
+    const t = testo || [+g[2], MESI3[g[1] - 1]], lungo = String(t[0]).length, corpo = lungo > 3 ? 23 : lungo > 2 ? 25 : 37, scuro = !colore && !riposo, sopra = !testo;
+    const dice = testo ? testo.join(' ').trim() : fatto ? 'Piano di oggi finito' : riposo ? 'Oggi riposo' : sit.n ? 'Piano di oggi: ' + sit.f + ' di ' + sit.n + ' fatti' : 'Oggi, ' + t.join(' ');
+    const quadro = (c, altro) => '<rect x="2" y="2" width="96" height="96" rx="24" fill="' + c + '"' + (altro || '') + '/>';
+    return '<svg class="ag-mini" viewBox="0 0 100 100" role="img" aria-label="' + dice + '">' +
+      (colore ? quadro('#0A0D16') + quadro(colore, ' fill-opacity=".22" stroke="' + colore + '" stroke-width="2.5"') : riposo ? quadro('none', ' stroke="' + CASELLA + '" stroke-width="3"') : quadro(fatto ? '#3DF5A6' : CASELLA)) +
+      (fatto ? '<path d="M30 52.5l14 14 27-30" fill="none" stroke="#05070D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
+        : '<g text-anchor="middle" fill="' + (scuro ? TESTO : colore ? '#EEF3FF' : CASELLA) + '"><text x="50" y="' + (sopra ? barra ? 62 : 69 : t[1] ? 56 : 50 + corpo * .36) + '" style="font:800 ' + corpo + 'px var(--f-display,Syne,system-ui,sans-serif);letter-spacing:-.03em;font-variant-numeric:lining-nums">' + t[0] + '</text>' +
+          (t[1] ? '<text x="50" y="' + (sopra ? barra ? 28 : 35 : 77) + '" fill-opacity=".66" style="font:600 14px var(--f-testo,var(--f-body,system-ui,sans-serif))">' + t[1] + '</text>' : '') + '</g>') +
+      (barra ? '<defs><linearGradient id="' + id + '"><stop offset="0" stop-color="#12B877"/><stop offset=".5" stop-color="#5B8CFF"/><stop offset="1" stop-color="#FF4D9D"/></linearGradient></defs><rect x="18" y="75" width="64" height="7" rx="3.5" fill="' + TESTO + '" fill-opacity=".14"/>' +
+        (p ? '<rect x="18" y="75" width="' + Math.max(7, 64 * p).toFixed(1) + '" height="7" rx="3.5" fill="url(#' + id + ')"/>' : '') : '') + '</svg>';
   }
 
   window.CortexAgenda = {
     K, CORSI, MISURE, SEC, RADICE, VOTI, leggi, salva, cambia, su, idNuovo, esporta, unisci, pieno,
     oggi, chiave, numero, settimana, mezzanotte, studia, giorniDiStudio, mancano, inArrivo, daRegistrare, conPiano, finaleDi, finaleAuto,
     corso, prepara, situazione, aggiorna, portaAvanti, deboli, preparazione, stima, previsione, avvia, avviaVoci, etichetta, codici, blocco, pagina, TANTO,
-    carriera, nomeVoto, base, mediaDaBase, tempo, aParole, goccia, miniCellula,
+    carriera, nomeVoto, base, mediaDaBase, tempo, aParole, miniCasella,
     _prova: { materiale, daRipassare, calcola, chiudiGiorni, firma, contaCompito, riparti, progressi, compiti }
   };
 })();

@@ -186,13 +186,13 @@ mark{background:rgba(61,245,166,.18);color:#D9FFF0;border-radius:5px;padding:0 2
 }
 
 /* con un piano nell'Agenda: il riquadro di oggi. Tutta la scheda porta all'Agenda, il pulsante fa partire il compito */
-.oggi-cellula{flex:none;display:block;width:84px;height:84px;filter:drop-shadow(0 8px 24px rgba(91,140,255,.4))}
-.oggi-cellula svg{display:block;width:100%;height:100%;overflow:visible}
-.oggi-card .rip-titolo{color:var(--ink);text-decoration:none;font-size:1.42rem}
+.oggi-casella{flex:none;display:block;width:76px;height:76px}
+.oggi-casella svg{display:block;width:100%;height:100%}
+.oggi-card .rip-titolo{color:var(--ink);text-decoration:none;font-size:1.42rem;font-variant-numeric:lining-nums}
 .oggi-card .rip-titolo::after{content:"";position:absolute;inset:0}
 .oggi-card .btn-grad,.oggi-card .btn-vetro{position:relative;z-index:1;flex:none}
 .oggi-card .rip-occhiello{overflow:hidden;text-overflow:ellipsis}
-@media (max-width:640px){.oggi-cellula{width:68px;height:68px}.oggi-card .rip-testo{flex-basis:calc(100% - 90px)}.oggi-card .rip-titolo{font-size:1.24rem}.oggi-card .btn-vetro{width:100%;justify-content:center}}
+@media (max-width:640px){.oggi-casella{width:64px;height:64px}.oggi-card .rip-testo{flex-basis:calc(100% - 90px)}.oggi-card .rip-titolo{font-size:1.24rem}.oggi-card .btn-vetro{width:100%;justify-content:center}}
 
 /* ---------- intestazioni di sezione ---------- */
 .sez-testa{max-width:720px;margin:0 auto 34px;text-align:center}
@@ -549,13 +549,13 @@ a.nav-cerca{text-decoration:none}
 .scopri-testo span{color:var(--ink-2);font-size:.93rem;line-height:1.45}
 .scopri .btn-grad svg{transition:transform .4s var(--molla)}
 .scopri:hover .btn-grad svg{transform:translateX(3px)}
-.scopri-agenda{background:radial-gradient(420px 180px at 0 0,rgba(61,245,166,.14),transparent 70%),radial-gradient(420px 200px at 100% 100%,rgba(255,77,157,.12),transparent 70%),rgba(11,16,30,.7);border-color:var(--bordo-2)}
-.scopri-cellula{flex:none;width:64px;height:64px;margin:-4px 0;filter:drop-shadow(0 6px 18px rgba(91,140,255,.4))}
-.scopri-cellula svg{display:block;width:100%;height:100%;overflow:visible}
+.scopri-agenda{border-color:var(--bordo-2)}
+.scopri-calendario{flex:none;width:52px;height:52px}
+.scopri-calendario svg{display:block;width:100%;height:100%}
 .scopri-agenda+.scopri{margin-top:14px}
 .scopri[hidden]{display:none}
 .scopri-agenda[hidden]+.scopri{margin-top:56px}
-@media (max-width:620px){.scopri{flex-wrap:wrap;margin-top:40px}.scopri .btn-grad{width:100%}.scopri-cellula{width:56px;height:56px}.scopri-agenda[hidden]+.scopri{margin-top:40px}}
+@media (max-width:620px){.scopri{flex-wrap:wrap;margin-top:40px}.scopri .btn-grad{width:100%}.scopri-calendario{width:46px;height:46px}.scopri-agenda[hidden]+.scopri{margin-top:40px}}
 
 /* apertura della guida */
 .guida-testa{position:relative;padding:150px 0 40px;background:radial-gradient(900px 520px at 80% 0%,rgba(91,140,255,.12),transparent 62%),radial-gradient(700px 480px at 6% 10%,rgba(61,245,166,.08),transparent 60%),radial-gradient(640px 460px at 50% 100%,rgba(255,77,157,.06),transparent 64%)}

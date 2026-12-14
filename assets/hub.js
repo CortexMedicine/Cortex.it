@@ -375,6 +375,7 @@ function caricaAgenda(){
 }
 const traGiorni = n => n === 0 ? 'oggi' : n === 1 ? 'domani' : `tra ${n} giorni`;
 const siParte = c => ({r:'dal ripasso', s:'dalla simulazione', o:'dall\'interrogazione', g:'dalle figure'})[c.k] || 'da «' + c.t[0] + '»';
+const coloreEsame = e => e.corsi.length && AG.CORSI[e.corsi[0]] ? AG.CORSI[e.corsi[0]].c : '#9DB2FF';
 function cartaOggi(){
   const s = AG.leggi(), sit = AG.situazione(s), piani = AG.conPiano(s); if(!piani.length) return '';
   const colore = AG.CORSI[piani[0].corsi[0]].c, esami = piani.slice(0,2).map(e=>`${esc(e.nome)} ${traGiorni(AG.mancano(e))}`).join(' · ') + (piani.length>2 ? ' · …' : '');
@@ -387,21 +388,21 @@ function cartaOggi(){
   else if(sit.chiuso){ titolo = 'Per oggi hai finito'; det = `Fatti tutti e ${fmt(sit.n)}`; }
   else{ via = true; titolo = sit.f ? (resta===1 ? 'Ne resta uno' : `Ne restano ${fmt(resta)}`) : `Oggi ${fmt(sit.n)} ${plur(sit.n,'esercizio','esercizi')}`; det = `Circa ${AG.aParole(sit.w-sit.wf)}${v ? ' · si parte ' + esc(siParte(v.c)) : ''}`; }
   return `<div class="riprendi-card oggi-card" style="--c:${esc(colore)}">
-    <span class="oggi-cellula">${AG.miniCellula(sit.n ? sit : {n:0,f:0,w:0,wf:0,chiuso:sit.libero || !sit.n})}</span>
+    <span class="oggi-casella">${AG.miniCasella(sit, null, oggiEsame ? esc(coloreEsame(oggiEsame)) : '')}</span>
     <span class="rip-testo"><span class="rip-occhiello">${esami}</span><a class="rip-titolo" href="agenda.html">${titolo}</a><span class="rip-det">${det}</span></span>
     ${via ? `<button type="button" class="btn-grad" id="oggi-via">${sit.f ? 'Continua' : 'Comincia'} ${FRECCIA}</button>` : `<a class="btn-vetro" href="agenda.html">Apri l'Agenda</a>`}</div>`;
 }
 // senza un piano attivo: l'esame gia' passato di cui manca il voto, oppure il prossimo in calendario
 function esameInVista(){
   const s = AG.leggi(), fatto = AG.daRegistrare(s).pop(), es = fatto || AG.inArrivo(s)[0]; if(!es) return null;
-  const n = AG.mancano(es), nome = esc(es.nome), colore = es.corsi.length ? AG.CORSI[es.corsi[0]].c : '#9DB2FF';
+  const n = AG.mancano(es), nome = esc(es.nome), colore = coloreEsame(es);
   if(fatto) return {colore, cella:['?',''], occhiello:'Esame passato', frase:`Com'è andata ${nome}?`, det:'Segna il voto: la media si aggiorna', azione:'Segna il voto', href:'agenda.html'};
   const v = {colore, cella:[n, n===1 ? 'giorno' : 'giorni'], occhiello:'Prossimo esame', frase: n ? `${nome} è ${traGiorni(n)}` : `Oggi c'è ${nome}`, det:'La data è in calendario', azione:'Apri l\'Agenda', href:'agenda.html'};
   if(!n) return {...v, cella:['oggi',''], det:'In bocca al lupo'};
   return es.corsi.length ? {...v, det:'Manca ancora il piano di ripasso', azione:'Prepara il piano', href:'agenda.html?prepara=' + es.corsi.map(encodeURIComponent).join(',')} : v;
 }
 const cartaEsame = v => `<div class="riprendi-card oggi-card" style="--c:${esc(v.colore)}">
-    <span class="oggi-cellula">${AG.miniCellula({n:0,f:0,w:0,wf:0}, v.cella)}</span>
+    <span class="oggi-casella">${AG.miniCasella({}, v.cella, esc(v.colore))}</span>
     <span class="rip-testo"><span class="rip-occhiello">${v.occhiello}</span><a class="rip-titolo" href="${esc(v.href)}">${v.frase}</a><span class="rip-det">${v.det}</span></span>
     <a class="btn-grad" href="${esc(v.href)}">${v.azione} ${FRECCIA}</a></div>`;
 elRiprendi.addEventListener('click', e=>{ if(!e.target.closest('#oggi-via')) return; const v = AG.situazione().prossimo; if(v) AG.avvia(v); else location.href = 'agenda.html'; });

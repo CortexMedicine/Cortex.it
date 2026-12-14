@@ -22,6 +22,7 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent.parent
 CONTROLLA = '--controlla' in sys.argv
 cambiati = []
+in_prova = {}      # con --controlla: che cosa si scriverebbe, cosi' i codici ?v= che dipendono da quei file tornano giusti
 
 
 def leggi(p):
@@ -35,13 +36,15 @@ def scrivi(p, testo):
     if p.exists() and leggi(p) == testo:
         return
     cambiati.append(p.relative_to(RADICE).as_posix())
-    if not CONTROLLA:
+    if CONTROLLA:
+        in_prova[p.resolve()] = nuovo
+    else:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(nuovo)
 
 
 def versione(p):
-    return hashlib.md5(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
+    return hashlib.md5(in_prova.get(p.resolve()) or p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
 
 
 # ---------- 1) gli indici dei corsi ----------
