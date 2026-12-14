@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/stile.css?v=ea9b172c">
-<link rel="stylesheet" href="assets/agenda.css?v=bbeeb479">
+<link rel="stylesheet" href="assets/agenda.css?v=403ae1a6">
 <meta name="google-adsense-account" content="ca-pub-4799258583643482">
 <script>document.documentElement.classList.add('js')</script>
 <!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
@@ -70,14 +70,15 @@
 </header>
 
 <main class="agenda" id="agenda">
+  <h1 class="solo-voce">La tua Agenda</h1>
   <div class="wrap ag-cima">
-    <h1 class="ag-nome">La tua <em>Agenda</em></h1>
     <nav class="ag-schede" id="ag-schede" aria-label="Parti dell'Agenda">
       <i class="ag-goccia" aria-hidden="true"></i>
       <a href="#oggi" data-vista="oggi" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c4.6-.6 8.6 2.9 8.9 7.6.3 5-3.2 9.4-8.3 9.9-5.2.5-9.3-3.3-9.5-8.2C2.9 7.7 7.2 3.8 12 3.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13.2" cy="11" r="2.6" fill="currentColor"/></svg>Oggi</a>
       <a href="#sessione" data-vista="sessione"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v11.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sessione</a>
       <a href="#libretto" data-vista="libretto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5.5A1.5 1.5 0 0 1 5.5 4H18a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2 2 2 0 0 1 2-2h14M8.5 8.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Libretto</a>
     </nav>
+    <button type="button" class="btn-vetro ag-nuovo" id="ag-nuovo" data-fai="nuovo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Aggiungi un esame</span></button>
   </div>
 
   <section class="wrap ag-vista" id="v-oggi" aria-label="Oggi">
@@ -86,15 +87,15 @@
   <section class="wrap ag-vista" id="v-sessione" aria-label="Sessione" hidden></section>
   <section class="wrap ag-vista" id="v-libretto" aria-label="Libretto" hidden></section>
 
-  <section class="wrap ag-spiega">
-    <h2>Come nasce <em>il tuo piano</em></h2>
+  <details class="wrap ag-spiega" open>
+    <summary><h2>Come nasce <em>il tuo piano</em></h2></summary>
     <ol>
       <li class="passo"><h3>Divide il programma</h3><p>Prende i capitoli del corso, toglie quello che hai già fatto e divide domande e flashcard nei giorni che mancano all'esame. Gli ultimi li tiene per il solo ripasso.</p></li>
       <li class="passo"><h3>Insiste dove sbagli</h3><p>Errori, flashcard in scadenza e paragrafi deboli tornano prima delle domande nuove. Se il ripasso cresce, le domande nuove rallentano, ma mai tanto da non finire in tempo.</p></li>
       <li class="passo"><h3>Si rifà ogni giorno</h3><p>Salti un giorno? Non devi spostare niente: quello che manca si distribuisce da solo sui giorni che restano. Conta anche quello che fai aprendo i corsi per conto tuo.</p></li>
       <li class="passo"><h3>Resta nel tuo browser</h3><p>Esami, voti e piano non passano da nessun server e non serve un account. Per averli anche sul telefono c'è <a href="progressi.html">Sposta i progressi</a>.</p></li>
     </ol>
-  </section>
+  </details>
 
   <p class="ag-messaggio" id="ag-messaggio" role="status" aria-live="polite"></p>
 </main>
@@ -126,8 +127,8 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script>
 <script src="catalogo.js?v=64a7db7f"></script>
 <script src="assets/pagina.js?v=de81010f"></script>
-<script src="assets/agenda-motore.js?v=8a83eece"></script>
-<script src="assets/agenda.js?v=6fc929f9"></script>
-<!--cortex:profilo--><script defer src="assets/avatar.js?v=c9126bfa"></script><script defer src="assets/profilo.js?v=a2781c98"></script><!--/cortex:profilo-->
+<script src="assets/agenda-motore.js?v=294f5fd0"></script>
+<script src="assets/agenda.js?v=49c0b094"></script>
+<!--cortex:profilo--><script defer src="assets/avatar.js?v=c9126bfa"></script><script defer src="assets/profilo.js?v=f9f89040"></script><!--/cortex:profilo-->
 </body>
 </html>

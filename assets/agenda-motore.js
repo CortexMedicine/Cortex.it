@@ -410,7 +410,7 @@
         if (x && x.firma === f) { vivi[es.id] = x; T += x.T || 0; return; }
         const da = mezzanotte(g), fatti = x ? x.c.map(c => Object.assign({}, c, { ids: c.ids.filter(id => fatta(voceDi(id, c), da)) })).filter(c => c.ids.length && es.corsi.indexOf(c.s) >= 0 || c.k === 's' && contaCompito(c, g).f) : [];
         const c = calcola(s, es, dati, fatti); c.firma = f; vivi[es.id] = c; T += c.T;
-        if (c.T && c.nuove && !c.finale) es.piano.ritmo = es.piano.ritmo ? Math.round(es.piano.ritmo * .85 + c.T * .15) : c.T;      // il tempo medio al giorno: vale anche per il ripasso finale
+        if (c.T && c.nuove && !c.finale && !(x && es.piano.ritmo)) es.piano.ritmo = es.piano.ritmo ? Math.round(es.piano.ritmo * .85 + c.T * .15) : c.T;      // il tempo medio al giorno, aggiornato una volta al giorno e non a ogni ricalcolo: vale anche per il ripasso finale
       });
       s.oggi.e = vivi;
       if (nuovo && ieri && (ieri.resti || ieri.saltati) && Object.keys(vivi).length) s.oggi.av = Object.assign(ieri, { dopo: T });
