@@ -189,13 +189,18 @@
 /* ---------- gli esami, sotto il calendario ---------- */
 .esami{margin-top:14px;padding:0 2px}
 .esami>h3,.og-deboli h3{font-size:1.18rem}
+.es-testa{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.es-testa .testuale{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-right:0;font-size:.92rem}
+.es-testa .testuale svg{width:16px;height:16px}
 .esami>ul{list-style:none;margin:16px 0 0;padding:0}
 .esame{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 24px;padding:22px 0 24px;border-top:1px solid var(--bordo)}
 .es-conto b{display:block;font-family:var(--f-display);font-weight:800;font-size:3rem;line-height:.88;letter-spacing:-.045em}
 .es-conto b.tre{font-size:2.3rem;line-height:1.14}
 .es-conto b.og{font-size:1.9rem;line-height:1.3}
 .es-conto span{display:block;margin-top:9px;color:var(--muted);font-size:.9rem;line-height:1.3}
-.esame header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.esame header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.esame header h4{flex:1 1 auto;margin-right:auto;overflow-wrap:break-word}
+.es-az{display:flex;gap:16px;flex:none}
 .esame h4{display:flex;align-items:baseline;gap:10px;min-width:0;font-size:1.14rem;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
 .esame h4::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .esame .testuale{flex:none;margin:-8px 0;padding-right:0;font-size:.9rem}
@@ -502,6 +507,7 @@
   .og-pan,.og-deboli{padding-bottom:10px}
   .sette,.cal-griglia{gap:4px}
   .esame{grid-template-columns:76px minmax(0,1fr);column-gap:16px;padding:20px 0 22px}
+  .es-az{gap:12px}
   .es-conto b{font-size:2.15rem}
   .es-conto b.tre{font-size:1.65rem}
   .es-conto b.og{font-size:1.4rem}
