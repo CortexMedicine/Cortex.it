@@ -378,7 +378,7 @@ const siParte = c => ({r:'dal ripasso', s:'dalla simulazione', o:'dall\'interrog
 const coloreEsame = e => e.corsi.length && AG.CORSI[e.corsi[0]] ? AG.CORSI[e.corsi[0]].c : '#9DB2FF';
 function cartaOggi(){
   const s = AG.leggi(), sit = AG.situazione(s), piani = AG.conPiano(s); if(!piani.length) return '';
-  const colore = AG.CORSI[piani[0].corsi[0]].c, esami = piani.slice(0,2).map(e=>`${esc(e.nome)} ${traGiorni(AG.mancano(e))}`).join(' · ') + (piani.length>2 ? ' · …' : '');
+  const colore = coloreEsame(piani[0]), esami = piani.slice(0,2).map(e=>`${esc(e.nome)} ${traGiorni(AG.mancano(e))}`).join(' · ') + (piani.length>2 ? ' · …' : '');
   const oggiEsame = AG.inArrivo(s).find(e=>AG.mancano(e)===0), v = sit.prossimo, resta = sit.n - sit.f;
   let titolo, det = '', via = false;
   if(oggiEsame){ titolo = `In bocca al lupo per ${esc(oggiEsame.nome)}`; det = 'Oggi c\'è l\'esame: niente di nuovo da studiare'; }
@@ -405,7 +405,7 @@ const cartaEsame = v => `<div class="riprendi-card oggi-card" style="--c:${esc(v
     <span class="oggi-casella">${AG.miniCasella({}, v.cella, esc(v.colore))}</span>
     <span class="rip-testo"><span class="rip-occhiello">${v.occhiello}</span><a class="rip-titolo" href="${esc(v.href)}">${v.frase}</a><span class="rip-det">${v.det}</span></span>
     <a class="btn-grad" href="${esc(v.href)}">${v.azione} ${FRECCIA}</a></div>`;
-elRiprendi.addEventListener('click', e=>{ if(!e.target.closest('#oggi-via')) return; const v = AG.situazione().prossimo; if(v) AG.avvia(v); else location.href = 'agenda.html'; });
+elRiprendi.addEventListener('click', e=>{ if(!e.target.closest('#oggi-via')) return; const v = AG.situazione().prossimo; if(v && v.c.k !== 'm') AG.avvia(v); else location.href = 'agenda.html'; });   // il materiale tuo si segna nell'Agenda
 
 /* ---------- riprendi, numeri e novita' ---------- */
 function disegnaRiprendi(){

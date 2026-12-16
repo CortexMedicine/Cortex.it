@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MELD e MELD-Na: calcolatore per la cirrosi e il trapianto di fegato · Cortex</title>
+<meta name="description" content="Calcola il MELD e il MELD-Na da creatinina, bilirubina, INR e sodio, con gli arrotondamenti e i limiti usati per la lista d&#x27;attesa del trapianto di fegato.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="MELD e MELD-Na: calcolatore per la cirrosi e il trapianto di fegato · Cortex">
+<meta property="og:description" content="Calcola il MELD e il MELD-Na da creatinina, bilirubina, INR e sodio, con gli arrotondamenti e i limiti usati per la lista d&#x27;attesa del trapianto di fegato.">
+<link rel="canonical" href="https://www.cortexmed.it/tascabile/meld.html">
+<meta property="og:url" content="https://www.cortexmed.it/tascabile/meld.html">
+<meta property="og:site_name" content="Cortex">
+<meta property="og:image" content="https://www.cortexmed.it/assets/cortex-condivisione.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Cortex: quiz, flashcard, casi clinici e simulazioni d&#x27;esame per ogni corso di Medicina">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070D">
+<link rel="icon" href="../assets/cortex-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cortex-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/stile.css?v=9e81a15c">
+<link rel="stylesheet" href="../assets/tascabile.css?v=5d46b4a1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cortex", "item": "https://www.cortexmed.it/"}, {"@type": "ListItem", "position": 2, "name": "Tascabile di reparto", "item": "https://www.cortexmed.it/tascabile/"}, {"@type": "ListItem", "position": 3, "name": "MELD e MELD-Na", "item": "https://www.cortexmed.it/tascabile/meld.html"}]}</script>
+<meta name="google-adsense-account" content="ca-pub-4799258583643482">
+<script>document.documentElement.classList.add('js')</script>
+<!--cortex:modo--><style>html:not(.cx-nuovo) [data-cx-se="nuovo"],html.cx-nuovo [data-cx-se="classico"],html:not(.cx-sbloccato) [data-cx-stato="sbloccato"],html.cx-sbloccato [data-cx-stato="bloccato"]{display:none!important}html.cx-sbloccato .nav-in .logo-testo{position:relative;top:-9px}html.cx-nuovo .nav-in .logo-testo b::after{content:".fun";display:inline-block;background:linear-gradient(100deg,#FF4D9D,#FFC94D);-webkit-background-clip:text;background-clip:text;color:transparent}html.cx-fun-arriva .nav-in .logo-testo b::after{animation:cx-fun-pop .8s cubic-bezier(.34,1.56,.64,1) .25s both}@keyframes cx-fun-pop{0%{opacity:0;transform:translateY(-.45em) scale(.3) rotate(-20deg)}60%{opacity:1;transform:translateY(.04em) scale(1.2) rotate(6deg)}100%{opacity:1;transform:none}}@media(max-width:720px){html.cx-sbloccato .nav-in .logo-testo{top:-8px}}@media(max-width:420px){html.cx-sbloccato .nav-in .logo-testo{top:-7px}}@media(max-width:374px){html.cx-nuovo .nav-in .nav-cta{display:none}}@media(prefers-reduced-motion:reduce){html.cx-fun-arriva .nav-in .logo-testo b::after{animation:none}}</style><script>(function(){var h=document.documentElement,a=typeof window.__anteprimaVai==='function',m=null,s='',p=null;try{m=localStorage.getItem('cortex-modo');s=localStorage.getItem('cortex-sblocco-v1')||'';p=localStorage.getItem('anteprima-sblocco')}catch(e){}var prova=a&&p!=='sito',sb=prova||/"quando":\d/.test(s),n=sb&&(m==='nuovo'||(m===null&&prova));if(sb)h.classList.add('cx-sbloccato');if(n)h.classList.add('cx-nuovo');try{if(n&&sessionStorage.getItem('cortex-modo-avviso')==='nuovo')h.classList.add('cx-fun-arriva')}catch(e){}})();</script><!--/cortex:modo-->
+</head>
+<body class="pagina-tascabile">
+<div class="scorrimento" aria-hidden="true"><i id="barra-scroll"></i></div>
+<div class="luce" aria-hidden="true"></div>
+<a class="salta" href="#calcolo">Vai al calcolatore</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="../index.html" aria-label="Cortex, pagina iniziale">
+      <img src="../assets/cortex-simbolo.png" alt="" width="36" height="36">
+      <span class="logo-testo"><b>Cortex</b></span>
+    </a>
+    <nav class="nav-link" aria-label="Sezioni">
+      <a href="../index.html#percorso" class="solo-largo">Anni e corsi</a>
+      <a href="../agenda.html">Agenda</a>
+      <a href="../come-funziona.html">Come funziona</a>
+      <a href="../semestre-filtro.html">Semestre Filtro</a>
+      <a href="../contatti.html">Contatti</a>
+      <a href="../sostieni.html" class="nav-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni</a>
+    </nav>
+    <a class="nav-cerca" href="../index.html#cerca" aria-label="Cerca una materia o un argomento">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </a>
+    <a class="nav-giochi" href="../giochi.html" data-cx-se="nuovo" aria-label="Sala giochi" title="Sala giochi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7h9.6a4.4 4.4 0 0 1 4.3 5.4l-.9 3.9a2.5 2.5 0 0 1-4.3 1.1L14 15.4h-4l-1.9 2a2.5 2.5 0 0 1-4.3-1.1l-.9-3.9A4.4 4.4 0 0 1 7.2 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.6v3M6.5 11.1h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.6" cy="10.2" r="1.2" fill="currentColor"/><circle cx="17.4" cy="12.4" r="1.2" fill="currentColor"/></svg></a>
+    <a class="btn-grad piccolo nav-cta" href="../index.html#percorso">I corsi</a>
+    <details class="menu-tel">
+      <summary aria-label="Apri il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></summary>
+      <nav class="menu-tel-voci" aria-label="Sezioni">
+        <a href="../index.html#percorso">Anni e corsi</a>
+        <a href="../agenda.html">Agenda</a>
+        <a href="../semestre-filtro.html">Semestre Filtro</a>
+        <a href="../giochi.html" data-cx-se="nuovo">Sala giochi</a>
+        <a href="../come-funziona.html">Come funziona</a>
+        <a href="../contatti.html">Contatti</a>
+        <a href="../sostieni.html" class="voce-sostieni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.5C1.4 7.5 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3 4.4 6.5-1.8 4.9-9.4 9.5-9.4 9.5z" fill="currentColor"/></svg>Sostieni Cortex</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main>
+  <section class="guida-testa legale-testa tb-testa">
+    <div class="wrap guida-in">
+      <nav class="briciole rivela" aria-label="Percorso"><a href="../index.html">Cortex</a><span aria-hidden="true">›</span><a href="index.html">Tascabile di reparto</a><span aria-hidden="true">›</span><span aria-current="page">MELD e MELD-Na</span></nav>
+      <h1 class="rivela" style="--r:1">MELD e MELD-Na</h1>
+      <p class="lead rivela" style="--r:2">Stima la mortalità a tre mesi nella cirrosi avanzata con quattro esami del sangue. È nato per la TIPS ed è diventato il criterio della lista d'attesa per il trapianto di fegato.</p>
+    </div>
+  </section>
+
+  <section class="tb" id="calcolo">
+    <div class="wrap">
+      <noscript><p class="tb-noscript">Il calcolatore ha bisogno di JavaScript: qui sotto trovi comunque la formula e come si legge il risultato.</p></noscript>
+      <form class="tb-calc" data-calc="meld" autocomplete="off" novalidate aria-label="Calcolatore: MELD e MELD-Na">
+        <div class="tb-calc-testa"><p class="tb-titoletto">Calcolatore</p><button type="reset" class="tb-azzera">Azzera</button></div>
+        <div class="tb-campi"><div class="tb-campo" data-nome="creatinina"><label for="f-cr">Creatinina</label><span class="tb-num"><input id="f-cr" name="cr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-min="0.1" data-max="30" placeholder="es. 1,1"><select name="cr-u" aria-label="Unità di misura: creatinina"><option value="1">mg/dL</option><option value="0.011312217194570135">µmol/L</option></select></span></div><div class="tb-campo" data-nome="bilirubina"><label for="f-bil">Bilirubina totale</label><span class="tb-num"><input id="f-bil" name="bil" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-min="0.1" data-max="80" placeholder="es. 3,2"><select name="bil-u" aria-label="Unità di misura: bilirubina"><option value="1">mg/dL</option><option value="0.05847953216374269">µmol/L</option></select></span></div><div class="tb-campo" data-nome="INR"><label for="f-inr">INR</label><span class="tb-num"><input id="f-inr" name="inr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-min="0.5" data-max="20" placeholder="es. 1,6"></span></div><div class="tb-campo" data-nome="sodio"><label for="f-na">Sodio <small>facoltativo</small></label><span class="tb-num"><input id="f-na" name="na" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-min="90" data-max="200" placeholder="es. 132"><span class="tb-u">mEq/L</span></span></div></div>
+        <fieldset class="tb-gruppo"><legend>Dialisi</legend><div class="tb-righe"><label class="tb-riga"><input type="checkbox" name="dialisi"><span class="tb-casella" aria-hidden="true"></span><span class="tb-riga-testo"><b>Dialisi almeno due volte nell'ultima settimana</b><small>oppure 24 ore di emofiltrazione continua: la creatinina conta come 4 mg/dL</small></span></label></div></fieldset>
+        <div class="tb-esito" data-stato="vuoto"><div class="tb-valori"><p class="tb-v" data-facoltativo hidden><span class="tb-v-nome">MELD-Na</span><span class="tb-v-num"><span data-r="meldna" data-cifre="0">–</span><span class="tb-v-u">punti</span></span></p><p class="tb-v secondo"><span class="tb-v-nome">MELD</span><span class="tb-v-num"><span data-r="meld" data-cifre="0">–</span><span class="tb-v-u">punti</span></span></p></div><p class="tb-giudizio" data-giudizio aria-live="polite">Inserisci i valori</p><ul class="tb-note" data-note hidden></ul></div>
+      </form>
+      <p class="tb-avviso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/></svg><span>Materiale di studio: aiuta a capire e a ripassare, non sostituisce il giudizio clinico, le linee guida aggiornate e i protocolli del reparto.</span></p>
+      <div class="tb-testo"><section class="tb-sez" id="come-si-legge"><h2>Come si legge</h2><table class="tb-fasce" data-per="meldna meld"><thead><tr><th scope="col">Punti</th><th scope="col">Significato</th></tr></thead><tbody><tr data-fino="9" data-tono="ok" data-esito="Mortalità a 3 mesi circa 2 %"><td>≤ 9</td><td>Mortalità a 3 mesi circa <b>2 %</b>.</td></tr><tr data-da="10" data-fino="19" data-tono="ok" data-esito="Mortalità a 3 mesi circa 6 %"><td>10–19</td><td>Circa <b>6 %</b>.</td></tr><tr data-da="20" data-fino="29" data-tono="medio" data-esito="Mortalità a 3 mesi circa 20 %"><td>20–29</td><td>Circa <b>20 %</b>.</td></tr><tr data-da="30" data-fino="39" data-tono="alto" data-esito="Mortalità a 3 mesi circa 50 %"><td>30–39</td><td>Circa <b>50 %</b>.</td></tr><tr data-da="40" data-tono="alto" data-esito="Mortalità a 3 mesi circa 70 %"><td>40</td><td>Circa <b>70 %</b>.</td></tr></tbody></table><p class="tb-fasce-nota">Percentuali dello studio sul MELD in lista d'attesa (Wiesner, 2003): servono a dare un'idea, con le cure di oggi possono essere diverse.</p></section><section class="tb-sez"><h2>Come si calcola</h2><p class="tb-formula">MELD = 9,57 × ln(creatinina) + 3,78 × ln(bilirubina) + 11,2 × ln(INR) + 6,43</p>
+<p class="tb-formula">MELD-Na = MELD + 1,32 × (137 − Na) − 0,033 × MELD × (137 − Na)</p>
+<p>Con le regole della lista d'attesa americana (UNOS): i valori sotto 1 contano come 1; la creatinina conta al massimo 4 mg/dL, e 4 con la dialisi; il sodio si tiene fra 125 e 137; la correzione per il sodio si applica solo se il MELD supera 11; il massimo è 40.</p></section><section class="tb-sez"><h2>Da sapere</h2><ul>
+<li>Dal 2023 la lista d'attesa americana usa il MELD 3.0, che aggiunge il sesso femminile e l'albumina.</li>
+<li>Il sodio basso pesa: l'iponatriemia peggiora la prognosi della cirrosi.</li>
+<li>INR e creatinina possono cambiare per motivi che non dipendono dal fegato (anticoagulanti, disidratazione): il punteggio si legge con la clinica.</li>
+</ul></section><section class="tb-sez"><h2>Fonti</h2><ol class="tb-fonti"><li>Malinchoc M, Kamath PS, Gordon FD, et al. A model to predict poor survival in patients undergoing transjugular intrahepatic portosystemic shunts. Hepatology. 2000;31(4):864–71.</li><li>Kamath PS, Wiesner RH, Malinchoc M, et al. A model to predict survival in patients with end-stage liver disease. Hepatology. 2001;33(2):464–70.</li><li>Wiesner R, Edwards E, Freeman R, et al. Model for end-stage liver disease (MELD) and allocation of donor livers. Gastroenterology. 2003;124(1):91–6.</li><li>Kim WR, Biggins SW, Kremers WK, et al. Hyponatremia and mortality among patients on the liver-transplant waiting list. N Engl J Med. 2008;359(10):1018–26.</li><li>Kim WR, Mannalithara A, Heimbach JK, et al. MELD 3.0: the model for end-stage liver disease updated for the modern era. Gastroenterology. 2021;161(6):1887–95.</li></ol></section><section class="tb-sez"><h2>Per ripassare su Cortex</h2><p>I capitoli collegati, da leggere:</p><div class="tb-vicini"><a href="../argomenti/gastroenterologia/cirrosi.html">Cirrosi epatica</a></div><p>I corsi, con quiz, flashcard e casi clinici:</p><div class="tb-vicini"><a href="../materie/gastroenterologia.html">Gastroenterologia e Nutrizione</a></div></section><section class="tb-sez"><h2>Altri calcolatori</h2><div class="tb-vicini"><a href="child-pugh.html">Child-Pugh</a><a href="sodio-corretto.html">Sodio corretto per la glicemia</a><a href="egfr-ckd-epi.html">eGFR (CKD-EPI 2021)</a><a href="index.html">Tutto il tascabile</a></div></section></div>
+    </div>
+  </section>
+</main>
+
+<footer class="piede">
+  <svg class="piede-onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="filo-c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B8CFF" stop-opacity="0"/><stop offset=".35" stop-color="#3DF5A6"/><stop offset=".7" stop-color="#FF4D9D"/><stop offset="1" stop-color="#FF4D9D" stop-opacity="0"/></linearGradient></defs>
+    <path class="onda-fondo" d="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z"><animate attributeName="d" dur="21s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z;M0,40 C230,66 440,34 720,54 C1000,74 1230,30 1440,26 L1440,90 L0,90 Z;M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40 L1440,90 L0,90 Z"/></path>
+    <path class="onda-filo" stroke="url(#filo-c)" d="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40"><animate attributeName="d" dur="21s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40;M0,40 C230,66 440,34 720,54 C1000,74 1230,30 1440,26;M0,52 C220,92 430,8 720,36 C1010,64 1220,6 1440,40"/></path>
+  </svg>
+  <div class="wrap piede-in">
+    <div class="piede-marchio">
+      <a class="logo" href="../index.html" aria-label="Cortex, pagina iniziale">
+        <img src="../assets/cortex-simbolo.png" alt="" width="36" height="36">
+        <span class="logo-testo"><b>Cortex</b></span>
+      </a>
+      <p>Materiale di studio preparato da studenti per studenti.</p>
+      <nav class="piede-anni" id="piede-anni" data-radice="../" aria-label="Anni di corso"></nav>
+    </div>
+    <div class="piede-note">
+      <p>Non sostituisce libri di testo, lezioni e indicazioni dei docenti.</p>
+      <p>I progressi restano salvati nel browser che usi, senza bisogno di un account. <a class="piede-sposta" href="../progressi.html">Spostali su un altro dispositivo</a>.</p>
+      <p class="piede-legale"><a href="../agenda.html">Agenda</a><a href="../tascabile/index.html">Tascabile di reparto</a><a href="../semestre-filtro.html">Semestre Filtro</a><a href="../chi-siamo.html">Chi siamo</a><a href="../sostieni.html">Sostieni</a><a href="../privacy.html">Privacy e cookie</a><a href="../contatti.html">Contatti</a><!--cortex:argomenti--><a href="../argomenti/index.html">Indice degli argomenti</a><!--/cortex:argomenti--></p>
+    </div>
+  </div>
+  <p class="piede-scritta" aria-hidden="true">Cortex</p>
+</footer>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "32a2df8249964bf08a90da59bbe3ce33"}'></script>
+<script src="../catalogo.js?v=64a7db7f"></script>
+<script src="../assets/pagina.js?v=de81010f"></script>
+<script src="../assets/tascabile.js?v=2d1cb55f"></script>
+<!--cortex:profilo--><script defer src="../assets/avatar.js?v=c9126bfa"></script><script defer src="../assets/profilo.js?v=c1d8cc27"></script><!--/cortex:profilo-->
+</body>
+</html>

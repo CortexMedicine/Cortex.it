@@ -27,7 +27,7 @@
   // «Cardiologia e Chirurgia cardiovascolare» → «Cardiologia»: il nome che si usa parlando
   const corto = slug => A.CORSI[slug].t.split(/,| e /)[0];
   const nomeDi = corsi => corsi.map(corto).join(' + ');
-  const colore = es => es && es.corsi.length ? A.CORSI[es.corsi[0]].c : '#9DB2FF';
+  const colore = es => es && es.corsi.length && A.CORSI[es.corsi[0]] ? A.CORSI[es.corsi[0]].c : '#9DB2FF';
   const cfuTesto = dec;
   const SVG = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const IC = {

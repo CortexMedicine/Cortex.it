@@ -286,7 +286,8 @@ def codici():
         if p.exists():
             t = re.sub(costante + r" = '[0-9a-f]{8}'", f"{costante} = '{versione(p)}'", t)
     scrivi(profilo, t)
-    pagine = list(RADICE.glob('*.html')) + list((RADICE / 'materie').glob('*.html')) + list((RADICE / 'corsi').glob('*/index.html'))
+    pagine = (list(RADICE.glob('*.html')) + list((RADICE / 'materie').glob('*.html')) + list((RADICE / 'corsi').glob('*/index.html'))
+              + list((RADICE / 'tascabile').glob('*.html')))
     memoria = {}
 
     def nuovo(m, pagina):
