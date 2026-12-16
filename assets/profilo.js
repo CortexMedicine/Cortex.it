@@ -169,7 +169,7 @@
     if (s.esami.some(e => e && e.piano && e.data === g)) return true;
     if (!s.esami.some(e => e && e.piano && e.piano.da <= g && e.data > g)) return false;
     const scelto = s.speciali && s.speciali[g];
-    return scelto === 0 || scelto !== 1 && Array.isArray(s.riposo) && s.riposo.indexOf(new Date(g + 'T12:00').getDay()) >= 0;
+    return scelto === 0 || !(scelto > 0) && Array.isArray(s.riposo) && s.riposo.indexOf(new Date(g + 'T12:00').getDay()) >= 0;      // .5: giorno leggero, si studia
   }
   const giornoFatto = (p, g) => expDelGiorno(p, g) >= EXP.obiettivo || !!(pianoDel(g) || {}).c;
   // giorni di fila con l'obiettivo raggiunto; se oggi non e' ancora raggiunto, la serie di ieri resta "viva"
@@ -855,7 +855,7 @@
   /* ---------- l'Agenda nelle altre pagine ----------
      Il motore (agenda-motore.js) si carica solo quando serve: nei corsi se c'e' un piano attivo, nella pagina principale e nel profilo se
      l'Agenda e' usata. I due codici li scrive strumenti/aggiorna.py. */
-  const AGENDA_MOTORE_V = '275fd872', AGENDA_CORSO_V = '0b827fd3';
+  const AGENDA_MOTORE_V = 'b992b426', AGENDA_CORSO_V = '0b827fd3';
   const inArrivo = {};
   function caricaFile(file, v) {
     if (!inArrivo[file]) inArrivo[file] = new Promise((ok, no) => {

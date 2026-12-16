@@ -125,6 +125,10 @@
 .gg-carico::after{content:"";flex:1;border-radius:4px;background:rgba(255,255,255,.1)}
 .gg-carico.vuota{height:0;margin-top:0}
 .gg.riposo{background-color:transparent;box-shadow:inset 0 0 0 1px var(--bordo);color:var(--muted)}
+/* il giorno leggero: a righe, come mezzo pieno */
+.gg.leggero{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 5px,transparent 5px 11px)}
+.gg.oggi.leggero{background-image:repeating-linear-gradient(135deg,rgba(5,7,13,.08) 0 5px,transparent 5px 11px)}
+.bo-leggero{color:var(--ink-2);font-size:.86rem}
 .gg.riposo .gg-cosa{color:var(--muted)}
 .gg.passato{background-color:transparent;color:var(--muted);cursor:default}
 .gg.passato .gg-cosa{color:var(--muted)}
@@ -181,7 +185,7 @@
 .bolla li small{display:block;color:var(--muted);font-weight:500;font-size:.85rem}
 .bolla li em{flex:none;font-style:normal;white-space:nowrap}
 .bolla .bo-come{margin-top:10px;color:var(--muted);font-size:.83rem}
-.bo-scelta{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;border-radius:15px;background:rgba(255,255,255,.07)}
+.bo-scelta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px;padding:4px;border-radius:15px;background:rgba(255,255,255,.07)}
 .bo-scelta button{min-height:42px;padding:0 10px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-weight:600;font-size:.93rem;cursor:pointer;transition:background-color .2s,color .2s}
 .bo-scelta button[aria-pressed="true"]{background:var(--ink);color:#05070D}
 .bolla .testuale{margin:6px 0 -6px;padding-left:0}
@@ -221,7 +225,35 @@
 
 /* ---------- dove insistere, sotto i compiti ---------- */
 .og-deboli{padding:26px 28px 14px}
-.og-deboli[hidden]{display:none}
+.og-deboli[hidden],.og-sett[hidden]{display:none}
+/* la settimana scorsa */
+.og-sett{padding:24px 28px 26px}
+.og-sett header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.og-sett h3{font-size:1.18rem}
+.og-sett header p{margin-top:3px;color:var(--muted);font-size:.9rem}
+.og-sett .avviso-x{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-11px -12px 0 0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.og-sett .avviso-x:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.st-cifre{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:18px 16px;margin:20px 0 0}
+.st-cifre div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px}
+.st-cifre dt{color:var(--muted);font-size:.84rem;line-height:1.35}
+.st-cifre dd{margin:0;font-family:var(--f-display);font-weight:800;font-size:1.7rem;line-height:1;letter-spacing:-.04em}
+.st-cifre dd small{color:var(--muted);font-family:var(--f-testo);font-weight:600;font-size:.9rem;letter-spacing:0}
+.st-barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:84px;margin-top:22px}
+.st-barre span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-height:0}
+.st-barre i{display:block;width:100%;max-width:30px;border-radius:6px 6px 3px 3px;background:var(--fluo);background-size:700% 100%}
+.st-barre span:nth-child(2) i{background-position:16% 0}.st-barre span:nth-child(3) i{background-position:33% 0}.st-barre span:nth-child(4) i{background-position:50% 0}
+.st-barre span:nth-child(5) i{background-position:66% 0}.st-barre span:nth-child(6) i{background-position:83% 0}.st-barre span:nth-child(7) i{background-position:100% 0}
+.st-barre small{flex:none;color:var(--muted);font-size:.78rem;font-weight:600}
+.st-barre .riposo small{opacity:.55}
+.st-dice{margin-top:16px;color:var(--ink-2);font-size:.93rem;line-height:1.55}
+/* il materiale tuo, nella lista degli esami e nel modulo */
+.es-mio{margin-top:14px}
+.es-mio p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-bottom:8px;color:var(--ink-2);font-size:.9rem;line-height:1.45}
+.es-mio p span:last-child{color:var(--muted)}
+.es-mio .riga-barra{height:4px}
+.mo-mio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;align-items:end;margin-top:14px;padding-top:16px;border-top:1px solid var(--bordo)}
+.mo-mio .largo{grid-column:1/-1}
+.mo-mio .testuale{justify-self:start}
 .og-deboli>p{margin-top:4px;color:var(--muted);font-size:.9rem}
 .deboli{list-style:none;margin:14px 0 0;padding:0}
 .deboli li{border-top:1px solid var(--bordo)}
@@ -455,7 +487,7 @@
 /* ---------- schermi piu' stretti ---------- */
 @media (max-width:1100px){
   .due,.li{grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px}
-  .og-pan,.og-deboli,.li-sx,.li-laurea{padding-left:24px;padding-right:24px}
+  .og-pan,.og-deboli,.og-sett,.li-sx,.li-laurea{padding-left:24px;padding-right:24px}
   .ag-spiega ol{grid-template-columns:1fr 1fr}
 }
 @media (max-width:900px){
@@ -468,6 +500,7 @@
   .cal{order:1}
   .esami{order:2}
   .og-deboli{order:3}
+  .og-sett{order:4}
 }
 /* tra telefono e computer il pannello si legge in due meta' */
 @media (min-width:641px) and (max-width:900px){
@@ -485,7 +518,8 @@
   .ag-nuovo{width:46px;height:46px;padding:0;justify-content:center}
   .ag-nuovo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .due,.li{gap:26px}
-  .og-pan,.og-deboli,.li-sx,.li-laurea,.og-inizio .modulo,.esito{padding:24px 20px 20px;border-radius:26px}
+  .og-pan,.og-deboli,.og-sett,.li-sx,.li-laurea,.og-inizio .modulo,.esito{padding:24px 20px 20px;border-radius:26px}
+  .mo-mio{grid-template-columns:repeat(2,minmax(0,1fr))}
   .og-pan,.og-deboli{padding-bottom:10px}
   .sette,.cal-griglia{gap:4px}
   .esame{grid-template-columns:76px minmax(0,1fr);column-gap:16px;padding:20px 0 22px}

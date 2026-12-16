@@ -212,13 +212,13 @@ def domande(nome, a):
 
 
 def indice(pagina):
-    """Da una pagina di corso a {"p": [[numero, titolo, quanti capitoli]], "c": [[id, titolo, paragrafi]]}, dove ogni paragrafo e'
-    [titolo, "id id id", "id delle domande sulle figure"]. Gli id sono quelli con cui il corso salva i progressi."""
+    """Da una pagina di corso a {"p": [[numero, titolo, quanti capitoli]], "c": [[id, titolo, paragrafi]], "k": [[id, titolo, "capitoli", passaggi]]},
+    dove ogni paragrafo e' [titolo, "id id id", "id delle domande sulle figure"] e "k" sono i casi clinici. Gli id sono quelli con cui il corso salva i progressi."""
     nome = pagina.parent.name
     blocchi = [b for b in re.findall(r'<script>(.*?)</script>', leggi(pagina), re.S) if re.search(r'(?m)^\s*P\(\d', b)]
     if len(blocchi) != 1:
         raise SystemExit(f'{nome}: trovati {len(blocchi)} blocchi di dati, me ne aspettavo uno')
-    parti, capitoli, visti, quante = [], [], set(), 0
+    parti, capitoli, casi, visti, quante = [], [], [], set(), 0
     for f, a in Lettore(blocchi[0], nome).chiamate():
         if f == 'P':
             parti.append([a[0], a[1], 0])
@@ -227,7 +227,10 @@ def indice(pagina):
             parti[-1][2] += 1
         elif f == 'S':
             capitoli[-1][2].append([a[0], [], []])
-        elif f not in ('CASE', 'X'):
+        elif f == 'CASE':
+            o = a[0]
+            casi.append([o['id'], o['t'], ' '.join(o.get('ch') or []), len(o.get('steps') or [])])
+        elif f != 'X':
             nuove = domande(f, a)
             if nuove is None:
                 raise SystemExit(f'{nome}: chiamata {f}(...) che non conosco')
@@ -240,7 +243,12 @@ def indice(pagina):
                 quante += f not in 'LG'
     for c in capitoli:                                  # i paragrafi senza domande qui non servono
         c[2] = [[t, ' '.join(ids)] + ([' '.join(figure)] if figure else []) for t, ids, figure in c[2] if ids or figure]
-    return {'p': parti, 'c': capitoli}, quante
+    # come il corso chiama i suoi casi: «Casi clinici», o «Problemi guidati» nelle materie di base
+    m = re.search(r'data-view="casi"[^>]*>([^<]+)<', leggi(pagina))
+    nomi = {'Casi clinici': ['Caso clinico', 'Casi clinici'], 'Problemi guidati': ['Problema guidato', 'Problemi guidati']}
+    if m and m.group(1).strip() not in nomi:
+        raise SystemExit(f'{nome}: la scheda dei casi si chiama «{m.group(1).strip()}», nome che non conosco')
+    return {'p': parti, 'c': capitoli, 'k': casi, 'kn': nomi[m.group(1).strip()] if m else nomi['Casi clinici']}, quante
 
 
 def indici():
