@@ -367,7 +367,7 @@
   window.addEventListener('scroll', () => { if (BO.modo !== 'dito') return; const r = BO.el.getBoundingClientRect(); if (r.bottom < 70 || r.top > innerHeight) chiudiBolla(); }, { passive: true });
 
   /* ================= LIBRETTO ================= */
-  let modificaVoto = '', tasto = 0, conCfu = '';
+  let modificaVoto = '';
   const optVoti = v => '<option value="">Voto</option>' + A.VOTI.slice().reverse().map(x => '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + (x > 30 ? '30 e lode' : x) + '</option>').join('') + '<option value="0"' + (v === 0 ? ' selected' : '') + '>Idoneità</option>';
   function rigaVoto(x) {
     if (x && modificaVoto !== x.id) return '<li><button type="button" data-fai="apri-voto" data-id="' + x.id + '"><span class="lib-nome">' + esc(x.nome) + (x.data ? '<small>' + dataCorta(A.numero(x.data)) + ' ' + parti(A.numero(x.data)).a + '</small>' : '') + '</span><span class="lib-cfu">' + (x.cfu ? cfuTesto(x.cfu) + ' CFU' : 'CFU?') + '</span><b class="' + (x.voto > 30 ? 'lode' : x.voto ? '' : 'ido') + '">' + (x.voto > 30 ? '30L' : x.voto || 'Id.') + '</b></button></li>';
@@ -379,59 +379,39 @@
     const box = $('#v-libretto'), c = A.carriera(S), L = S.laurea, ordinati = S.libretto.slice().sort((a, b) => (b.data || '9') < (a.data || '9') ? -1 : (b.data || '9') > (a.data || '9') ? 1 : b.t - a.t);      // senza data: e' l'ultimo che hai scritto, sta in cima
     box.innerHTML = '<div class="li"><section class="li-sx pan" aria-label="La tua media"><div class="li-media"><p class="li-voto"><span>media ponderata</span><b>' + (c.media ? virgola(c.media) : '—') + '</b></p>' +
       (c.media ? '<p class="og-resta"><strong>' + cfuTesto(c.cfu) + ' crediti</strong><span>su ' + c.cfuTot + '</span></p><div class="riga-barra" aria-hidden="true"><i style="width:' + Math.min(100, c.cfu / c.cfuTot * 100).toFixed(1) + '%"></i></div><dl><div><dt>Base di laurea</dt><dd>' + virgola(c.base, 1) + '</dd></div><div><dt>Media aritmetica</dt><dd>' + virgola(c.aritmetica) + '</dd></div></dl>' + (c.senzaCfu ? '<p class="li-nota">' + pl(c.senzaCfu, 'esame senza CFU non conta', 'esami senza CFU non contano') + ' nella media.</p>' : '')
-        : '<p class="li-nota">Segna voti e crediti: media e base di laurea si calcolano da sole.</p>') + '</div>' + serveHtml() + '</section>' +
+        : '<p class="li-nota">Segna voti e crediti: media e base di laurea si calcolano da sole.</p>') + '</div></section>' +
       '<div class="li-dx"><section class="li-corso" aria-labelledby="li-titolo"><header><h2 id="li-titolo">Il tuo <em>libretto</em></h2><p class="cal-dice">' + (c.esami ? '<b>' + c.esami + '</b> ' + (c.esami === 1 ? 'esame' : 'esami') + (c.lodi ? ', <b>' + c.lodi + '</b> con la lode' : '') + '.' : 'Il primo esame che aggiungi compare qui.') + '</p></header>' + (c.media ? '<figure><div id="percorso"></div><figcaption></figcaption></figure>' : '') + '</section>' +
       '<section class="li-lista" aria-labelledby="li-dati"><h3 id="li-dati">Esami dati</h3>' + rigaVoto(null) + '<ul class="lib-lista">' + ordinati.map(rigaVoto).join('') + '</ul></section></div>' + laureaHtml(c, L) + '</div><datalist id="nomi-esami">' + CATALOGO.map(x => '<option value="' + esc(x.titolo) + '">').join('') + '</datalist>';
     percorso();
   }
-  /* il percorso: la linea e' la media, ogni punto e' un voto e lo stelo dice quanto la tira su o giu'.
-     In fondo, tratteggiato, il prossimo esame: si alza e si abbassa con i tasti di «Quanto mi serve?» */
+  /* il percorso: la linea e' la media, ogni punto e' un voto e lo stelo dice quanto la tira su o giu' */
   let PE = null;
   const curva = p => p.reduce((d, [x, y], i) => { if (!i) return 'M' + x.toFixed(1) + ',' + y.toFixed(1); const k = (x - p[i - 1][0]) / 2; return d + ' C' + [p[i - 1][0] + k, p[i - 1][1], x - k, y, x, y].map(z => z.toFixed(1)).join(','); }, '');
   function percorso() {
     const box = $('#percorso'), W = box ? box.clientWidth : 0; if (!W) return;
-    const c = A.carriera(S), v = S.libretto.filter(x => x.voto && x.cfu > 0).sort((a, b) => (a.data || '9') < (b.data || '9') ? -1 : (a.data || '9') > (b.data || '9') ? 1 : a.t - b.t), es = A.inArrivo(S).find(e => String(e.id) === conCfu), cfu = es ? es.cfu : +conCfu || 6;
-    let s = 0, w = 0; const m = v.map(x => { s += c.vale(x.voto) * x.cfu; w += x.cfu; return s / w; }), ora = m[m.length - 1], dopo = tasto ? c.con(tasto, cfu) : ora, stretto = W < 480, H = stretto ? 214 : 262, N = v.length;
-    const voti = v.map(x => Math.min(31, x.voto)), q = Math.min(31, tasto || Math.round(ora)), alto = Math.max(31, ...m, dopo) + 1.1, basso = Math.min(25, ...voti, tasto || 99) - 1.5, sx = 30, fondo = 28, Y = y => 6 + (alto - y) / (alto - basso) * (H - fondo - 6);
-    const largo = Math.min(stretto ? 62 : 112, (W - sx - 26 - (stretto ? 20 : 34)) / N), X = i => sx + 26 + i * largo, primo = n => n.split(/[\s,(]/)[0], dice = x => x > 30 ? '30L' : String(x);
-    const chiave = [W, N, v.map(x => x.id + x.voto + '/' + x.cfu + x.nome).join(), es ? es.id : '', cfu].join('|'), anni = v.map((x, i) => x.data && (!i || (v[i - 1].data || '').slice(0, 4) !== x.data.slice(0, 4)) ? x.data.slice(0, 4) : '');
+    const c = A.carriera(S), v = S.libretto.filter(x => x.voto && x.cfu > 0).sort((a, b) => (a.data || '9') < (b.data || '9') ? -1 : (a.data || '9') > (b.data || '9') ? 1 : a.t - b.t);
+    let s = 0, w = 0; const m = v.map(x => { s += c.vale(x.voto) * x.cfu; w += x.cfu; return s / w; }), ora = m[m.length - 1], stretto = W < 480, H = stretto ? 214 : 262, N = v.length;
+    const voti = v.map(x => Math.min(31, x.voto)), alto = Math.max(31, ...m) + 1.1, basso = Math.min(25, ...voti) - 1.5, sx = 30, fondo = 28, Y = y => 6 + (alto - y) / (alto - basso) * (H - fondo - 6);
+    const largo = Math.min(stretto ? 62 : 112, (W - sx - 26 - (stretto ? 20 : 44)) / Math.max(1, N - 1)), X = i => sx + 26 + i * largo, primo = n => n.split(/[\s,(]/)[0], dice = x => x > 30 ? '30L' : String(x);
+    const chiave = [W, N, v.map(x => x.id + x.voto + '/' + x.cfu + x.nome).join()].join('|'), anni = v.map((x, i) => x.data && (!i || (v[i - 1].data || '').slice(0, 4) !== x.data.slice(0, 4)) ? x.data.slice(0, 4) : '');
     if (box.dataset.chiave !== chiave) {
       const voto = (i, t, cl) => '<g class="pe-voto ' + cl + '" data-i="' + i + '"><circle class="pe-presa" r="' + Math.min(20, Math.max(9, largo / 2)).toFixed(1) + '"/><circle class="pe-punto" r="' + (largo < 16 ? 3.5 : 5) + '"/>' + (largo > 21 ? '<text y="-13">' + t + '</text>' : '') + '</g>', nome = (i, t) => '<text class="pe-nome" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '">' + t + '</text>';
-      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="Il percorso dei voti: la media va da ' + virgola(m[0]) + ' a ' + virgola(ora) + ' in ' + pl(N, 'esame', 'esami') + '"><defs><linearGradient id="pe-fluo" gradientUnits="userSpaceOnUse" x1="' + X(0) + '" y1="0" x2="' + (X(N) + 1) + '" y2="0"><stop offset="0" stop-color="#3DF5A6"/><stop offset=".5" stop-color="#5B8CFF"/><stop offset="1" stop-color="#FF4D9D"/></linearGradient></defs>' +
-        [18, 21, 24, 27, 30].map(n => '<g class="pe-riga" data-v="' + n + '"><path d="M' + sx + ',0H' + W + '"/><text x="' + (sx - 10) + '" y="4">' + n + '</text></g>').join('') + '<g class="pe-steli">' + '<path/>'.repeat(N + 1) + '</g><path class="pe-alone"/><path class="pe-media"/><path class="pe-poi"/>' +
-        v.map((x, i) => largo > 58 ? nome(i, esc(primo(x.nome))) : anni[i] ? nome(i, anni[i]) : '').join('') + (largo > 58 ? nome(N, es ? esc(primo(es.nome)) : 'prossimo') : '') + v.map((x, i) => voto(i, dice(x.voto), x.voto > 30 ? 'lode' : '')).join('') + voto(N, '?', 'forse') + '</svg>';
+      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="img" aria-label="Il percorso dei voti: la media va da ' + virgola(m[0]) + ' a ' + virgola(ora) + ' in ' + pl(N, 'esame', 'esami') + '"><defs><linearGradient id="pe-fluo" gradientUnits="userSpaceOnUse" x1="' + X(0) + '" y1="0" x2="' + (X(N - 1) + 1) + '" y2="0"><stop offset="0" stop-color="#3DF5A6"/><stop offset=".5" stop-color="#5B8CFF"/><stop offset="1" stop-color="#FF4D9D"/></linearGradient></defs>' +
+        [18, 21, 24, 27, 30].map(n => '<g class="pe-riga" data-v="' + n + '"><path d="M' + sx + ',0H' + W + '"/><text x="' + (sx - 10) + '" y="4">' + n + '</text></g>').join('') + '<g class="pe-steli">' + '<path/>'.repeat(N) + '</g><path class="pe-alone"/><path class="pe-media"/>' +
+        v.map((x, i) => largo > 58 ? nome(i, esc(primo(x.nome))) : anni[i] ? nome(i, anni[i]) : '').join('') + v.map((x, i) => voto(i, dice(x.voto), x.voto > 30 ? 'lode' : '')).join('') + '</svg>';
       if (largo > 58) $$('.pe-nome', box).forEach(t => { const n = t.textContent; for (let k = n.length - 1; k > 2 && t.getComputedTextLength() > largo - 7; k--) t.textContent = n.slice(0, k) + '.'; });
       box.dataset.chiave = chiave;
     }
-    const posa = (el, x, y) => { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; }, sul = i => i < N ? m[i] : dopo, dove = i => i < N ? voti[i] : q;
+    const posa = (el, x, y) => { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; }, sul = i => m[i], dove = i => voti[i];
     $$('.pe-riga', box).forEach(r => { const n = +r.dataset.v; r.classList.toggle('fuori', n < basso); posa(r, 0, Y(n)); });
     $$('.pe-voto', box).forEach((g, i) => { posa(g, X(i), Y(dove(i))); g.classList.toggle('sotto', dove(i) < sul(i) - .02); });      // il numero sta dalla parte opposta alla linea
     $$('.pe-steli path', box).forEach((p, i) => p.setAttribute('d', 'M' + X(i).toFixed(1) + ',' + Y(sul(i)).toFixed(1) + 'V' + Y(dove(i)).toFixed(1)));
-    const f = $('.pe-voto.forse', box), ft = $('text', f); f.classList.toggle('detto', !!tasto); if (ft) ft.textContent = tasto ? dice(tasto) : '?';
-    const linea = curva(m.map((y, i) => [X(i), Y(y)])) + (N < 2 ? 'h.1' : ''); $('.pe-media', box).setAttribute('d', linea); $('.pe-alone', box).setAttribute('d', linea); $('.pe-poi', box).setAttribute('d', curva([[X(N - 1), Y(ora)], [X(N), Y(dopo)]]));
-    PE = { v, m, es, cfu, dopo }; racconta(null);
+    const linea = curva(m.map((y, i) => [X(i), Y(y)])) + (N < 2 ? 'h.1' : ''); $('.pe-media', box).setAttribute('d', linea); $('.pe-alone', box).setAttribute('d', linea);
+    PE = { v, m }; racconta(null);
   }
   function racconta(i) {
-    const el = $('.li-corso figcaption'); if (!el || !PE) return; const x = i == null ? null : PE.v[i], prima = i ? PE.m[i - 1] : 0, chi = PE.es ? PE.es.nome : 'un esame da ' + dec(PE.cfu) + ' CFU';
-    el.innerHTML = i == null ? 'La linea è la tua media, ogni punto un voto. In fondo c\'è il prossimo esame.' : x ? '<b>' + esc(x.nome) + '</b>, ' + A.nomeVoto(x.voto) + ', ' + cfuTesto(x.cfu) + ' CFU' + (x.data ? ', ' + dataCorta(A.numero(x.data)) + ' ' + parti(A.numero(x.data)).a : '') + '. La media ' + (!i ? 'parte da ' + virgola(PE.m[0]) : Math.abs(PE.m[i] - prima) < .005 ? 'resta a ' + virgola(PE.m[i]) : PE.m[i] > prima ? 'sale a ' + virgola(PE.m[i]) : 'scende a ' + virgola(PE.m[i])) + '.' :
-      tasto ? 'Con ' + A.nomeVoto(tasto) + ' a <b>' + esc(chi) + '</b> la media va a ' + virgola(PE.dopo) + '.' : 'Il prossimo: <b>' + esc(chi) + '</b>. Prova un voto in «Quanto mi serve?» e guarda come si muove la media.';
-  }
-  // «quanto mi serve»: la tastiera dei voti e il voto minimo per arrivare a una media
-  function serveHtml() {
-    const c = A.carriera(S), L = S.laurea, prossimi = A.inArrivo(S).filter(e => e.cfu), es = prossimi.find(e => String(e.id) === conCfu), cfu = es ? es.cfu : +conCfu > 0 ? +conCfu : prossimi.length ? prossimi[0].cfu : 6;
-    if (!conCfu) conCfu = prossimi.length ? prossimi[0].id : '6';
-    const scelta = '<label class="ag-campo"><span>Per quale esame</span><select data-cambia="serve-esame">' + prossimi.map(e => '<option value="' + e.id + '"' + (e.id === conCfu ? ' selected' : '') + '>' + esc(e.nome) + ' (' + cfuTesto(e.cfu) + ' CFU)</option>').join('') + [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18].map(n => '<option value="' + n + '"' + (String(n) === conCfu ? ' selected' : '') + '>Un esame da ' + n + ' CFU</option>').join('') + '</select></label>';
-    if (!c.media) return '<section class="li-serve serve"><h3>Quanto mi serve?</h3><p class="li-nota">Aggiungi almeno un esame con voto e crediti: poi ti dico che voto serve al prossimo per arrivare alla media che vuoi.</p></section>';
-    const v = tasto || 0, dopo = v ? c.con(v, cfu) : 0, delta = dopo - c.media, m = L.mira, k = m ? m.k : 'media', voluta = m ? (k === 'base' ? A.mediaDaBase(m.v) : m.v) : 0;
-    let dice = ''; if (m) {
-      const x = c.serve(voluta, cfu), minimo = A.VOTI.find(y => c.vale(y) >= x - 1e-9), n = (k === 'base' ? 'la base' : 'la media') + ' ad almeno ' + dec(m.v);
-      if (x <= 18) dice = c.media >= voluta - 1e-9 ? 'Ci sei già: con qualsiasi voto a questo esame resti sopra.' : 'Basta passarlo: con 18 porti ' + n + '.';
-      else if (minimo) dice = '<b>' + (minimo > 30 ? '30 e lode' : minimo) + '</b> Con ' + (minimo > 30 ? 'la lode' : minimo + (minimo < 30 ? ' o più' : '')) + ' porti ' + n + '.';
-      else { const top = c.vale(31), serve = top > voluta ? (voluta * c.cfuVoto - c.somma) / (top - voluta) : Infinity, restano = Math.max(0, c.cfuTot - c.cfu); dice = 'Con un esame solo non si può. ' + (serve <= restano ? 'Ci arrivi prendendo il massimo in esami per circa ' + num(Math.ceil(serve - 1e-6)) + ' CFU.' : 'Anche con il massimo in tutti gli esami che restano, non ci si arriva: prova con un obiettivo più basso.'); }
-    }
-    return '<section class="li-serve serve"><h3>Quanto mi serve?</h3>' + scelta + '<p class="serve-guida">Tocca un voto e guarda dove va la media.</p>' + tasti('prova', v) +
-      '<p class="serve-dopo" aria-live="polite">' + (v ? 'Con ' + (v > 30 ? '30 e lode' : v) + ' la media va a <b>' + virgola(dopo) + '</b> <i class="' + (delta >= 0 ? 'meglio' : 'peggio') + '">' + (delta >= 0 ? '+' : '−') + virgola(Math.abs(delta)) + '</i>, la base a <b>' + virgola(A.base(dopo), 1) + '</b>.' : 'Ora la media è <b>' + virgola(c.media) + '</b>.') + '</p>' +
-      '<div class="mira"><span>Voglio portare</span><span class="mira-b"><select data-cambia="mira-k" aria-label="Che cosa"><option value="media"' + (k === 'media' ? ' selected' : '') + '>la media</option><option value="base"' + (k === 'base' ? ' selected' : '') + '>la base di laurea</option></select><span class="mira-a">a<input type="text" inputmode="decimal" data-cambia="mira-v" maxlength="6" aria-label="Valore" placeholder="' + (k === 'base' ? '102' : '28') + '" value="' + (m ? dec(m.v) : '') + '"></span></span></div>' + (dice ? '<p class="mira-dice">' + dice + '</p>' : '') + '</section>';
+    const el = $('.li-corso figcaption'); if (!el || !PE) return; const x = i == null ? null : PE.v[i], prima = i ? PE.m[i - 1] : 0;
+    el.innerHTML = i == null ? 'La linea è la tua media, ogni punto un voto.' : x ? '<b>' + esc(x.nome) + '</b>, ' + A.nomeVoto(x.voto) + ', ' + cfuTesto(x.cfu) + ' CFU' + (x.data ? ', ' + dataCorta(A.numero(x.data)) + ' ' + parti(A.numero(x.data)).a : '') + '. La media ' + (!i ? 'parte da ' + virgola(PE.m[0]) : Math.abs(PE.m[i] - prima) < .005 ? 'resta a ' + virgola(PE.m[i]) : PE.m[i] > prima ? 'sale a ' + virgola(PE.m[i]) : 'scende a ' + virgola(PE.m[i])) + '.' : '';
   }
   function laureaHtml(c, L) {
     return '<section class="li-laurea pan"><h3>Verso la laurea</h3><ul><li><span>Base, dalla media</span><b>' + (c.media ? virgola(c.base, 1) : '—') + '</b></li>' + L.bonus.map((b, i) => '<li><input type="text" data-cambia="bonus-n" data-i="' + i + '" value="' + esc(b.n) + '" maxlength="40" aria-label="Nome del bonus"><input type="text" inputmode="decimal" data-cambia="bonus-p" data-i="' + i + '" value="' + (b.p ? dec(b.p) : '') + '" placeholder="0" maxlength="5" aria-label="Punti per ' + esc(b.n) + '"><button type="button" data-fai="togli-bonus" data-i="' + i + '" aria-label="Togli ' + esc(b.n) + '">' + IC.chiudi + '</button></li>').join('') + '</ul>' +
@@ -599,15 +579,10 @@
     },
     'apri-voto': el => { modificaVoto = el.dataset.id; disegnaLibretto(); const i = $('.lib-lista input'); if (i) i.focus(); }, 'chiudi-voto': () => { modificaVoto = ''; disegnaLibretto(); },
     'togli-voto': el => { const id = el.dataset.id, x = S.libretto.find(y => y.id === id); modificaVoto = ''; A.cambia(s => { s.libretto = s.libretto.filter(y => y.id !== id); s.via[id] = Date.now(); }); messaggio(x.nome + ' tolto dal libretto.', () => A.cambia(s => { delete s.via[id]; s.libretto.push(Object.assign(x, { t: Date.now() })); })); },
-    prova: el => { tasto = tasto === +el.dataset.v ? 0 : +el.dataset.v; const t = tasto; ridisegnaServe(); const b = $('.serve [data-v="' + (t || el.dataset.v) + '"]'); if (b) b.focus({ preventScroll: true }); },
     'togli-bonus': el => A.cambia(s => { s.laurea.bonus.splice(+el.dataset.i, 1); s.laurea.t = Date.now(); }), 'piu-bonus': () => { A.cambia(s => { s.laurea.bonus.push({ n: 'Bonus', p: 0 }); s.laurea.t = Date.now(); }); }
   };
-  function ridisegnaServe() { const el = $('.li-serve'); if (el) el.outerHTML = serveHtml(); percorso(); }
   function laurea(fn) { A.cambia(s => { fn(s.laurea); s.laurea.t = Date.now(); }); }
   const CAMBIA = {
-    'serve-esame': v => { conCfu = v; ridisegnaServe(); },
-    'mira-k': v => { const m = S.laurea.mira; laurea(l => { l.mira = m ? { k: v, v: v === 'base' ? Math.round(A.base(m.v) * 10) / 10 : Math.round(A.mediaDaBase(m.v) * 100) / 100 } : { k: v, v: v === 'base' ? 100 : 27 }; }); },
-    'mira-v': v => { const n = leggiNumero(v), k = S.laurea.mira ? S.laurea.mira.k : 'media'; laurea(l => { l.mira = n > 0 ? { k: n > 33 ? 'base' : k, v: Math.min(n > 33 || k === 'base' ? 110 : 33, n) } : null; }); },
     'bonus-n': (v, el) => laurea(l => { l.bonus[+el.dataset.i].n = v.trim() || 'Bonus'; }), 'bonus-p': (v, el) => laurea(l => { l.bonus[+el.dataset.i].p = leggiNumero(v) || 0; }),
     'l-cfu': v => laurea(l => { l.cfu = leggiNumero(v) || 360; }), 'l-lode': v => laurea(l => { l.lode = +v; })
   };

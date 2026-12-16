@@ -259,18 +259,7 @@
 .li-media dt{color:var(--muted);font-size:.9rem}
 .li-media dd{margin:5px 0 0;font-family:var(--f-display);font-weight:700;font-size:1.45rem;line-height:1.1;letter-spacing:-.04em}
 .li-nota{margin-top:16px;color:var(--ink-2);font-size:.93rem;line-height:1.5}
-.li-serve{margin-top:26px;padding-top:24px;border-top:1px solid var(--bordo)}
-.li-serve h3,.li-laurea h3,.li-lista h3{font-size:1.18rem}
-.li-serve .ag-campo{margin-top:14px}
-.serve-guida{margin:16px 0 10px;color:var(--muted);font-size:.9rem}
-.serve-dopo{margin-top:14px;color:var(--ink-2);font-size:.96rem;line-height:1.55}
-.serve-dopo b,.mira-dice b{color:var(--ink);font-weight:700}
-.serve-dopo i{font-style:normal;font-weight:700}
-.mira{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:18px;padding-top:18px;border-top:1px solid var(--bordo);color:var(--ink-2);font-size:.96rem}
-.mira-a,.mira-b{display:inline-flex;align-items:center;gap:10px}
-.mira-b{flex-wrap:wrap;min-width:0}
-.mira-dice{margin-top:14px;color:var(--ink-2);font-size:.96rem;line-height:1.55}
-.mira-dice b:first-child{display:inline-block;margin-right:8px;font-family:var(--f-display);font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.04em;vertical-align:-.06em}
+.li-laurea h3,.li-lista h3{font-size:1.18rem}
 .li-corso figure{margin:22px 0 0}
 #percorso svg{display:block;width:100%;overflow:visible}
 .pe-riga,.pe-voto{transition:transform .6s var(--morbido),opacity .4s}
@@ -279,10 +268,9 @@
 .pe-riga.fuori{opacity:0}
 .pe-nome{fill:var(--muted);font-size:12px;text-anchor:middle}
 .pe-steli path{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5;transition:d .6s var(--morbido)}
-.pe-media,.pe-alone,.pe-poi{fill:none;stroke:url(#pe-fluo);stroke-linecap:round;transition:d .6s var(--morbido)}
+.pe-media,.pe-alone{fill:none;stroke:url(#pe-fluo);stroke-linecap:round;transition:d .6s var(--morbido)}
 .pe-media{stroke-width:3}
 .pe-alone{stroke-width:12;opacity:.13}
-.pe-poi{stroke-width:2.5;stroke-dasharray:1 7}
 .pe-voto{cursor:default}
 .pe-presa{fill:transparent}
 .pe-punto{fill:var(--ink);stroke:var(--bg);stroke-width:3;paint-order:stroke;transition:r .25s var(--molla)}
@@ -291,10 +279,6 @@
 .pe-voto.sotto text{transform:translateY(36px)}
 .pe-voto.lode text{fill:#FF8FC1}
 .pe-voto.lode .pe-punto{fill:#FF4D9D}
-.pe-voto.forse .pe-punto{fill:var(--bg);stroke:var(--ink-2);stroke-width:1.8;stroke-dasharray:3 3;paint-order:normal}
-.pe-voto.forse text{fill:var(--ink-2)}
-.pe-voto.forse.detto .pe-punto{stroke:var(--ink);stroke-dasharray:none}
-.pe-voto.forse.detto text{fill:var(--ink)}
 .li-corso figcaption{min-height:3em;margin-top:14px;padding-left:2px;color:var(--muted);font-size:.9rem;line-height:1.5}
 .li-corso figcaption b{color:var(--ink);font-weight:600}
 .li-lista{margin-top:34px}
@@ -344,8 +328,6 @@
 .agenda input::placeholder,.foglio input::placeholder{color:#6B7690}
 .agenda input:focus,.agenda select:focus,.foglio input:focus,.foglio select:focus{outline:none;border-color:var(--ink-2);box-shadow:0 0 0 3px rgba(255,255,255,.13)}
 .ag-campo.serve input,.ag-campo.serve select{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(255,181,71,.2)!important}
-.agenda .mira input{width:84px}
-.agenda .mira select{width:auto}
 .agenda .li-laurea li input:first-child{flex:1;min-width:0;height:42px;padding-left:0;border-color:transparent;background:none}
 .agenda .li-laurea li input:first-child:hover,.agenda .li-laurea li input:first-child:focus{padding-left:12px;border-color:var(--bordo-2)}
 .agenda .li-laurea li input:nth-child(2){width:66px;height:42px;padding:0 6px;text-align:center}
@@ -489,11 +471,11 @@
 }
 /* tra telefono e computer il pannello si legge in due meta' */
 @media (min-width:641px) and (max-width:900px){
-  .og-pan,.li-sx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0 44px;padding:30px}
+  .og-pan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0 44px;padding:30px}
+  .li-sx{padding:30px}
   .og-dx>.og-gruppo:first-child{margin-top:0}
   .og-dx:empty{display:none}
   .og-sx:has(+.og-dx:empty){grid-column:1/-1}
-  .li-serve{margin-top:0;padding-top:0;border-top:0}
 }
 @media (max-width:640px){
   .agenda{padding:88px 0 110px}
@@ -534,5 +516,5 @@
 }
 @media (prefers-reduced-motion:reduce){
   .ag-vista,.foglio[open],.interr.no i{animation:none!important}
-  .ag-schede a::after,.ag-messaggio,.gg,.gg-carico,.gg-carico i,.interr i::after,.casella svg,.pe-riga,.pe-voto,.pe-steli path,.pe-media,.pe-alone,.pe-poi,.pe-punto{transition:none!important}
+  .ag-schede a::after,.ag-messaggio,.gg,.gg-carico,.gg-carico i,.interr i::after,.casella svg,.pe-riga,.pe-voto,.pe-steli path,.pe-media,.pe-alone,.pe-punto{transition:none!important}
 }
