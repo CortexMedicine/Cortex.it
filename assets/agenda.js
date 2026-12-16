@@ -31,7 +31,7 @@
   const cfuTesto = dec;
   const SVG = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const IC = {
-    via: SVG('M5 12h13M12 6l6 6-6 6'), piu: SVG('M12 5v14M5 12h14'), ok: SVG('M5 12.5l4.5 4.5L19 7.5'), chiudi: SVG('M6 6l12 12M18 6L6 18'),
+    via: SVG('M5 12h13M12 6l6 6-6 6'), piu: SVG('M12 5v14M5 12h14'), pdf: SVG('M6 3.5h7.5L18 8v12.5H6zM13.5 3.5V8H18'), ok: SVG('M5 12.5l4.5 4.5L19 7.5'), chiudi: SVG('M6 6l12 12M18 6L6 18'),
     rifatto: SVG('M4.5 11a7.6 7.6 0 0 1 13.4-4L20 9M20 4v5h-5M19.5 13a7.6 7.6 0 0 1-13.4 4L4 15M4 20v-5h5'), data: SVG('M5 5.5h14A1.5 1.5 0 0 1 20.5 7v11.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3v4M16 3v4')
   };
 
@@ -514,7 +514,42 @@
         '<label class="ag-campo"><span>Si conta in</span><select data-mo="mio-u" data-i="' + i + '">' + opz(m.u) + '</select></label><label class="ag-campo"><span>Dalla</span><input type="text" inputmode="numeric" data-mo="mio-da" data-i="' + i + '" value="' + (m.da || '') + '" maxlength="5" placeholder="1"></label><label class="ag-campo"><span>Alla</span><input type="text" inputmode="numeric" data-mo="mio-a" data-i="' + i + '" value="' + (m.a || '') + '" maxlength="5" placeholder="es. 420"></label>' +
         '<label class="ag-campo"><span>Minuti per ' + U[1] + '</span><input type="text" inputmode="decimal" data-mo="mio-min" data-i="' + i + '" value="' + dec(m.min) + '" maxlength="5"></label><label class="ag-campo"><span>Fatto fino alla</span><input type="text" inputmode="numeric" data-mo="mio-f" data-i="' + i + '" value="' + (m.f >= m.da ? m.f : '') + '" maxlength="5" placeholder="niente"></label>' +
         '<button type="button" class="testuale ko" data-mo="mio-via" data-i="' + i + '">Togli</button></div>'; }).join('') +
-      (F.mio.length < 8 ? '<button type="button" class="testuale" data-mo="mio-piu">' + IC.piu + (F.mio.length ? 'Aggiungi altro materiale' : 'Aggiungi un libro, dispense o lezioni') + '</button>' : '') + '</details>';
+      (F.mio.length < 8 ? '<div class="mo-mio-az"><button type="button" class="testuale" data-mo="mio-piu">' + IC.piu + (F.mio.length ? 'Aggiungi altro materiale' : 'Aggiungi un libro, dispense o lezioni') + '</button>' +
+        '<button type="button" class="testuale" data-mo="pdf"' + (F.pdfInCorso ? ' disabled' : '') + '>' + IC.pdf + 'Prendi le pagine da un PDF</button><input type="file" data-mo="pdf-file" accept="application/pdf,.pdf" multiple hidden></div>' : '') +
+      '<p class="mo-nota mo-pdf" role="status">' + esc(F.pdfTesto || (F.mio.length < 8 ? NOTA_PDF : '')) + '</p></details>';
+  }
+  /* --- dal PDF al materiale: si contano le pagine qui (assets/pdf-pagine.js), il file non va da nessuna parte --- */
+  const NOTA_PDF = 'Del PDF conto solo le pagine, qui sul dispositivo: il file non viene caricato da nessuna parte.';
+  // «Harrison_principi-di-medicina (1).pdf» diventa «Harrison principi di medicina»
+  function nomeDaFile(n) {
+    let t = n.replace(/\.pdf$/i, '').replace(/\s*\(\d+\)$/, '');
+    if (!/\s/.test(t)) t = t.replace(/[_.\-]+/g, ' '); else t = t.replace(/_+/g, ' ');
+    t = t.replace(/\s+/g, ' ').trim(); if (t === t.toLowerCase()) t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (t.length > 50) t = t.slice(0, 49).replace(/\s+\S*$/, '') + '…';
+    return t || 'Il tuo PDF';
+  }
+  function statoPdf(testo) { F.pdfTesto = testo; const p = $('.mo-pdf', F.form); if (p) p.textContent = testo; }
+  async function leggiPdf(el) {
+    const scelti = [...el.files], chi = F; el.value = ''; if (!scelti.length || !window.CortexPdf) return;
+    const posto = 8 - F.mio.length, presi = scelti.slice(0, posto), esiti = []; let primoVuoto = -1, aggiunti = 0;
+    F.pdfInCorso = true; const b = $('[data-mo="pdf"]', F.form); if (b) b.disabled = true;
+    statoPdf('Conto le pagine di ' + (presi.length > 1 ? presi.length + ' PDF' : '«' + presi[0].name + '»') + '…');
+    for (const f of presi) {
+      let r = null, errore = '';
+      try { r = await CortexPdf.pagine(f); } catch (e) { errore = e.message; }
+      if (F !== chi) return;                                                       // il modulo e' stato chiuso nel frattempo
+      if (errore === 'nonpdf') { esiti.push('«' + f.name + '» non sembra un PDF'); continue; }
+      const t = nomeDaFile(f.name), u = r && r.orizzontale ? 'slide' : 'pagine', U = A.UNITA[u];
+      F.mio.push({ id: A.idNuovo(), t, u, da: 1, a: r ? r.pagine : 0, f: 0, min: U[0] });
+      if (r) { esiti.push('«' + t + '», ' + pl(r.pagine, U[1], U[2])); aggiunti++; }
+      else { esiti.push('di «' + t + '» non riesco a contare le pagine: scrivi tu fin dove arriva'); if (primoVuoto < 0) primoVuoto = F.mio.length - 1; }
+    }
+    if (scelti.length > posto) esiti.push(pl(scelti.length - posto, 'PDF', 'PDF') + ' non ' + (scelti.length - posto === 1 ? 'è entrato' : 'sono entrati') + ': al massimo 8 materiali per esame');
+    F.pdfInCorso = false; F.pdfTesto = ''; ridisegna('mio'); ridisegna('piede');
+    const testo = (aggiunti ? (aggiunti === 1 ? 'Aggiunto ' : 'Aggiunti ') : '') + esiti.join('; ') + '.';
+    const dove = primoVuoto >= 0 ? $('input[data-mo="mio-a"][data-i="' + primoVuoto + '"]', F.form) : $('[data-mo="pdf"]', F.form) || $('[data-mo="mio-t"]', F.form);
+    if (dove) dove.focus({ preventScroll: primoVuoto < 0 });
+    setTimeout(() => { if (F === chi) statoPdf(testo.charAt(0).toUpperCase() + testo.slice(1)); }, 80);   // dopo il ridisegno, cosi' chi usa un lettore di schermo lo sente
   }
   // i minuti al giorno delle tre misure, calcolati con i progressi che hai gia'
   async function calcolaStime() {
@@ -556,7 +591,8 @@
       else if (k === 'con-piano') { F.senza = false; if (['q', 'f', 'o', 'g'].every(x => !F.p.tipi[x])) F.p.tipi = { q: 1, f: 1, o: 1, g: 1, c: 1 }; calcolaStime(); ridisegna('piede'); }
       else if (k === 'via-altra') { F.altre.splice(+el.dataset.i, 1); ridisegna('altro'); }
       else if (k === 'mio-piu') { F.mio.push({ id: A.idNuovo(), t: '', u: 'pagine', da: 1, a: 0, f: 0, min: A.UNITA.pagine[0] }); ridisegna('mio'); ridisegna('piede'); const i = $$('input[data-mo="mio-t"]', F.form).pop(); if (i) i.focus(); }
-      else if (k === 'mio-via') { F.mio.splice(+el.dataset.i, 1); ridisegna('mio'); ridisegna('piede'); }
+      else if (k === 'mio-via') { F.mio.splice(+el.dataset.i, 1); F.pdfTesto = ''; ridisegna('mio'); ridisegna('piede'); }
+      else if (k === 'pdf') { const i = $('input[data-mo="pdf-file"]', F.form); if (i) i.click(); }
       else if (k === 'stime') calcolaStime(); else if (k === 'chiudi') chiudiFoglio(); else if (k === 'elimina') { const id = F.id; chiudiFoglio(); togliEsame(id); }
       return;
     }
@@ -570,6 +606,7 @@
       if (k === 'data') { F.data = v; if (v && A.numero(F.p.da) >= A.numero(v)) F.p.da = A.chiave(g); ridisegna('data'); ridisegna('piede'); calcolaStime(); }
       else if (k === 'da' && v) { F.p.da = v; calcolaStime(); } else if (k === 'iscr') { F.iscr = v; F.iscritto = 0; }
       else if (k === 'altra' && v) { if (v !== F.data && F.altre.indexOf(v) < 0) F.altre.push(v); F.altre.sort(); ridisegna('altro'); }
+      else if (k === 'pdf-file') leggiPdf(el);
       else if (k === 'mio-u') { const m = F.mio[+el.dataset.i]; if (m) { if (m.min === A.UNITA[m.u][0]) m.min = A.UNITA[v][0]; m.u = v; ridisegna('mio'); } }
       else if (k === 'finale') { if (v === '') delete F.p.finale; else F.p.finale = +v; calcolaStime(); }
       else if (k === 'cap') { const s = el.dataset.s, f = F.p.fuori[s] = (F.p.fuori[s] || []).filter(x => x !== v); if (!el.checked) f.push(v); if (!f.length) delete F.p.fuori[s]; calcolaStime(); }

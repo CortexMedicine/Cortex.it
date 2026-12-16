@@ -254,6 +254,9 @@
 .mo-mio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;align-items:end;margin-top:14px;padding-top:16px;border-top:1px solid var(--bordo)}
 .mo-mio .largo{grid-column:1/-1}
 .mo-mio .testuale{justify-self:start}
+.mo-mio-az{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:10px}
+.mo-mio-az .testuale:disabled{opacity:.5;cursor:progress}
+.mo-pdf{margin-top:4px;font-size:.86rem}
 .og-deboli>p{margin-top:4px;color:var(--muted);font-size:.9rem}
 .deboli{list-style:none;margin:14px 0 0;padding:0}
 .deboli li{border-top:1px solid var(--bordo)}
