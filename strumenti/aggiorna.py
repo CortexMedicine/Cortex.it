@@ -3,7 +3,7 @@
     python strumenti/aggiorna.py            aggiorna tutto
     python strumenti/aggiorna.py --controlla   dice solo che cosa cambierebbe, senza scrivere
 
-Fa due cose:
+Fa tre cose:
 
 1) Gli indici dell'Agenda (assets/agenda/<corso>.json). L'Agenda deve sapere quali domande ci sono in ogni paragrafo senza
    scaricare le pagine dei corsi, che pesano fino a 2 MB. Qui si leggono le chiamate P(...), C(...), S(...), M(...) di
@@ -12,8 +12,13 @@ Fa due cose:
 
 2) I codici ?v= nelle pagine. Sono i primi 8 caratteri dell'md5 del file: quando un file cambia, il browser lo riscarica.
    Le pagine di argomenti/ restano come sono: sono piu' di mille e i loro file li riscaricano comunque entro pochi minuti.
+
+3) Nella home, l'elenco dei corsi per anno con i link alle pagine materie/, rifatto dal catalogo (catalogo.js).
+   Chi ha JavaScript non lo vede, perche' al suo posto c'e' il percorso con gli anni; serve a chi non ha JavaScript
+   e ai motori di ricerca, che dalla home cosi' trovano tutte le pagine dei corsi.
 """
 import hashlib
+import html
 import json
 import re
 import sys
@@ -27,6 +32,8 @@ in_prova = {}      # con --controlla: che cosa si scriverebbe, cosi' i codici ?v
 
 def leggi(p):
     """Il testo con i fine riga LF: su Windows git puo' aver messo CRLF nella cartella, ma in rete vanno gli LF."""
+    if p.resolve() in in_prova:                        # con --controlla: quello che si sarebbe gia' scritto
+        return in_prova[p.resolve()].decode('utf-8')
     return p.read_bytes().replace(b'\r\n', b'\n').decode('utf-8')
 
 
@@ -35,7 +42,8 @@ def scrivi(p, testo):
     nuovo = testo.encode('utf-8')
     if p.exists() and leggi(p) == testo:
         return
-    cambiati.append(p.relative_to(RADICE).as_posix())
+    if p.relative_to(RADICE).as_posix() not in cambiati:
+        cambiati.append(p.relative_to(RADICE).as_posix())
     if CONTROLLA:
         in_prova[p.resolve()] = nuovo
     else:
@@ -301,8 +309,33 @@ def codici():
         scrivi(pagina, re.sub(r'(?<=["\'])((?:/|(?:\.\./)*)(?:assets/)?[\w\-]+\.(?:js|css))\?v=[0-9a-f]{8}', lambda m: nuovo(m, pagina), leggi(pagina)))
 
 
+# ---------- 3) l'elenco dei corsi nella home ----------
+
+ANNI = ['Semestre Filtro'] + [r + ' anno' for r in ('I', 'II', 'III', 'IV', 'V', 'VI')]
+
+
+def corsi_home():
+    """Riscrive nella home quello che sta fra <!-- corsi --> e <!-- /corsi -->. Lo nasconde stile.css (.js .corsi-elenco)."""
+    home = RADICE / 'index.html'
+    t = leggi(home)
+    if t.count('<!-- corsi -->') != 1 or t.count('<!-- /corsi -->') != 1:
+        print('Attenzione: nella home non ci sono i segni <!-- corsi --> e <!-- /corsi -->: elenco dei corsi non aggiornato')
+        return
+    c = leggi(RADICE / 'catalogo.js')
+    corsi = json.loads(c[c.index('{'):c.rindex('}') + 1])['corsi']
+    anni = {}
+    for k in sorted(corsi, key=lambda k: (k['anno'], k['semestre'], k['titolo'].lower())):
+        pagina = f"materie/{k['slug']}.html"
+        href = pagina if (RADICE / pagina).exists() else k['href']
+        anni.setdefault(k['anno'], []).append(f'<li><a href="{html.escape(href)}">{html.escape(k["titolo"], quote=False)}</a></li>')
+    gruppi = ''.join(f'\n        <div><h3>{ANNI[a]}</h3><ul>{"".join(v)}</ul></div>' for a, v in sorted(anni.items()))
+    elenco = f'<!-- corsi -->\n      <nav class="corsi-elenco" aria-label="Tutti i corsi">{gruppi}\n      </nav>\n      <!-- /corsi -->'
+    scrivi(home, re.sub(r'<!-- corsi -->.*?<!-- /corsi -->', lambda m: elenco, t, count=1, flags=re.S))
+
+
 if __name__ == '__main__':
     indici()
+    corsi_home()
     codici()
     print(('Cambierebbero' if CONTROLLA else 'Aggiornati'), len(cambiati), 'file')
     for c in cambiati[:12]:
